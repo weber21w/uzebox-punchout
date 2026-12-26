@@ -33,13 +33,23 @@ class Allocator:
             self.free.append((at,end));at=end
         self.available=sum(end-at for at,end in self.free)
 
-    def place(self,name,data,at=None):
+    def place(self,name,data,at=None,forbid=()):
         n=len(data)
         options=[]
         for i,(lo,hi) in enumerate(self.free):
-            start=(lo+1)&~1 if at is None else at
-            if lo<=start and start+n<=hi:options.append((hi-lo,start,i))
-        assert options,(name,n,self.free)
+            segs=[(lo,hi)]
+            for f_lo,f_hi in forbid:
+                nxt=[]
+                for s_lo,s_hi in segs:
+                    if s_hi<=f_lo or s_lo>=f_hi:nxt.append((s_lo,s_hi))
+                    else:
+                        if s_lo<f_lo:nxt.append((s_lo,f_lo))
+                        if s_hi>f_hi:nxt.append((f_hi,s_hi))
+                segs=nxt
+            for s_lo,s_hi in segs:
+                start=(s_lo+1)&~1 if at is None else at
+                if s_lo<=start and start+n<=s_hi:options.append((s_hi-s_lo,start,i))
+        assert options,(name,n,self.free,forbid)
         _,start,i=min(options);lo,hi=self.free.pop(i)
         if lo<start:self.free.append((lo,start))
         if start+n<hi:self.free.append((start+n,hi))

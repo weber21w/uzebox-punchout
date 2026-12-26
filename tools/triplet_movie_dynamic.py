@@ -42,7 +42,13 @@ def build(image,meta,movie,match,round_no,window=1,preseed=False,fifo_bytes=4096
     map_bytes=384 if single_map else 768
     fifo=alloc.place('fifo',bytes(fifo_bytes));maps=alloc.place('row_maps',bytes(map_bytes))
     start=struct.unpack_from('<H',movie,256)[0];audio_at=struct.unpack_from('<H',movie,8)[0]
-    audio=movie[audio_at:start];audio_address=alloc.place('audio',audio+bytes(17))
+    audio=movie[audio_at:start]
+    # Bridged entrance music stays active for ~8-10 fight frames after handoff before
+    # relocating to 24576. Never place it in Bank-1 live fight write buffers (122880..130688,
+    # especially scanline_commands_back 129152..130176) or Bank-0 crowd_cache (33280..41472).
+    audio_forbid=((122880,130688),(33280,41472),(65536,72704))
+    audio_address=alloc.place('audio',audio+bytes(17),forbid=audio_forbid)
+    assert not any(audio_address<f_hi and audio_address+len(audio)+17>f_lo for f_lo,f_hi in audio_forbid)
     palette_stage=alloc.place('pending_palette',frames[0][2]) if staged_palette else None
     rows=list(frame_packets(frames,window))
     last_use={key:i for i,frame in enumerate(rows) for key in frame}

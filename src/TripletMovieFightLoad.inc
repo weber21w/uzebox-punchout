@@ -23,7 +23,7 @@ static void __attribute__((noinline)) triplet_fight_picture(void){
     memset(ring_last,255,25);hud();prepare();
 }
 static void load_opponent(void){
-    PO_AudioStop();SetRenderingParameters(16,0);po_enabled=0;po_loading=1;
+    PO_AudioStop();load_begin();
     movie_fs_init();resource_open(po_opponent);resource_load(131072UL,0);
     triplet_fight_assets();
     po_resume=0;po_scene=0;po_age=po_ticks=po_missed=0;po_page=1;

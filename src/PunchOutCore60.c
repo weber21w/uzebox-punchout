@@ -575,15 +575,6 @@ static void ApplyMacPunchHit(PunchOutCore *po, u8 hit_kind, u8 control_reason)
     if(star){
         StartMacContactRecovery(po,13); /* $83B2: retain Mac's star script and wait for both fighters. */
     }
-    /* ROM normal-punch result 3: finish the hit recovery, then wait for FF. */
-    if(po->mac_action>=PO_MAC_LEFT_BODY && po->mac_action<=PO_MAC_RIGHT_HEAD){
-        po->mac_vm.timer=combo_return?(po->mac_action==PO_MAC_LEFT_BODY?10:po->mac_action==PO_MAC_RIGHT_BODY?9:14):
-            po->mac_action==PO_MAC_LEFT_BODY?17:po->mac_action==PO_MAC_RIGHT_BODY?19:21;
-        zero[0x51]=combo_return?0x80:0x81;
-        if(!combo_return)zero[0x91]=0x81; /* $8550 paired wait. */
-    }
-	SyncMacMirrors(po);
-
     if(!star && zero[0x4A] && !opp_ko) {
         u8 remaining=zero[0x4B];
         if(remaining && zero[0x5B]) {
@@ -611,6 +602,16 @@ static void ApplyMacPunchHit(PunchOutCore *po, u8 hit_kind, u8 control_reason)
         zero[0x4A]=remaining?32:0;
         combo=remaining!=0;
     }
+    /* ROM Bank $07 $820A/$8550 & Bank $0B $9A3E: pair $51=$91=$81 whenever
+     * opponent runs $8D+slot (non-combo, final combo hit, or KO) which ends
+     * in FF ($91=$83). Only continuing combos (combo==1 -> $91+slot) skip $8550. */
+    if(po->mac_action>=PO_MAC_LEFT_BODY && po->mac_action<=PO_MAC_RIGHT_HEAD){
+        po->mac_vm.timer=combo?(po->mac_action==PO_MAC_LEFT_BODY?10:po->mac_action==PO_MAC_RIGHT_BODY?9:14):
+            po->mac_action==PO_MAC_LEFT_BODY?17:po->mac_action==PO_MAC_RIGHT_BODY?19:21;
+        zero[0x51]=combo?0x80:0x81;
+        if(!combo)zero[0x91]=0x81; /* $8550 paired wait. */
+    }
+	SyncMacMirrors(po);
 	/* Original contact reaction: $8D + hand/height slot ($B809). */
 	zero[0x90]=star && !ba?0x82:
         (!opp_ko && combo?0x91:0x8D)+MacPunchSlot(po);
@@ -625,6 +626,7 @@ static void ApplyMacPunchHit(PunchOutCore *po, u8 hit_kind, u8 control_reason)
 	{
         /* Finish the fatal punch before $B590 requests Mac's retreat. */
         if(po->mac_action==PO_MAC_STAR_PUNCH)po->mac_vm.timer=33;
+        zero[0x4A]=zero[0x4B]=zero[0x4C]=0; /* $8404 -> $8435. */
         zero[0x51]=0x81;
         zero[0x91]|=1;
 		PO_GameplayRam_RecordOpponentKnockdown(po->ram, PO_RAM_SIZE, 0x30);

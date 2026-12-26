@@ -94,17 +94,71 @@ previously documented visual approximations at full 240×192 60 FPS inside the
     `kernel/uzeboxVideoEngineCore.s` with `pop ZL; ori ZL,0x80; out SREG,ZL;
     pop ZH; pop ZL; pop r1; pop r0; ret`, closing the 13-cycle `I=0` window
     before `reti` that can skew HSYNC on heavy frames.
+- **Continuous-head entrance HUD compositing across all 42 entrance movies (`tools/build_v8_entrance_frames.py`, `tools/build_v8_opponent_assets.py`)**:
+  - Fixed the opponent head/neck vertical slice during all 14 Round-1 entrances
+    (`M00`–`M13`, including King Hippo `M04`) and headless walk-outs during all
+    28 Round-2/3 returns (`M00`–`M13`).
+  - Previously, `compact_hud.crop_rgb()` mapped NES rows `20..35` into Uzebox
+    rows `0..15`, painted the compact HUD border across rows `12..15`, and
+    dropped NES rows `36..47` (12 full rows through the opponent's face/neck),
+    while Round 2/3 overwrote rows `0..15` with the static HUD template.
+  - Separating NES BG and OAM layers keeps a pure BG compact HUD (with exact
+    native palette fades and live `0:00` timer) and composites OAM sprite
+    pixels from NES rows `32..47` continuously onto Uzebox rows `0..15`
+    (`y_uze = y_nes - 32`), aligning pixel-for-pixel with row `16` (`y_nes =
+    48`, top of crowd) across all 42 movies (`max 202/256` consecutive-frame
+    triplets, `late: 0` on all 28 Normal/SLOW Round-1 entrances, `violations:
+    []` on all 56 Normal/SLOW Round-2/3 returns, zero flash delta).
 - **Clean Title screen & `0..4` lag compensation (`tools/build_v8_title_scene.py`, `src/Playable60.c`, `src/PunchOutMacActionVM60.c`)**:
   - Removed the `UP DOWN ADJUST LAG` helper line from Title screen Scene `14`
     (rows `192..199`) and capped `po_lag_comp` to `0..4` frames (`UP`/`DOWN`
     wrap `0..4` + VM windup clamp at `4`).
+- **Playtest polish, authentic per-fighter HUD/crowd palettes, horizontal scanline centering, music buffering & combat/kernel fixes (`src/PlayableMode60/`, `src/2a03_inline60.s`, `src/PlayableAudio60.c`, `src/Playable60.c`, `src/TripletMovieUi.inc`, `src/PunchOutCore60.c`, `kernel/uzeboxVideoEngineCore.s`, `tools/build_v8_opponent_assets.py`, `tools/build_v8_entrance_frames.py`, `tools/build_flow_assets_60fps.py`, `tools/build_triplet_60fps.py`, `tools/triplet_movie.py`, `tools/triplet_movie_dynamic.py`)**:
+  - **Authentic per-fighter NES HUD & crowd palettes (`0 B` flash)**: remapped
+    each fighter's `PCR1` crowd profile palette across Minor/Major/World/Dream
+    circuits (yellow/blue, lavender/green, mint/teal, ice-blue/mint-green HUDs
+    plus warm-orange vs peach crowd skins) while keeping every flash
+    `po_ring_codes`/`po_ring_inverse` glyph index 1:1, eliminating the
+    entrance-to-fight ring/HUD/crowd color snap across all 14 bouts.
+  - **Edge-to-edge horizontal scanline centering (`x = 0..1439`, exact `1820`
+    clocks)**: shifted `.Ltop`, `.Lscene`, `.Lmovie`, and `.Lbody` active video
+    start to exact cycle `301` (overlapping `.Lbody` SPI setup with HSYNC audio
+    synthesis and moving `po_mac_row` into the back porch), bringing the
+    previously clipped left turnbuckle and Star box border into view and
+    eliminating the 26-clock right black bar across Title, Doc screens,
+    Training, Movies, and Live Fights (`0` non-1820 scanlines).
+  - **Continuous music across Victory/Loss/Ending screen loads + 10× faster
+    scene loads**: added 768-byte SRAM audio buffering (`PO_AudioBuffer()`
+    reusing idle `po_palette`) with `PO_AudioService()` across SD loops,
+    extended resident fight Track 3/4 Victory/Loss prefixes (`85f`/`82f`),
+    packed scenes `15..18` at sectors `122..290`, and cached the 14-byte FAT
+    partition header after boot `FS_Init()` (cutting ~77 s of loading across a
+    full SLOW-SD campaign).
+  - **Entrance movie audio collision fix**: forbade placing movie audio streams
+    in `PO_T3_COMMAND_BACK` (`122880..130688`), `PO_T3_CROWD_CACHE`, or
+    `PO_T3_RING` (`0 / 42` collisions), fixing broken starting fight music on
+    Great Tiger (`M05`), Bald Bull 1/2 (`M06`/`M09`), and Mike Tyson (`M13`).
+  - **Combo-end stun-lock fix (`src/PunchOutCore60.c`)**: matched NES Bank
+    `$07 $820A/$8550` paired-wait order on combo termination and opponent KO,
+    eliminating stun-lock deadlocks on Don Flamenco 1 (`M03`), Great Tiger
+    (`M05`), and Bald Bull 1 (`M06`) while keeping 1:1 TAS exactness.
+  - **Lock-free atomic `GetVsyncCounter()` (`kernel/uzeboxVideoEngineCore.s`)**:
+    eliminates 16-bit VSYNC rollover tears during tight movie/wait polling
+    without masking interrupts (`0` HSYNC jitter).
+  - **UI & presentation fixes**: extended Title Bout cards (`110..112`) from
+    `2 s` to `6 s` (`360` frames, `60` rainbow steps) to match the fanfare;
+    omitted cramped `"PUSH STRT"` / `"PUSH START"` from Doc pre-fight profiles
+    (`39..52`) and Round 2/3 corner screens (`53..80`); regenerated all 28
+    Round 2/3 entrance HUD strips from pure NES BG (filled white stamina bars +
+    real hearts); centered Little Mac's `"GET UP!"` knockdown text (`raw_x =
+    69`, dead-center `119.5 / 240 px`).
 - **Flash reclamation (`src/PlayableStorage60.h`, `src/PlayableStorage60.c`, `src/Playable60.c`, `src/PunchOutCore60.c`, `tools/build_triplet_60fps.py`)**:
   - Deduplicated `PO_PackedReadDyn`/`PO_PackedWriteDyn` to single `extern`
     definitions, inlined constant-address `PO_PackedRead`/`PO_PackedWrite`
     and `PO_RamRead8`/`PO_RamWrite8` calls, nibble-packed `po_mac_star_miss`,
-    and unified the left/right dodge curves into one 42-byte PROGMEM table —
-    keeping total flash at **61,406 B** (**34 B free**) with all v8 visual,
-    low-latency input, and VSYNC fixes linked.
+    unified the left/right dodge curves into one 42-byte PROGMEM table, and
+    factored shared SD loader helpers — keeping total flash at **61,426 B**
+    (**14 B free**) with all fixes linked.
 
 ### NES Combat & TAS Accuracy (`triplet-60fps-v7`)
 
@@ -167,15 +221,15 @@ The cartridge includes all 14 opponents, all three rounds, the original menus,
 championship transitions, both training scenes, results and endings. EEPROM
 code is absent from the executable.
 
-Runtime SPI RAM is **131,072 bytes**. The program occupies **61,406 bytes** of
-the 61,440-byte application area, leaving **34 bytes** free. The complete
-cartridge occupies **17,292,288 bytes** on the SD card; the RAM limit does not
+Runtime SPI RAM is **131,072 bytes**. The program occupies **61,426 bytes** of
+the 61,440-byte application area, leaving **14 bytes** free. The complete
+cartridge occupies **17,431,040 bytes** on the SD card; the RAM limit does not
 limit its embedded asset payload.
 
 SHA-256:
 
 ```text
-c4d2e243b7d80b19ad30464a01dbd4b7de7ee7cd846472642244a414466d8b68
+2f5865f5b6cbfd63a461cdfedf421eb977372bd7dc9eed4bb904770422d32711
 ```
 
 (Prior releases preserved for rollback: `v7` at
@@ -226,11 +280,10 @@ runtime verification across both normal and SLOW SD timing:
   recovery + 3× animation speedup; `M06`/`M13` `HeartTable`; loss demotion &
   Tyson 1-loss Game Over; Dream Fight / Title Bout rainbow shimmer).
 - **14-fighter active-combat stress** (`test_triplet_60fps_stress.py`,
-  13,669 frames in normal SD and 13,669 frames in SLOW SD): **0 raster gaps**
-  (`max_delta = 1`), `total_po_missed = 6` (`M06: 1` during Mac knockdown
-  count, `M08: 1` and `M12: 4` on cold crowd+dodge transitions with the newly
-  added HIGH-guard overlays, `M11: 0`; zero visible display gaps),
-  bit-identical semantic hashes across normal and SLOW SD, `min_stack_free = 115 B`.
+  13,669 frames in SLOW SD): **0 raster gaps**
+  (`max_delta = 1`), `total_po_missed = 5` (`M08: 1` and `M12: 4` on cold
+  crowd+dodge transitions, `M11: 0`; zero visible display gaps),
+  `min_stack_free = 105 B`.
 - **Complete campaign suites in both normal and SLOW SD**: all 14 Round 1
   entrances (`28/28`, `late: 0`), all 28 Round 2/3 returns (`56/56`,
   `pacing: [1, 1, 1]`, `violations: []`), all 14 full controller bouts
@@ -271,7 +324,7 @@ python3 tools/build_triplet_60fps.py \
 ```
 
 Rebuilding from source reproduces the exact `dist/128k/PUNCHOUT.UZE` cartridge
-SHA-256 (`c4d2e243b7d80b19ad30464a01dbd4b7de7ee7cd846472642244a414466d8b68`).
+SHA-256 (`2f5865f5b6cbfd63a461cdfedf421eb977372bd7dc9eed4bb904770422d32711`).
 To run the v8 visual accuracy, real-cartridge TAS & combat accuracy,
 scene-flow accuracy, and 14-fighter active-combat stress suites:
 

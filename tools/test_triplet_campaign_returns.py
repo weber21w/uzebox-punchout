@@ -4,7 +4,7 @@ Only a between-round core checkpoint is injected, after a genuine fight
 update. Every asset is loaded by the unchanged cartridge, never injected.
 These are transition component tests, not controller-only complete bouts.
 """
-import argparse,hashlib,json,re,shutil,struct,subprocess,time
+import argparse,hashlib,json,pickle,re,shutil,struct,subprocess,time,zlib
 from pathlib import Path
 from avr_tools import tool
 from pose_avr_test_cpu import load
@@ -54,7 +54,8 @@ def main():
                     for _ in batch:
                         reply=json.loads(c.wire.readline());assert reply.get('ok'),reply;result.append(bytes(reply['values']))
                 return result
-            def check_rgb(frame):
+            v8_hud=struct.unpack_from('<H',resource(cart,0),32768+10)[0]>=42
+            def check_rgb(frame,hud_override=None):
                 table=b''.join(c.read(s['po_lines']+i,128) for i in range(0,384,128));pointers=[v<<1 for v in struct.unpack('<192H',table)]
                 heads=reads([f'READ_MEM SPIRAM {at} 3' for at in pointers]);data=reads([f'READ_MEM SPIRAM {at+3} {h[1]}' for at,h in zip(pointers,heads)])
                 pixels=bytearray()
@@ -62,7 +63,9 @@ def main():
                     left,n,margin=h;assert n and left+n<=80;pixels+=bytes([margin])*left+row+bytes([margin])*(80-left-n)
                 pal=b''.join(c.read(s['po_palette']+i,128) for i in range(0,768,128))
                 rgb=lambda codes,palette:bytes(palette[ch*256+v] for v in codes for ch in range(3))
-                assert rgb(pixels,pal)==rgb(frame[1],frame[2]),('Native movie RGB differs',frame[0])
+                expected=rgb(frame[1],frame[2])
+                if hud_override is not None:expected=hud_override+expected[16*240:]
+                assert rgb(pixels,pal)==expected,('Native movie RGB differs',frame[0])
             until('po_ui_started',False);assert c.cmd('MEM_SIZE SPIRAM')['size']==131072
             until('po_ui_scene_loaded');c.cmd('SET_INPUT 0 8 8');until('po_ui_scene_loaded');c.cmd('CLEAR_INPUT 0');c.run(4)
             for match in args.matches:
@@ -78,14 +81,18 @@ def main():
                     put(s['core']+4,b'\1');put(s['core']+28,b'\0')
                     until('po_ui_scene_loaded');index=(53 if round_no==2 else 67)+match;assert get('po_scene')==index
                     bundle=resource(native,index);movie=bundle[struct.unpack_from('<H',bundle,288)[0]*512:];frames,handoff=original_frames(movie)
+                    hud_map=None
+                    hud_path=ROOT/f'build/v8-assets/entrances/m{match:02}-r{round_no}.hud.bin'
+                    if v8_hud and hud_path.exists():
+                        hud_map=dict(pickle.loads(zlib.decompress(hud_path.read_bytes()))['frames'])
                     c.cmd('CLEAR_INPUT 0');c.run(4);c.cmd('SET_INPUT 0 8 8');until('po_movie_started');c.cmd('CLEAR_INPUT 0')
-                    start=get('tm_start',2);check_rgb(frames[0]);samples=1;commits=[];violations=[]
+                    start=get('tm_start',2);check_rgb(frames[0],hud_map[frames[0][0]] if hud_map else None);samples=1;commits=[];violations=[]
                     for i,frame in enumerate(frames[1:],1):
                         until('po_movie_commit');age=(get('vsync_counter',2)-start)&65535;commits.append(age)
                         if age!=frame[0]:
                             violations.append(dict(kind='commit',expected=frame[0],actual=age))
                             assert args.collect_failures,('Commit deadline',match,round_no,frame[0],age,get('po_movie_late'))
-                        if i in (len(frames)//2,len(frames)-1):check_rgb(frame);samples+=1
+                        if i in (len(frames)//2,len(frames)-1):check_rgb(frame,hud_map[frame[0]] if hud_map else None);samples+=1
                     until('po_movie_fight_ready');ready=(get('vsync_counter',2)-start)&65535
                     if ready!=handoff or get('po_movie_late'):
                         violations.append(dict(kind='handoff',expected=handoff,actual=ready,late=get('po_movie_late')))

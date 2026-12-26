@@ -447,15 +447,9 @@ def finalize_training_v6(base_raw: bytes, meta: dict, symbols: dict) -> bytes:
 
 
 def corner_pixels(m) -> bytes:
-    """Inset corner text like profile_pixels(), keeping PUSH START centered and unclipped."""
+    """Inset corner text like profile_pixels() without the cramped PUSH START prompt."""
     pixels = bytearray(render(m, crop=False))
     bg = pixels[0]
-    # Save PUSH (y=176..184, x=112..144) and START (y=192..200, x=104..144) before shifting margins
-    push_rows = [bytes(pixels[y * 256 + 112:y * 256 + 144]) for y in range(176, 184)]
-    start_rows = [bytes(pixels[y * 256 + 104:y * 256 + 144]) for y in range(192, 200)]
-    # Clear original PUSH START. area (x=104..152, y=176..200) so margin shifts stay clean
-    for y in range(176, 200):
-        pixels[y * 256 + 104:y * 256 + 152] = bytes([bg]) * 48
     # Shift margins (stopping left-bottom shift at x=104 so it doesn't cross center)
     for x0, x1, y0, y1, shift in ((0, 120, 0, 120, 9), (0, 104, 192, 240, 9),
                                   (152, 256, 0, 40, -9), (152, 256, 128, 240, -9)):
@@ -464,11 +458,6 @@ def corner_pixels(m) -> bytes:
             row = bytes(pixels[at + x0:at + x1])
             pixels[at + x0:at + x1] = bytes([bg]) * (x1 - x0)
             pixels[at + x0 + shift:at + x1 + shift] = row
-    # Stamp crisp PUSH (32px) at x=104 and START (40px) at x=100 (centered in 96..143 gap)
-    for dy, row in enumerate(push_rows):
-        pixels[(176 + dy) * 256 + 104:(176 + dy) * 256 + 136] = row
-    for dy, row in enumerate(start_rows):
-        pixels[(192 + dy) * 256 + 100:(192 + dy) * 256 + 140] = row
     return bytes(pixels[y * 256 + x] for y in range(8, 232) for x in range(8, 248))
 
 
@@ -499,8 +488,7 @@ def build_corner_stage1(match: int, rn: int, rng_seed: int) -> bytes:
                 break
         else:
             raise AssertionError(('unfinished quote', match, rn, message))
-    # Draw authentic NES "PUSH START" prompt ($A8A6 -> $BFF2) on R2/R3 corner screens too!
-    c.call(0xbff2)
+    # Omit "PUSH START" ($BFF2) on Doc corner screens to keep layout uncluttered at 240px.
     m[0x10] |= 4
     c.call(0xc24a)
 
@@ -591,7 +579,7 @@ def build_corner_stage1(match: int, rn: int, rng_seed: int) -> bytes:
     return append_round_card(raw, rn)
 
 
-def build_rainbow_scene(base_cart: bytes, res_idx: int, nes_setup, loop: bool, steps: int) -> bytes:
+def build_rainbow_scene(base_cart: bytes, res_idx: int, nes_setup, loop: bool, steps: int, duration: int | None = None) -> bytes:
     """Add authentic NES $ADDA 12-color rainbow cycling (6-frame cadence) to a PSC2 scene."""
     raw = bytearray(resource(base_cart, res_idx))
     assert raw[:4] == b'PSC2' and struct.unpack_from('<H', raw, 256)[0] == 0
@@ -725,6 +713,8 @@ def build_rainbow_scene(base_cart: bytes, res_idx: int, nes_setup, loop: bool, s
     assert len(out) < 65536
     struct.pack_into('<I', out, 4, len(out))
     struct.pack_into('<H', out, 8, new_audio_off)
+    if duration is not None:
+        out[12] = duration
     struct.pack_into('<H', out, 256, stream_off)
     return bytes(out)
 
@@ -789,7 +779,8 @@ def main():
             for at in range(0x200, 0x300, 4):
                 m[at] = 248
             return m
-        tb = build_rainbow_scene(base_cart, idx_tb, make_tb, loop=False, steps=20)
+        # Title Bout fanfare is 313 frames (5.22s): hold 6s (360f, 60 rainbow steps) so music completes.
+        tb = build_rainbow_scene(base_cart, idx_tb, make_tb, loop=False, steps=60, duration=6)
         (OUT / f'scene-{idx_tb}.bin').write_bytes(tb)
         report['rainbow'].append(dict(res=idx_tb, name=f'title-bout-{match}', bytes=len(tb), loop=False))
         print(f'RAINBOW {idx_tb} (title-bout-{match}):', len(tb), 'B', flush=True)

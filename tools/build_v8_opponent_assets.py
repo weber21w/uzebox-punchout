@@ -41,7 +41,8 @@ from pose_codec import pack as pack_rle
 from probe_128k_handoff_prep import pose_pixels
 from probe_128k_handoff_stream import table_ranges
 from probe_128k_live_crowd import expected as crowd_expected
-from probe_128k_round_buffers import ROOT, resource
+from probe_128k_round_buffers import ROOT, original_frames as return_original_frames, resource
+from build_v8_entrance_frames import apply_hud_fix
 from prototype_128k_fight import unpack_padded
 from prototype_128k_roster_atlas import CAPACITY, Layout
 from repair_campaign_assets import recovery_initializer
@@ -387,17 +388,35 @@ def rebuild_pfa4(orig_fight, all_pose_bodies, sel_tbl):
     return pf
 
 
+# Authentic NES per-fighter HUD & crowd RGB332 palette mapping (Minor/Major/World/Dream).
+# Preserves every base-5 PO_RingGlyph triplet index 0..107 in flash (0 B flash cost!).
+FLOOR_COLORS = (216, 216, 216, 40, 40, 40, 40, 160, 160, 160, 160, 160, 160, 186)
+PANEL_COLORS = (119, 119, 119, 237, 237, 237, 237, 189, 189, 189, 189, 189, 189, 245)
+CROWD_SKINS = (95, 103, 95, 103, 95, 103, 95, 95, 103, 95, 103, 95, 103, 103)
+
+
 def rebuild_crowd(pf: bytes, match: int) -> bytes:
-    """Rebuild PCR1 crowd asset from updated PFA4 (exact match to build_crowd_assets.py)."""
+    """Rebuild PCR1 crowd asset from updated PFA4 with authentic per-fighter NES HUD & crowd colors."""
     P = ROOT / 'default/playable'
-    lookup = [bytes(t) for t in json.loads((P / 'ring-spi-report.json').read_text())['lookup']]
-    native = {rgb: i for i, rgb in enumerate(lookup)}
+    rep = json.loads((P / 'ring-spi-report.json').read_text())
+    orig_lookup = [bytes(t) for t in rep['lookup']]
+    cmap = {216: FLOOR_COLORS[match], 119: PANEL_COLORS[match], 95: CROWD_SKINS[match]}
+    lookup = [bytes(cmap.get(c, c) for c in t) for t in orig_lookup]
     raw_ring = (P / f'ring-spi-{match:02}.bin').read_bytes()
-    hud_colors = set(json.loads((P / 'ring-spi-report.json').read_text())['hud_colors'][:4])
-    ring_colors = {c for v in raw_ring[:6400] for c in lookup[v]} | hud_colors
-    fixed = {i for i, t in enumerate(lookup) if set(t) <= ring_colors}
+    hud_color_set = set(rep['hud_colors'])
+    hud_codes = {i for i, t in enumerate(orig_lookup) if set(t) <= hud_color_set}
+    used_hud = set(raw_ring[20 * 80:36 * 80])
+    used_crd = set(raw_ring[48 * 80:80 * 80])
+    fixed = hud_codes | used_hud | used_crd
     announcement = announcement_palette_cells()
+    assert not (fixed & set(announcement.keys())), (match, fixed & set(announcement.keys()))
     reserved_codes = fixed | announcement.keys()
+    # Map clean crowd triplets back to their exact native ring[48..79] codes first, then HUD codes.
+    native = {}
+    for i in sorted(used_crd):
+        native[lookup[i]] = i
+    for i in sorted(fixed):
+        native.setdefault(lookup[i], i)
     clean = b''.join(lookup[v] for v in raw_ring[48 * 80:80 * 80])
     colors = list(pf[48:54])
     ids = {}
@@ -543,7 +562,8 @@ def rebuild_triplet_atlas(pf: bytes, cw: bytes, match: int):
     common_at = struct.unpack_from('<I', pf, 44)[0] - 32768
     common = unpack_padded(pf[common_at:], pf[20] * 256)
     rows.extend(bytes(pf[48 + v] for x in common[19024 + y * 32:19056 + y * 32] for v in (x >> 4, x & 15)) for y in range(104))
-    origins.extend([120] * 96 + [44] * 8)
+    # Center "GET UP!" (54px active text in 64px strip): raw_x=69 -> scr_x=93..146 (center 119.5 of 240px).
+    origins.extend([120] * 96 + [69] * 8)
 
     encoded, tables, codec = encode_rows(pf, cw, rows, align_blue=True)
     crowd_lut, _ = indexed_lut(pf, b''.join(tables))
@@ -747,23 +767,29 @@ def copy_bridged_music(mp: bytes, base_cart: bytes, res_idx: int) -> bytes:
     return bytes(buf)
 
 
-def build_movies_for_match(seeded_image: bytes, seeded_meta: dict, orig_cart: bytes, base_cart: bytes, match: int, movie_seeds: dict):
+def build_movies_for_match(seeded_image: bytes, seeded_meta: dict, orig_cart: bytes, base_cart: bytes, match: int, movie_seeds: dict, out: Path = OUT):
     """Build r1, r2, r3 dynamic entrance movies around the updated 128 KiB fight image."""
     results = {}
     # Round 1 (resource 82 + match)
     movie_r1 = resource(orig_cart, 82 + match)
     r1_decoded = first_original_frames(movie_r1)
-    v8_extra_r1_seeds = {8: [564], 12: [808]}
+    r1_hud = out / 'entrances' / f'm{match:02}-r1.hud.bin'
+    if r1_hud.exists():
+        r1_decoded = apply_hud_fix(r1_decoded, r1_hud)
+    v8_extra_r1_seeds = {8: [560, 564, 576, 580], 12: [808]}
     r1_priority = sorted(set(movie_seeds['round_1'].get(str(match), [])) | set(v8_extra_r1_seeds.get(match, [])))
     # Preserve 4096B FIFO and preseed=True as long as possible so SLOW SD has zero late commits!
+    # M08 Soda Popinski & M11 Mr. Sandman need 2048B FIFO so due=576/580 have ~4 KB of preseed room.
     r1_attempts = [
-        dict(single_map=(match == 9), fifo_bytes=2048 if match == 11 else 4096, seed_slack=1536, preseed=True),
-        dict(single_map=True, fifo_bytes=2048 if match == 11 else 4096, seed_slack=1536, preseed=True),
+        dict(single_map=(match in (8, 9)), fifo_bytes=2048 if match in (8, 11) else 4096,
+             seed_slack=1024 if match == 8 else 1536, preseed=True),
+        dict(single_map=True, fifo_bytes=2048 if match in (8, 11) else 4096, seed_slack=1536, preseed=True),
         dict(single_map=True, fifo_bytes=4096, seed_slack=1024, preseed=True),
         dict(single_map=True, fifo_bytes=4096, seed_slack=512, preseed=True),
         dict(single_map=True, fifo_bytes=2048, seed_slack=1024, preseed=True),
         dict(single_map=True, fifo_bytes=2048, seed_slack=768, preseed=True),
         dict(single_map=True, fifo_bytes=2048, seed_slack=512, preseed=True),
+        dict(single_map=True, fifo_bytes=2048, seed_slack=256, preseed=True),
     ]
     r1_payload = r1_rep = None
     for cfg in r1_attempts:
@@ -795,14 +821,24 @@ def build_movies_for_match(seeded_image: bytes, seeded_meta: dict, orig_cart: by
     results[1] = (r1_payload, r1_rep)
 
     # Rounds 2 & 3 (resources 53 + match, 67 + match)
+    v8_extra_r23_seeds = {12: [474]}
     for round_no, res_idx in ((2, 53 + match), (3, 67 + match)):
         bundle = resource(orig_cart, res_idx)
         movie_src = bundle[struct.unpack_from('<H', bundle, 288)[0] * 512:]
+        r_decoded = return_original_frames(movie_src)
+        r_hud = out / 'entrances' / f'm{match:02}-r{round_no}.hud.bin'
+        if r_hud.exists():
+            r_decoded = apply_hud_fix(r_decoded, r_hud)
+        r_priority = sorted(set(movie_seeds.get(f'round_{round_no}', {}).get(str(match), [])) | set(v8_extra_r23_seeds.get(match, [])))
         attempts = [
-            dict(single_map=(match == 12), fifo_bytes=4096, preseed=True),
-            dict(single_map=True, fifo_bytes=4096, preseed=True),
-            dict(single_map=True, fifo_bytes=2048, preseed=True),
-            dict(single_map=True, fifo_bytes=2048, preseed=False),
+            dict(single_map=(match == 12), fifo_bytes=4096, seed_slack=1024 if match == 12 else 1536, preseed=True),
+            dict(single_map=True, fifo_bytes=4096, seed_slack=1024 if match == 12 else 1536, preseed=True),
+            dict(single_map=True, fifo_bytes=4096, seed_slack=1024, preseed=True),
+            dict(single_map=True, fifo_bytes=4096, seed_slack=512, preseed=True),
+            dict(single_map=True, fifo_bytes=2048, seed_slack=1536, preseed=True),
+            dict(single_map=True, fifo_bytes=2048, seed_slack=1024, preseed=True),
+            dict(single_map=True, fifo_bytes=2048, seed_slack=512, preseed=True),
+            dict(single_map=True, fifo_bytes=2048, seed_slack=1536, preseed=False),
         ]
         mp = mr = None
         for cfg in attempts:
@@ -810,8 +846,10 @@ def build_movies_for_match(seeded_image: bytes, seeded_meta: dict, orig_cart: by
                 mp, mr = build_dynamic_movie(
                     seeded_image, seeded_meta, movie_src, match, round_no,
                     window=1, preseed=cfg['preseed'], fifo_bytes=cfg['fifo_bytes'],
+                    decoded_frames=r_decoded,
                     single_map=cfg['single_map'],
-                    priority_fields=movie_seeds.get(f'round_{round_no}', {}).get(str(match), []),
+                    expire_seeds=True, seed_slack=cfg['seed_slack'],
+                    priority_fields=r_priority,
                 )
                 break
             except AssertionError:
@@ -907,7 +945,7 @@ def build_match(match: int, orig_cart: bytes, base_cart: bytes, rom, headers, ga
     atlas_img, atlas_meta = rebuild_triplet_atlas(pf, cw, match)
     seed_keys = [tuple(v) for v in crowd_seed_spec['matches'].get(str(match), [])]
     seeded_img, seeded_meta = apply_crowd_seeds(atlas_img, atlas_meta, pf, cw, match, seed_keys)
-    movies = build_movies_for_match(seeded_img, seeded_meta, orig_cart, base_cart, match, movie_seeds)
+    movies = build_movies_for_match(seeded_img, seeded_meta, orig_cart, base_cart, match, movie_seeds, out=out)
 
     # Apply recovery_initializer to fight image (matching package_triplet_campaign.py)
     fight_final = recovery_initializer(seeded_img, 0, 41472)
@@ -943,7 +981,7 @@ def build_match(match: int, orig_cart: bytes, base_cart: bytes, rom, headers, ga
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--matches', type=int, nargs='+', default=[0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+    p.add_argument('--matches', type=int, nargs='+', default=list(range(14)))
     p.add_argument('--out', type=Path, default=OUT)
     args = p.parse_args()
     out = args.out.resolve()

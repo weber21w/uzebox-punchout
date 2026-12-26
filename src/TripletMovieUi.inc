@@ -10,7 +10,7 @@
 extern uint8_t po_triplet_mutable;
 
 static void __attribute__((noinline)) movie_next_read(void){
-    if(FS_Next_Sector(&fs) || FS_Read_Sector(&fs))fail(4);
+    sd_next();sd_read();
 }
 static void movie_clock(void){
     uint8_t *clock=core.ram+0x100;
@@ -18,18 +18,21 @@ static void movie_clock(void){
     clock[6]=tm_clock[2];clock[7]=tm_clock[3];
     core.clock_min=tm_clock[0];core.clock_sec=tm_clock[1];core.clock_frame=tm_clock[2];
 }
+static uint8_t fs_cache[14] UI_STORAGE;
 static void movie_fs_init(void){
-    memset(&fs,0,sizeof(fs));fs.bufp=sector;
+    memset(&fs,0,sizeof(fs));
+    if(fs_cache[3]){memcpy(&fs,fs_cache,14);return;}
+    fs.bufp=sector;
     SetRenderingParameters(16,232);
     {uint8_t error=FS_Init(&fs);if(error)fail(10+error);}
     SetRenderingParameters(16,0);
+    memcpy(fs_cache,&fs,14);
 }
 static void movie_open(uint8_t index,uint8_t later){
     movie_fs_init();resource_open(index);
     if(later){
         uint16_t skip=word(sector+288);if(!skip)fail(7);
-        while(skip--)if(FS_Next_Sector(&fs))fail(5);
-        if(FS_Read_Sector(&fs))fail(4);
+        sd_skip(skip);sd_read();
     }
     if(dword(sector)!=TMI_MAGIC)fail(6);
     memcpy(po_palette,sector+256,256);
@@ -60,7 +63,7 @@ static void movie_prime(void){
 }
 static void movie_load(uint8_t index){
     uint8_t later=(uint8_t)(index-82)>=14;
-    PO_AudioStop();SetRenderingParameters(16,0);po_enabled=0;po_loading=1;
+    PO_AudioStop();load_begin();
     movie_open(index,later);
     movie_next_read();resource_load(131072UL,0);
     tm_read(0,11764,sector,40);if(dword(sector)!=TMI_MAGIC)fail(6);
@@ -84,7 +87,7 @@ static void movie_load(uint8_t index){
 #endif
     po_resume=later;po_buffered=0;po_ticks=po_missed=po_movie_late=0;po_page=1;
     movie_prime();movie_open(index,later);movie_reload();
-    for(uint8_t n=0;n<(tm_size>>9);++n)if(FS_Next_Sector(&fs))fail(5);
+    sd_skip(tm_size>>9);
     tm_map();po_scene_palette=1;PO_AudioInit(audio);PO_AudioTrack(0);
     po_scene=index;po_scrolling=0;po_age=0;
     {uint16_t v=GetVsyncCounter();while(GetVsyncCounter()==v);}

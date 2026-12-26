@@ -1,0 +1,21 @@
+{
+  "match": 4,
+  "opponent": "King Hippo",
+  "old_poses": 26,
+  "new_poses": 26,
+  "include_guard": true,
+  "added": [],
+  "atlas_free_bytes": 41542,
+  "seeded_free_bytes": 41542,
+  "movie_free_bytes": {
+    "1": 38231,
+    "2": 1536,
+    "3": 1536
+  },
+  "fight_sha256": "361aeb2bba755cf25ecf48c9bd0e945ea482c25180bef53b951fb247ea9e88fa",
+  "movie_sha256": {
+    "1": "e08093c6d28524dda78e033cfa11dedf319cf712b1261497c010a84282effa93",
+    "2": "241bd7ef390af4b6cd0f71fd1e21d482edc5c181e01a724ce71998df18768a71",
+    "3": "d2536dac83c704fca30ba2352b28218d451bed0708e61461c3761e68516a6e8c"
+  }
+}

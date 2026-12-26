@@ -1,9 +1,9 @@
 {
   "release": "PunchOut 128K 60FPS + Authentic Mac Dodge & Opponent Visual Accuracy (triplet-60fps-v8)",
   "distribution": "dist/128k/PUNCHOUT.UZE",
-  "cartridge_bytes": 17292288,
-  "cartridge_sha256": "c4d2e243b7d80b19ad30464a01dbd4b7de7ee7cd846472642244a414466d8b68",
-  "repro_build_sha256": "c4d2e243b7d80b19ad30464a01dbd4b7de7ee7cd846472642244a414466d8b68",
+  "cartridge_bytes": 17431040,
+  "cartridge_sha256": "2f5865f5b6cbfd63a461cdfedf421eb977372bd7dc9eed4bb904770422d32711",
+  "repro_build_sha256": "2f5865f5b6cbfd63a461cdfedf421eb977372bd7dc9eed4bb904770422d32711",
   "repro_identical": true,
   "prior_v7_backup": "build/triplet-60fps-v7/PUNCHOUT.UZE",
   "prior_v7_sha256": "11afcfe8cf59046398c234b830ae3a80050114312ff87edd6b549004b1bb907d",
@@ -13,23 +13,23 @@
   "prior_v5_sha256": "386ee5fe6da0e9f5b6edeea1279d409f63fa234c3a36a32bfd1cee94a72a4a4f",
   "rollback_backup": "build/triplet-60fps-baseline/dist-128k-dec09-PUNCHOUT.UZE",
   "rollback_sha256": "d3584c9497e66482d4c140782105e3934d1fcbde7243d0d9edf92bd9210de4ea",
-  "program_sha256": "2da97e3b92b3ef5c2991f591565df3d0373a2eb6730514ea143dd40f490e8552",
-  "elf_sha256": "a13d8cb49c8383b235b88ad3b9e9c4544c89d7e897f4102dff0a523b6583dd81",
+  "program_sha256": "02b8341f6c583a9816c3705b20c2a02b07d29dd625fe31c09f206ace44cce2ec",
+  "elf_sha256": "7f5ec2de20f9718c53f613bc0e75120a2d80135b08bf675cdb76d86739302c0b",
   "specs": {
     "resolution": "240x192",
     "spiram_banks": 2,
     "spiram_bytes": 131072,
-    "flash_bytes": 61406,
+    "flash_bytes": 61426,
     "flash_budget": 61440,
-    "flash_free": 34,
+    "flash_free": 14,
     "eeprom_linked": false,
     "single_padded_uze": true,
     "packrom_dependency": true,
     "runtime_sd_sidecars": false,
-    "ui_bytes": 75,
-    "heap_start": 4080,
-    "ram_before_stack": 272,
-    "min_stack_free_stress": 115
+    "ui_bytes": 89,
+    "heap_start": 4094,
+    "ram_before_stack": 258,
+    "min_stack_free_stress": 105
   },
   "visual_v8_changes": {
     "mac_lateral_dodge": {
@@ -189,6 +189,17 @@
         }
       }
     },
+    "entrance_continuous_head_hud_fix": {
+      "builder": "tools/build_v8_entrance_frames.py + tools/build_v8_opponent_assets.py",
+      "movies_fixed": 42,
+      "matches": "0..13 (including King Hippo M04), Rounds 1..3",
+      "root_cause": "compact_hud.crop_rgb() kept NES rows 20..35 in y_uze=0..15, painted the HUD border across rows 12..15, and dropped rows 36..47 (12 rows through the opponent face/neck); Round 2/3 overwrote y_uze=0..15 with static fight-hud.png",
+      "fix": "Separate NES BG and OAM layers; build pure BG compact HUD on y_uze=0..15 and composite OAM rows 32..47 continuously onto y_uze=0..15 (y_uze = y_nes - 32), matching rows 16..191 bit-for-bit against default/PUNCHOUT.UZE",
+      "max_peak_pair_triplets": "202/256",
+      "hud_strips_total_bytes": 277089,
+      "manifest": "build/v8-assets/entrances/manifest.json",
+      "flash_delta_bytes": 0
+    },
     "title_start_glove_punch_scene_113": {
       "builder": "tools/build_v8_opening_scene.py",
       "bytes": "43008->25600",
@@ -220,27 +231,34 @@
     "src/TripletFast60.s": "a640dbb3f6324f22521fdd7d0e23e73279cd8c2483fef155958736cc18899333",
     "src/TripletPrepare60.inc": "83631ad000ae060e7a06b6838dc5eee916e538dd5011915c8e4be4e288561416",
     "src/TripletCrowd60.inc": "d258bbee8e7530e5252d3daed5926682e352d00d00ce06e572b4dc17da9413fe",
-    "src/TripletMovieFightLoad.inc": "870bcdf22b1f98da4018ed892f610931f198011c0208f0812e45fb75f4831c8e",
+    "src/TripletMovieFightLoad.inc": "d1e6f3bfa0a6c2f8b4e8e5ae2bbc2fd1c0c85070f5cebe47213fda7a97b3a2c8",
     "src/TrainingRow60.s": "7adc915bbf576c714aafe797204a4d0a378d003b0eac4c4563a04119e6c0ef91",
-    "kernel/uzeboxVideoEngineCore.s": "b1e1dee0a614326b98e48bbd9ee375f0febde97233e048c3fa81b7b421d3ff44",
-    "src/TripletMovieUi.inc": "456e44c89b2c059fe35c2b79d327c9022c2ced327224d52e979d2fb4d2566ced",
-    "src/Playable60.c": "8063780c6d315566891b67c68a639485f4fb191da04105e9e1182d7449b4b3b8",
+    "kernel/uzeboxVideoEngineCore.s": "85dbb479fd2fed8714e7d635d664e2b908eab50872bb22ecf1c8d31be4cb74f2",
+    "src/TripletMovieUi.inc": "82b20f1d7a77e095bf5b30128b8ca968d8c18af53a881d40dd2f740e9d18bcda",
+    "src/Playable60.c": "9de72c879583f11860058c6d7843497f4276ac05256ee453b1e542bd6074f472",
     "src/PlayableStorage60.h": "d0d644a620ae64a790b152501d3e882d4ea4615d88a3c914013acc811f756bed",
     "src/PlayableStorage60.c": "be9711f17f97461ee3e15dfd608a36bbe146c6e18c9add5a9c5f679c55f84fb7",
-    "src/PunchOutCore60.c": "afe511f0550556e3f78f9feff7af48300a88480d179f9449c276b182dc7d9663",
+    "src/PunchOutCore60.c": "757ed2bc700f6d0f5260475bd07673ca070015e59ccf3f7831dba0f901f6ef0b",
     "src/PunchOutRoundFlow60.c": "63a959c554870d7b95a0fa5c8e8944fb51c9b297790a5fff4b8f167a1ca3013a",
     "src/PunchOutRefereeVM60.c": "c124b02f33deceb6ddff673c91d9ffec4f5296d0b3b4795b5472dd43c1599e06",
     "src/PunchOutMacActionVM60.c": "c9634991259cc3ecb47b26ea5925b38adcfa144a2863d4e606c50e6b74995fc8",
     "tools/build_v8_mac_assets.py": "3481e615b0b5c1c904d1c3c4082ff4962fc0341d9cbcc499b3aff5791a797b8b",
-    "tools/build_v8_opponent_assets.py": "8d50ea454b417c799700a61229e8ebd6931e77912de2aa24cdb3f0479c56a2e0",
+    "tools/build_v8_opponent_assets.py": "4911a2bbf483587c40d0970ad4bd0ecd4e4a6f0bb1f20dcbfb540ede7f9fc558",
     "tools/build_v8_opening_scene.py": "714dacb7fc1fecc689fd44115d144106e3dd3163e09c16b2554a2a5ec4b7517f",
     "tools/build_v8_title_scene.py": "98878ca120fa239a76feb420436248474949a3ecaa5ad6c30bfc533cb94426e5",
-    "tools/build_flow_assets_60fps.py": "2675f615cea81c9c23afd862adbd025cbc73b8e2ca1c78275e1aed2d12c55d9a",
-    "tools/build_triplet_60fps.py": "0762d79715d506cf080de0c8e05259b9f7511c7ffea02eef49f86ad0dc046ea7",
+    "tools/build_flow_assets_60fps.py": "a24ff3876ad0a4cb4ba3a467c8a852ae2ecb1b9871becee69e28cc67c8dfb500",
+    "tools/build_triplet_60fps.py": "ce39071866d68c1abb44631b49815b022f73550e90f4518c6e22f8899eb8fce0",
     "tools/test_visual_v8_accuracy.py": "6bfd71fe893f2a41e856ef550a2b0b9702f7d33e6dab20ef86da8118950e64dc",
     "tools/test_flow_v6_accuracy.py": "f7f733305049549f8f24629e73b0cd6dcaf5a8445316991627e3bd7ee12549a3",
     "tools/test_tas_v7_cartridge.py": "6d395353b3026ab77ca611cba74cb45610d57752666dfb4b2e0560a1ef48598f",
-    "tools/test_triplet_60fps_stress.py": "a046cb19c2ed941fa98be3dd85242ff2198d84d9a19de0be688a497e6a857396"
+    "tools/test_triplet_60fps_stress.py": "a046cb19c2ed941fa98be3dd85242ff2198d84d9a19de0be688a497e6a857396",
+    "src/PlayableMode60/videoMode.s": "fe141cddd2903b6dda810e211826e353c07e1159780b3630589b54d066ab45d6",
+    "src/PlayableMode60/packed_pixels.inc": "cdc147437fca5b75cdbf2bd059e50d7502c8fe5783df957d03dc60ba38de3d88",
+    "src/2a03_inline60.s": "77c2f681c32e580c34c7681a51104adb5b0faec45b9458a4d5adde49747a49fa",
+    "src/PlayableAudio60.c": "07414ac4142b9c084b110cb93679c1360e4d5f35a5df32a705b7e2c1e1822d13",
+    "tools/build_v8_entrance_frames.py": "94cb377f1c693b8accea0691894a0b1051c4671ee95f195d2becd8646adea678",
+    "tools/triplet_movie.py": "f5ded47c1b5116c585cd1b31123a8f19b2dac69cb9c4be0c9318087c4aa9b2c7",
+    "tools/triplet_movie_dynamic.py": "0c66bbffe91ccb060be6cc8b9d52093dd31470296dad8de2321ea87afed53510"
   },
   "verification": {
     "visual_v8_accuracy_slow_sd": {
@@ -452,5 +470,17 @@
       "publication_bound": 15108,
       "spare_cycles": 1272
     }
+  },
+  "playtest_polish_fixes": {
+    "title_bout_6s": "Title Bout cards 110..112 extended to 6s (360f, 60 rainbow steps)",
+    "result_and_ending_music_buffering": "768B SRAM audio buffer in PlayableAudio60.c + 85f/82f resident Victory/Loss prefixes + scenes 15..18 at sectors 122..290 + 14B cached FS_Init header",
+    "doc_screens_clean": "Removed cramped PUSH STRT (39..52) and PUSH START (53..80)",
+    "round_2_3_white_bars": "All 28 Round 2/3 entrance HUDs built from pure NES BG with white stamina bars and real hearts",
+    "combo_end_stun_fix": "Fixed NES Bank $07 $820A/$8550 paired-wait ordering in PunchOutCore60.c (M03/M05/M06 stun recovery verified)",
+    "movie_audio_collision_fix": "Forbade movie audio in PO_T3_COMMAND_BACK (122880..130688), PO_T3_CROWD_CACHE, and PO_T3_RING (0/42 collisions; M05/M06/M09/M13 music verified)",
+    "mac_getup_centered": "Centered Little Mac GET UP! text (raw_x=69, scr_x=93..146)",
+    "authentic_per_fighter_hud_and_crowd": "Per-fighter Minor/Major/World/Dream HUD and crowd skin palettes in PCR1 profiles (0 B flash)",
+    "horizontal_scanline_centering": "All 4 scanline loops (.Ltop, .Lbody, .Lscene, .Lmovie) aligned to exact cycle 301 (x=0..1439 edge-to-edge, 1820 cycles exact)",
+    "atomic_get_vsync_counter": "Lock-free atomic GetVsyncCounter() in kernel/uzeboxVideoEngineCore.s"
   }
 }

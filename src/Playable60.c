@@ -42,16 +42,19 @@ static int8_t triangle(uint16_t t,int8_t lo,int8_t hi){
 /* Shared SD resource loader: the caller consumes the first-sector header. */
 extern volatile uint8_t po_buffered;
 static void movie_preserve(uint16_t,uint16_t,uint16_t);
+extern void PO_AudioBuffer(void);
+static void __attribute__((noinline)) load_begin(void){SetRenderingParameters(16,0);po_enabled=0;po_loading=1;}
+static void __attribute__((noinline)) sd_next(void){if(FS_Next_Sector(&fs))fail(5);}
+static void __attribute__((noinline)) sd_read(void){if(FS_Read_Sector(&fs))fail(4);++po_sd_reads;}
+static void __attribute__((noinline)) sd_skip(uint16_t n){while(n--){sd_next();PO_AudioService();}}
 static void resource_open(uint8_t index){
     FS_Select_Root(&fs);uint32_t cluster=FS_Find(&fs,0x5055,0x4e43,0x484f,0x5554,0x555a,0x4500);
     if(!cluster)fail(3);FS_Select_Cluster(&fs,cluster);
-    for(uint16_t n=0;n<121;++n)if(FS_Next_Sector(&fs))fail(5);
-    if(FS_Read_Sector(&fs))fail(4);++po_sd_reads;
+    sd_skip(121);sd_read();
     if(dword(sector)!=0x31424650UL)fail(8);
     uint16_t skip=word(sector+8+(uint16_t)index*4);
     if(skip<122)fail(8);
-    for(skip-=121;skip;--skip)if(FS_Next_Sector(&fs))fail(5);
-    if(FS_Read_Sector(&fs))fail(4);++po_sd_reads;
+    sd_skip(skip-121);sd_read();
 }
 static void resource_load(uint32_t bytes,uint32_t offset){
     /* All resource sizes/destinations are sector-aligned; headers limit
@@ -61,10 +64,10 @@ static void resource_load(uint32_t bytes,uint32_t offset){
     while(left){
         if(po_buffered==1 && bank==1){movie_preserve(to,0,1280);movie_preserve(to,0xe000,6272);movie_preserve(to,0xfc80,448);}
         SpiRamWriteFrom(bank,to,sector,512);
+        PO_AudioService();
         to+=512;if(!to)++bank;
         if(!--left)break;
-        if(FS_Next_Sector(&fs))fail(5);
-        if(FS_Read_Sector(&fs))fail(4);++po_sd_reads;
+        sd_next();sd_read();
     }
 }
 static uint32_t descriptor_base;
@@ -532,10 +535,10 @@ static void show_scene(uint8_t index){
     uint8_t next_profile=(uint8_t)(ps-15)<4 && (uint8_t)(index-39)<14;
     uint8_t result_music=!ps && is_res;
     uint8_t keep_music=result_music || ((uint8_t)(ps-27)<12 && index==ps+1 && index<=38);
-    if(keep_music)PO_AudioPause();else PO_AudioStop();
-    SetRenderingParameters(16,0);po_enabled=0;po_loading=1;
+    load_begin();
     if((uint8_t)(index-82)<14 || po_buffered==2){movie_load(index);return;}
-    movie_fs_init();resource_open(index);
+    if(keep_music)PO_AudioBuffer();else PO_AudioStop();
+    movie_fs_init();PO_AudioService();resource_open(index);
     if(dword(sector)!=0x32435350UL)fail(6);
     po_buffered=0;
 #ifdef PO_SHARED_SCENE_READ
@@ -551,15 +554,17 @@ static void show_scene(uint8_t index){
     if(index==14){po_losses=po_wins=po_kos=po_rematch=0;title_choice(0);title_choice(1);}
     scene_record();
     if(is_res)result_record(index);
+    /* Detach SRAM music buffer before reloading scene palette into po_palette. */
+    if(result_music)PO_AudioRelocate(scene_audio);
+    else if(keep_music)PO_AudioResume();
+    else if(scene_audio){PO_AudioInit(scene_audio);PO_AudioTrack(0);}
+    PO_AudioService();
     /* Three scene palette pages reuse the fight palette and first two command pages. */
     uint16_t palette=(uint16_t)po_palette;
     SpiRamReadInto(po_scene_bank,512,(uint8_t*)palette,768);po_scene_palette=palette>>8;
     po_scene=index;po_scene_offset=1280;po_scrolling=0;
     if(po_anim)po_anim_due=anim_word();
     if(is_res)po_anim_due=(uint16_t)po_duration<<6;
-    if(result_music){PO_AudioRelocate(scene_audio);scene_wait(35);}
-    else if(keep_music)PO_AudioResume();
-    else if(scene_audio){PO_AudioInit(scene_base()+scene_audio);PO_AudioTrack(0);}
     if(next_profile)scene_wait(2);
     po_page=index==14?3:po_next==1?4:2;po_age=0;
     scene_wait(1);

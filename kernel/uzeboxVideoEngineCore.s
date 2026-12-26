@@ -550,8 +550,11 @@ ClearVsyncFlag:
 ;************************************
 .section .text.GetVsyncCounter
 GetVsyncCounter:
-	lds r24,vsync_counter
 	lds r25,vsync_counter+1
+	lds r24,vsync_counter
+	lds r0,vsync_counter+1
+	cp r25,r0
+	brne GetVsyncCounter
 	ret
 
 ;************************************

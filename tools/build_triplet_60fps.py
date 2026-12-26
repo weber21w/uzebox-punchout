@@ -46,10 +46,12 @@ def build_program(out: Path, fast_60fps: bool, flow_v6: bool, visual_v8: bool, e
 
     # Video mode files (240x192, 6 clks/px, exact 1820-clock scanlines)
     for name in ('videoMode.s', 'videoMode.h', 'videoMode.def.h', 'packed_pixels.inc'):
-        shutil.copyfile(REF_BUILD / 'PlayableMode' / name, mode / name)
+        v6_override = ROOT / 'src/PlayableMode60' / name
+        src_path = v6_override if (flow_v6 and v6_override.exists()) else (REF_BUILD / 'PlayableMode' / name)
+        shutil.copyfile(src_path, mode / name)
     mac_inc = (V8_ASSETS / 'mac/mac_rows.inc') if visual_v8 else (REF_BUILD / 'PlayableMode/mac_rows.inc')
     shutil.copyfile(mac_inc, mode / 'mac_rows.inc')
-    shutil.copyfile(BOUT_STATIC / '2a03_inline.s', out / '2a03_inline.s')
+    shutil.copyfile((ROOT / 'src/2a03_inline60.s') if flow_v6 else (BOUT_STATIC / '2a03_inline.s'), out / '2a03_inline.s')
     shutil.copyfile(REF_BUILD / 'scratch.ld', out / 'scratch.ld')
     if visual_v8:
         shutil.copyfile(ROOT / 'src/PlayableStorage60.h', out / 'PlayableStorage.h')
@@ -163,7 +165,7 @@ def build_program(out: Path, fast_60fps: bool, flow_v6: bool, visual_v8: bool, e
     # 4. Runtime C units
     compile_c(out / 'Playable.c', ui_extra)
     compile_c((ROOT / 'src/PlayableStorage60.c') if visual_v8 else (SOURCE / 'PlayableStorage.c'))
-    compile_c(SOURCE / 'PlayableAudio.c', [*ui_extra, '-DPO_AUDIO_DIAGNOSTICS=0'])
+    compile_c((ROOT / 'src/PlayableAudio60.c') if flow_v6 else (SOURCE / 'PlayableAudio.c'), [*ui_extra, '-DPO_AUDIO_DIAGNOSTICS=0'])
     compile_c(ROOT / 'src/TripletMovieSd.c', ui_extra)
 
     # 5. Gameplay core C units (from default/training-runtime, with v6/v7/v8 overrides staged in out/)
@@ -249,6 +251,30 @@ def package_cartridge(out: Path, symbols: dict, flow_v6: bool = False, visual_v8
         rows = victory_descriptors(rows, poses)
     assert len(poses) == 137 and len(rows) == 3738
 
+    def build_result_tracks() -> tuple[bytes, int, int]:
+        """Extend resident fight Track 3 (Victory) and Track 4 (Loss) inside Bank-0
+        common[24576+6119..31232] (537 B, 100% live and never reclaimed by movies!)
+        from 0.90s/0.80s to ~1.45s/~1.40s so PO_AudioBuffer() streams result music
+        with zero stall across fade_out + SLOW-SD show_scene(15..18)."""
+        def prefix(scene_idx: int, min_frames: int) -> bytes:
+            sc = resource(dist_bytes, scene_idx)
+            sa = struct.unpack_from('<H', sc, 8)[0]
+            p0 = struct.unpack_from('<H', sc, sa)[0]
+            body = sc[sa + p0:]
+            cur = fr = 0
+            while fr < min_frames and body[cur]:
+                dur, mask = struct.unpack_from('<BH', body, cur)
+                fr += dur
+                cur += 3 + mask.bit_count()
+            return body[:cur] + bytes(3)
+        vic = prefix(15, 85)
+        loss = prefix(18, 82)
+        blob = vic + loss
+        assert len(blob) <= 537, f'Result tracks overflow 537 B: {len(vic)}+{len(loss)}={len(blob)}'
+        return blob + bytes(537 - len(blob)), 6119, 6119 + len(vic)
+
+    result_tracks = build_result_tracks() if flow_v6 else None
+
     def relocate_mac(raw: bytes, offset: int = 0) -> bytes:
         buf = bytearray(raw)
         first = offset + len(poses) * 4
@@ -260,6 +286,12 @@ def package_cartridge(out: Path, symbols: dict, flow_v6: bool = False, visual_v8
             buf[first + i] = ptr & 255
             buf[first + len(rows) + i] = ptr >> 8
             buf[first + 2 * len(rows) + i] = xval
+        if result_tracks is not None:
+            blob, t3_off, t4_off = result_tracks
+            abase = offset + 24576
+            assert struct.unpack_from('<H', buf, abase + 6)[0] == 6119
+            struct.pack_into('<HH', buf, abase + 6, t3_off, t4_off)
+            buf[abase + 6119:abase + 6656] = blob
         return bytes(buf)
 
     if not flow_v6:
@@ -282,7 +314,10 @@ def package_cartridge(out: Path, symbols: dict, flow_v6: bool = False, visual_v8
                 f'Training SRAM symbol moved: {sym_name} {symbols[sym_name]:#x} != {ref_syms[sym_name]:#x}'
             )
 
-    for index in range(114):
+    # Pack result screens 15..18 first (sectors 122..290) when flow_v6 is enabled so
+    # Victory/Loss SD seeks drop from ~3,700 sectors to <130 sectors (seamless buffered music!).
+    pack_order = ([15, 16, 17, 18] + [i for i in range(114) if i not in (15, 16, 17, 18)]) if flow_v6 else list(range(114))
+    for index in pack_order:
         raw = resource(dist_bytes, index)
         movie_offset = None
         if index < 14:
@@ -300,6 +335,17 @@ def package_cartridge(out: Path, symbols: dict, flow_v6: bool = False, visual_v8
             raw = (FLOW_ASSETS / f'scene-{index}.bin').read_bytes()
         elif visual_v8 and (V8_ASSETS / f'scenes/scene-{index}.bin').exists():
             raw = (V8_ASSETS / f'scenes/scene-{index}.bin').read_bytes()
+        elif flow_v6 and 39 <= index < 53:
+            # Erase cramped "PUSH\nSTRT" text (x=104..134, y=169..191, orange color 103) on Doc pre-fight profiles.
+            buf = bytearray(raw)
+            pal = buf[512:1280]
+            assert pal[0] == 0 and pal[256] == 0 and pal[512] == 0
+            for y in range(168, 193):
+                for tx in range(34, 46):
+                    v = buf[1280 + y * 80 + tx]
+                    assert all(pal[c * 256 + v] in (0, 103) for c in range(3)), (index, y, tx)
+                    buf[1280 + y * 80 + tx] = 0
+            raw = bytes(buf)
         elif 53 <= index < 81 or 82 <= index < 96:
             if index >= 82:
                 match = index - 82
