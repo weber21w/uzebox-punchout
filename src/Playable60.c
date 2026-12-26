@@ -109,8 +109,9 @@ static void ring_tile(uint16_t cell,uint8_t tile){
     ring_last[slot]=tile;
 }
 static void ring_digit(uint16_t cell,uint8_t value){
-    /* Hearts/stars precede the blue timer and POINTS panels in the tile map. */
-    ring_tile(cell,value==255?pgm_read_byte(po_ring_bars):pgm_read_byte(po_ring_digits+value%10+(cell>=122?10:0)));
+    /* Hearts/stars precede the panel-colored timer in the tile map. */
+    uint8_t t=value==255?(cell>=122?45:20):(value%10+(cell>=122?10:0));
+    ring_tile(cell,t);
 }
 static void hud(void){
     ring_cursor=0;
@@ -120,8 +121,8 @@ static void hud(void){
     for(uint8_t i=0;i<6;++i){
         int16_t mac=(core.mac_stamina+1)/2-i*8;
         int16_t opp=(core.opponent_stamina+1)/2-i*8;
-        ring_tile(3*32+11+i,pgm_read_byte(po_ring_bars+(mac<0?0:mac>8?8:mac)));
-        ring_tile(3*32+18+i,pgm_read_byte(po_ring_bars+(opp<0?0:opp>8?8:opp)));
+        ring_tile(3*32+11+i,20+(mac<0?0:mac>8?8:mac));
+        ring_tile(3*32+18+i,20+(opp<0?0:opp>8?8:opp));
 #if !defined(PO_HUD_ROWS) || PO_HUD_ROWS!=16
         ring_digit(4*32+18+i,core.score_digits[i]);
 #endif
@@ -129,6 +130,7 @@ static void hud(void){
     uint8_t cs=core.clock_sec,hide=core.round_flow.phase==PO_ROUND_FLOW_PHASE_BETWEEN_ROUNDS && (core.round_flow.timer&8);
     uint8_t seconds=cs?60-cs:0,minutes=3-core.clock_min-(cs!=0);
     ring_digit(3*32+26,hide?255:minutes);
+    ring_tile(3*32+27,hide?45:46);
     ring_digit(3*32+28,hide?255:seconds/10);ring_digit(3*32+29,hide?255:seconds);
 #if !defined(PO_HUD_ROWS) || PO_HUD_ROWS!=16
     ring_tile(4*32+29,pgm_read_byte(po_ring_rounds+(core.round>0&&core.round<=3?core.round-1:0)));
@@ -254,11 +256,7 @@ static void position(void){
         }else po_mac=mt>12?8:9;
         break;
     case PO_MAC_KNOCKDOWN:
-        if(rf_h>=252){
-            /* Count gesture, referee withdrawal, then the original 4-update
-             * walk steps. Mac stays below the ring until the opponent F8. */
-            po_mac=rf_h==252?45-(rf_t==2):rf_h==255?33+(rf_t<6?11:(49-rf_t)/4):67;
-        }else po_mac=rf_h?pgm_read_byte(po_mac_fall+rf_h):previous_mac;
+        po_mac=rf_h<252?(rf_h?pgm_read_byte(po_mac_fall+rf_h):previous_mac):45-(rf_t==2);
         break;
     }
     /* Landed-punch branches of the original $0B scripts. The recovery
@@ -279,37 +277,45 @@ static void position(void){
         po_mac_x=0;
         if(ma>=PO_MAC_LEFT_BODY && ma<=PO_MAC_STAR_PUNCH){}
         else if(core.ram[0x50]==0xC1)po_mac=previous_mac;
-        else if(rf_h<193){
-            uint8_t retreat=rf_h-core.ram[0x53];
-            po_mac=retreat<7?97:retreat<31?45-(retreat-7)/2:33;
-        }
-        else if(rf_h<235)po_mac=46+(rf_h-193)/2;
-        else po_mac=rf_t<16 || !rf_c?67:68+rf_c;
-        if(rf_h==255)po_mac=33+((182-core.fight_graphics.b1)<24?12-(182-core.fight_graphics.b1)/2:0);
-        if(core.round_flow.referee_vm.last_rule==PO_REFEREE_RULE_OPP_COUNT_OUT && rf_h>=193){
-            if(!rf_c){
-                uint16_t age=287-rf_t;
-                po_mac=age<233?46+(age-193)/2:age<273?66:age<286?67:68;
-            }else if(rf_c==10)po_mac=rf_t>=2?78:67;
-            else po_mac=rf_t>=15?68+rf_c:rf_t>=2?67:68;
+        else if(rf_h==253)po_mac=core.ram[0xBB]==3?68+rf_c:67;
+        else if(rf_h<254){
+            uint8_t gh=core.round_flow.referee_vm.getup_health;
+            if((gh && !rf_c && rf_t>112) || (!gh && rf_h<193)){
+                uint8_t retreat=rf_h-core.ram[0x53];
+                po_mac=retreat<7?97:retreat<31?45-((uint8_t)(retreat-7)>>1):33;
+            }else if(gh){
+                po_mac=(!rf_c && rf_t>70)?46+((uint8_t)(112-rf_t)>>1):rf_t<=15?69+rf_c:67;
+            }else if(core.round_flow.referee_vm.last_rule==PO_REFEREE_RULE_OPP_COUNT_OUT){
+                if(!rf_c){
+                    uint16_t age=287-rf_t;
+                    po_mac=age<233?46+((uint8_t)(age-193)>>1):age<273?66:age<286?67:68;
+                }else if(rf_c==10)po_mac=rf_t>=2?78:67;
+                else po_mac=rf_t>=15?68+rf_c:rf_t>=2?67:68;
+            }else po_mac=rf_h<235?46+((uint8_t)(rf_h-193)>>1):67;
         }
     }
-    if(rf_p==PO_ROUND_FLOW_PHASE_MAC_COUNT && rf_h==44){
-        if(rf_c)po_mac=rf_t<15?67:68+rf_c;
-        else if(rf_t<=96){
-            uint8_t age=232-rf_t;
-            po_mac=age<176?46+(age-136)/2:67;
-        }
+    if(rf_p==PO_ROUND_FLOW_PHASE_MAC_COUNT){
+        uint8_t dsh=core.round_flow.referee_vm.decision_score_hi;
+        uint8_t ggt=core.round_flow.referee_vm.getup_gesture_timer;
+        if(rf_h==44){
+            if(dsh)po_mac=ggt<=19?68+dsh:67;
+            else if(ggt<=82)po_mac=ggt>40?46+((uint8_t)(82-ggt)>>1):67;
+        }else if(rf_h==253)po_mac=(rf_t>34 && rf_t<=53 && dsh)?68+dsh:67;
+    }
+    if((rf_p==PO_ROUND_FLOW_PHASE_OPPONENT_COUNT || rf_p==PO_ROUND_FLOW_PHASE_MAC_COUNT) && rf_h>=254){
+        po_mac=rf_h==254?(rf_t>6?68:67):(rf_t?33+(rf_t<6?11:((uint8_t)(49-rf_t)>>2)):45);
     }
     if(rf_p==PO_ROUND_FLOW_PHASE_VICTORY){
         uint16_t age=((uint16_t)rf_t<<8)|rf_h;
+        uint8_t ko=rf_c==10;
         /* ROM $9F3B (F5 05) resets the loop counter at age 295; the
          * one-update counter reset holds pose 87 before the next loop. */
-        if(rf_c==10)
-            po_mac=age<70?((age%16)<6?66:67):age<96?33:age<114?34+(age-96)/2:
-                age<118?79:age>=368?81:80+((age>=143)&&((age-143-(age>=295))/8%2==0));
-        else
-        po_mac=age<6?66:age<23?67:age<39?66:age<70?33:age<88?34+(age-70)/2:age<92?79:age>=342?81:80+((age>=117)&&((age-117)/8%2==0));
+        if(age<(ko?70:39))po_mac=(ko?(age&15)<6:(age<6 || age>=23))?66:67;
+        else{
+            uint16_t a=age-(ko?26:0);
+            po_mac=a<70?33:a<88?34+((uint8_t)(a-70)>>1):a<92?79:a>=342?81:
+                80+(a>=117 && !(((a-117-(ko && age>=295))>>3)&1));
+        }
     }
     /* ROM windup poses lead into contact; lag compensation skips early fields.
      * Authentic NES dodge glide reaches +/-23 px (verified inside po_lines[0..223]). */
@@ -400,44 +406,33 @@ static void result_record(uint8_t index){
 static void scene_wait(uint8_t fields){
     while(fields--){uint16_t v=GetVsyncCounter();while(GetVsyncCounter()==v);PO_AudioService();++po_transition_clock;}
 }
-static void fade_span(uint8_t *p,uint16_t n,uint8_t limit){
-    uint8_t *map=core.ram+496;
+static void __attribute__((noinline)) fade_span(uint8_t *p,uint16_t n,uint8_t limit){
 #ifdef __AVR__
-    /* Use an upper-register pair for the count; SBIW would force a saved Y
-     * pair here. Both subtracts together retain the 16-bit zero-count guard.
-     * Postincrement skips the explicit pointer step for unchanged colors;
-     * the write path steps back before storing, then restores the pointer. */
+    /* Reuse dead fight-only scratch po_triplet_crowd_hash (0x0400..0x04FF)
+     * + po_triplet_inverse (0x0500..0x053F) as the 320-byte fade map so
+     * fade_out() never touches core.ram or live HUD/crowd palette pages. */
     uint8_t color;
     __asm__ __volatile__(
         "rjmp 2f\n\t"
-        "1: ld %[c],X+\n\tmov r30,%[c]\n\tldi r31,0\n\t"
-        "subi r30,lo8(-(%[map]))\n\tsbci r31,hi8(-(%[map]))\n\tld %[c],Z\n\t"
+        "1: ld %[c],X+\n\tmov r30,%[c]\n\tldi r31,hi8(po_triplet_crowd_hash)\n\t"
+        "ld %[c],Z\n\t"
         "cp %[c],%[limit]\n\tbrlo 3f\n\t"
         "subi %[c],16\n\tbrcc 4f\n\tldi %[c],15\n\t"
-        "4: mov r30,%[c]\n\tldi r31,0\n\t"
-        "subi r30,lo8(-(%[map]+256))\n\tsbci r31,hi8(-(%[map]+256))\n\t"
+        "4: mov r30,%[c]\n\tldi r31,hi8(po_triplet_crowd_hash+256)\n\t"
         "ld %[c],Z\n\tst -X,%[c]\n\t"
         "adiw r26,1\n\t3:\n\t2: subi %A[n],1\n\tsbci %B[n],0\n\tbrcc 1b"
         : [p] "+&x"(p),[n] "+&d"(n),[c] "=&d"(color)
-        : [map] "i"(map),[limit] "r"(limit)
+        : [limit] "r"(limit)
         : "r30","r31","cc","memory");
 #else
+    uint8_t *map=po_triplet_crowd_hash;
     while(n--){uint8_t c=map[*p];if(c>=limit)*p=map[256+(c>=16?c-16:15)];++p;}
 #endif
 }
-static void fade_swap(void){
-    uint8_t *vm=core.ram+496,*cache=sector;uint16_t n=320;
-    __asm__ __volatile__(
-        "1: ld r18,X\n\tld r19,Z\n\tst X+,r19\n\tst Z+,r18\n\t"
-        "sbiw %A[n],1\n\tbrne 1b"
-        : "+&x"(vm),"+&z"(cache),[n] "+&w"(n)
-        : : "r18","r19","cc","memory");
-}
 static void fade_out(void){
-    fade_swap();
-    /* Preserve core.ram[496..815] across both scene and end-of-round fades. */
-    /* Rebuild the sparse inverse map from the 64 NES colors. */
-    uint8_t *map=core.ram+496;
+    /* Rebuild the sparse inverse map from the 64 NES colors in 0x0400..0x053F
+     * (256-byte aligned; leaves core.ram and po_ring_lookup completely untouched). */
+    uint8_t *map=po_triplet_crowd_hash;
     memset(map,15,256);
     for(uint8_t i=63;i!=255;--i){
         uint8_t color=pgm_read_byte(po_fade_map+i);
@@ -458,7 +453,6 @@ static void fade_out(void){
         }
     }while(limit);
     scene_wait(16);
-    fade_swap();
 }
 #define tmi_error po_error
 static void movie_load(uint8_t) __attribute__((noinline));
@@ -576,7 +570,7 @@ static void show_scene(uint8_t index){
 static void scene_start(void){
     uint8_t ps=po_scene;
     if((uint8_t)(ps-39)<14 || po_next==8){
-        if(!po_scrolling){po_scrolling=1;po_age=0;po_anim=0;po_scene_offset=1600;return;}
+        if(!po_scrolling){if(po_next==8)PO_AudioStop();po_scrolling=1;po_age=0;po_anim=0;po_scene_offset=1600;return;}
         fade_out();
     }else if((uint8_t)(ps-15)<12 || (uint8_t)(ps-110)<3)fade_out();
     if(po_next==8){po_buffered=2;show_scene(ps);return;}
@@ -624,6 +618,7 @@ static uint8_t scene_animate(uint16_t last){
             }
             continue;
         }
+        if(to==65529){po_anim_start=anim_word();po_age=0;continue;}
         if(to==65532){po_anim=0;return tr;}
         if(to==65534){scene_start();return 0;}
         if(to==65533){anim_rewind();po_age=0;po_anim_due=anim_word();return 0;}
@@ -715,7 +710,7 @@ int main(void){
          * sample. Never skip windups or openings to catch up after rendering. */
         uint8_t rp;
         {
-            uint8_t action=core.mac_action,phase=core.round_flow.phase,count=core.round_flow.count;
+            uint8_t action=core.mac_action;
             PO_SetInput(&core,buttons(held));PO_Frame(&core,0);++po_ticks;
             __asm__ __volatile__(".global po_round_update_complete\npo_round_update_complete:":::"memory");
             rp=core.round_flow.phase;
@@ -724,10 +719,6 @@ int main(void){
             if(ma!=action){
                 if(ma==PO_MAC_DODGE_LEFT || ma==PO_MAC_DODGE_RIGHT)PO_AudioEffect(0,17);
                 if(ma==PO_MAC_STAR_PUNCH)PO_AudioEffect(0,22);
-            }
-            if(rp==1 || rp==2){
-                if(rp!=phase){PO_AudioEffect(0,2);PO_AudioEffect(1,2);}
-                if(core.round_flow.count!=count)PO_AudioEffect(0,16);
             }
             for(uint8_t ch=0;ch<2;++ch){PO_AudioEffect(ch,core.ram[0xF0+ch]);core.ram[0xF0+ch]=0;}
             po_action=ma;
@@ -751,11 +742,18 @@ int main(void){
             skip=0;if(held&BTN_SELECT)sel_hold=4;last=GetVsyncCounter();continue;
         }
         po_down=rp==PO_ROUND_FLOW_PHASE_OPPONENT_COUNT;
-        uint8_t track=0;
-        uint16_t victory_age=((uint16_t)core.round_flow.timer<<8)|core.round_flow.hold_frames;
-        po_audio_crowd=(rp==1 && core.round_flow.hold_frames>=56) || (rp==5 && victory_age<460);
-        if(rp==PO_ROUND_FLOW_PHASE_VICTORY || rp==PO_ROUND_FLOW_PHASE_OPPONENT_COUNT)track=1;
-        else if(rp==PO_ROUND_FLOW_PHASE_MAC_COUNT)track=2;
+        uint8_t rf_h=core.round_flow.hold_frames,rf_t=core.round_flow.timer;
+        uint8_t track=0,crowd=0;
+        if(rp==PO_ROUND_FLOW_PHASE_VICTORY){
+            track=1;crowd=(((uint16_t)rf_t<<8)|rf_h)<460;
+        }else if(rp==PO_ROUND_FLOW_PHASE_OPPONENT_COUNT){
+            if(rf_h>=56 && rf_h<=253){track=1;crowd=1;}
+            else if(rf_h==254 && rf_t>6)crowd=1;
+        }else if(rp==PO_ROUND_FLOW_PHASE_MAC_COUNT){
+            if((rf_h==44 && rf_t<=155) || rf_h==253){track=2;crowd=1;}
+            else if((rf_h==44 && rf_t<=172) || (rf_h==254 && rf_t>6))crowd=1;
+        }
+        po_audio_crowd=crowd;
         PO_AudioTrack(track);PO_AudioService();
         position();hud();prepare();
         __asm__ __volatile__(".global po_crowd_frame_done\npo_crowd_frame_done:":::"memory");

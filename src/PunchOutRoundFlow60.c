@@ -148,11 +148,15 @@ static u8 HandleGetup(PO_RoundFlow *rf,u8 *ram,u16 ram_size,u8 mac)
         if(rf->timer){if(!--rf->timer)zero[0x51]=0x83;}
         else if(zero[0x91]==0x83)goto done;
     }else if(rf->hold_frames==253){
-        if(mac?!--rf->timer:zero[0xBB]==0){
+        if(mac){
+            if(--rf->timer==53 && rf->referee_vm.decision_score_hi)zero[0xF0]=16;
+            if(!rf->timer){rf->hold_frames=254;rf->timer=28;}
+        }else if(zero[0xBB]==0){
             rf->hold_frames=254;rf->timer=28;
         }
     }else if(rf->hold_frames==254){
-        if(--rf->timer==19){
+        if(--rf->timer==27)zero[0xF0]=13;
+        if(rf->timer==19){
             if(mac)PO_GameplayRam_SetMacAfterGetup(ram,ram_size);
             else PO_GameplayRam_SetOpponentAfterGetup(ram,ram_size);
         }
@@ -179,9 +183,6 @@ done:
 static u8 HandleOpponentCount(PO_RoundFlow *rf, u8 *ram, u16 ram_size)
 {
 	u8 referee_result;
-    /* The ROM fall stream waits on $BB: 3 rises, 0 waits at center,
-     * 1 walks back into fighting range, $91=83 finishes the stream. */
-    if(rf->hold_frames>=253)return HandleGetup(rf,ram,ram_size,0);
     /* Count-out stream: ten 39-update counts, then finish the last gesture. */
     if(rf->referee_vm.last_rule==PO_REFEREE_RULE_OPP_COUNT_OUT && rf->count==10){
         if(rf->timer){--rf->timer;return PO_ROUND_FLOW_RESULT_NONE;}
@@ -195,6 +196,7 @@ static u8 HandleOpponentCount(PO_RoundFlow *rf, u8 *ram, u16 ram_size)
         return PO_ROUND_FLOW_RESULT_NONE;
 	if(AdvanceCount(rf) == 0)
 	{
+        if(rf->referee_vm.getup_health && rf->timer==15)ram[0xF0]=16;
 		return PO_ROUND_FLOW_RESULT_NONE;
 	}
 
@@ -234,8 +236,9 @@ static u8 HandleMacCount(PO_RoundFlow *rf, u8 *ram, u16 ram_size, u8 input_press
         PO_GameplayRam_SetMacStars(ram,ram_size,0);
         RamWrite8(ram,ram_size,0xBC,1);
     }
-    if(rf->hold_frames>=252)return HandleGetup(rf,ram,ram_size,1);
-	if(rf->hold_frames < 44)++rf->hold_frames;
+	if(rf->hold_frames < 44){
+        if(++rf->hold_frames==11)ram[0xF0]=2;
+    }
 	referee_result = PO_RefereeVM_FrameMacCount(&rf->referee_vm, ram, ram_size, rf->count, input_pressed);
 	if(referee_result == PO_REFEREE_RESULT_MAC_GETUP)
 	{
@@ -252,11 +255,14 @@ static u8 HandleMacCount(PO_RoundFlow *rf, u8 *ram, u16 ram_size, u8 input_press
          * then reaches count one 116 updates later ($9E4C/$9F9C). */
         if(rf->timer<=155 && !RamRead8(ram,ram_size,0xBB))*gesture=115;
     }
-    else if(*gesture)--*gesture;
+    else if(*gesture){
+        if(--*gesture==19 && rf->referee_vm.decision_score_hi)ram[0xF0]=16;
+    }
     else *gesture=34;
 
 	if(AdvanceCount(rf) == 0)
 	{
+        if(rf->timer==156)ram[0xF0]=1;
 		return PO_ROUND_FLOW_RESULT_NONE;
 	}
 
@@ -352,14 +358,11 @@ u8 PO_RoundFlow_Frame(PO_RoundFlow *rf, u8 *ram, u16 ram_size, u8 input_now, u8 
         }
         return PO_ROUND_FLOW_RESULT_NONE;
     }
-	if(rf->phase == PO_ROUND_FLOW_PHASE_OPPONENT_COUNT)
+	if(rf->phase == PO_ROUND_FLOW_PHASE_OPPONENT_COUNT || rf->phase == PO_ROUND_FLOW_PHASE_MAC_COUNT)
 	{
-		return HandleOpponentCount(rf, ram, ram_size);
-	}
-
-	if(rf->phase == PO_ROUND_FLOW_PHASE_MAC_COUNT)
-	{
-		return HandleMacCount(rf, ram, ram_size, input_pressed);
+		u8 mac = rf->phase == PO_ROUND_FLOW_PHASE_MAC_COUNT;
+		if(rf->hold_frames >= (u8)(253 - mac))return HandleGetup(rf, ram, ram_size, mac);
+		return mac ? HandleMacCount(rf, ram, ram_size, input_pressed) : HandleOpponentCount(rf, ram, ram_size);
 	}
 
 	if(rf->phase == PO_ROUND_FLOW_PHASE_BETWEEN_ROUNDS)

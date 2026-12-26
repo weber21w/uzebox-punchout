@@ -52,7 +52,7 @@ def _load_extractors():
     """Import ROM/image extractors lazily so finalize_training_v6 stays stdlib-only."""
     global np, Image, capture, perfect_lookup, resource
     global Memory, CPU, render, profile_pixels, NES_RGB, rgb_to_uzebox332
-    global append_loop, append_round_card
+    global append_loop, append_round_card, card_pixels, changes, AudioMem, AudioCPU, encode_audio
     import numpy as np
     from PIL import Image
     from capture_training_layers import capture
@@ -60,7 +60,10 @@ def _load_extractors():
     from probe_128k_round_buffers import resource
     from screen_capture import Memory, CPU, render, profile_pixels, NES_RGB, rgb_to_uzebox332
     from pack_scene_loop import append_loop
-    from round_card_assets import append as append_round_card
+    from round_card_assets import append as append_round_card, card_pixels
+    from build_bout_intros import changes
+    from extract_playable_audio import Memory as AudioMem, encode as encode_audio
+    from mini6502 import CPU as AudioCPU
 
 # Exact NES water perspective ramp across y=126..138 (7.5 px/s -> 60 px/s)
 WATER_SPEEDS_PXS = (7.5, 7.5, 15.0, 15.0, 22.5, 22.5, 30.0, 30.0, 37.5, 45.0, 45.0, 60.0, 60.0)
@@ -461,8 +464,8 @@ def corner_pixels(m) -> bytes:
     return bytes(pixels[y * 256 + x] for y in range(8, 232) for x in range(8, 248))
 
 
-def build_corner_stage1(match: int, rn: int, rng_seed: int) -> bytes:
-    """Build authentic NES between-round corner screen (stage 1) with PUSH START & R2/R3 quotes."""
+def build_corner_stage1(match: int, rn: int, rng_seed: int, card_px: bytes | None = None) -> bytes:
+    """Build authentic NES between-round corner screen (stage 1) with live Doc & Opponent typing + 2A03 SFX."""
     m = Memory()
     m[0x10] = 16
     m[1] = match
@@ -475,43 +478,100 @@ def build_corner_stage1(match: int, rn: int, rng_seed: int) -> bytes:
     m[0x18] = rng_seed
     c.call(0xbae3, maxsteps=500000)
     c.call(0xbbc3)
-    for message in (0x4be, 0x4bf):
-        m[0x4b0] = m[message]
-        for _ in range(4000):
-            c.call(0xbe09)
-            if m[0x410] & 128:
-                mode = m[0x10]
-                m[0x10] |= 4
-                c.call(0xc24a)
-                m[0x10] = mode
-            if not m[0x4b0]:
-                break
-        else:
-            raise AssertionError(('unfinished quote', match, rn, message))
     # Omit "PUSH START" ($BFF2) on Doc corner screens to keep layout uncluttered at 240px.
     m[0x10] |= 4
     c.call(0xc24a)
 
-    first = bytes(rgb_to_uzebox332(NES_RGB[v]) for v in corner_pixels(m))
-    # Record 480-field OAM portrait animation loop
-    animation = []
-    last = first
+    am = AudioMem()
+    ac = AudioCPU(am)
+
+    def snap():
+        return bytes(rgb_to_uzebox332(NES_RGB[v]) for v in corner_pixels(m))
+
+    first = snap()
+    # Prepend 1 silent audio field to match scene_wait(1) before po_age starts ticking.
+    audio_states = [bytes(14)]
+    typing_frames = []
+    state = {'tick': 0, 'last': first}
     cache = {}
-    for tick in range(1, 481):
+
+    def step_one(run_text: bool):
+        state['tick'] += 1
+        tick = state['tick']
         m[0x1e] = tick & 255
+        m[0xF0] = 0
+        ppu_dirty = False
+        if run_text:
+            c.call(0xbe09)
+            if m[0x410] & 128:
+                ppu_dirty = True
+                mode = m[0x10]
+                m[0x10] |= 4
+                c.call(0xc24a)
+                m[0x10] = mode
         c.call(0xbe1a)
-        if tick % 4 == 0:
+        if m[0xF0]:
+            am[0xF0] = m[0xF0]
+        ac.pc = 0x8000
+        ac.depth = 0
+        for _ in range(10000):
+            if not ac.step():
+                break
+        st = am.apu.state()
+        am.apu.finish_field()
+        if st[2] == 0 and st[6] == 0 and st[10] == 0 and st[13] == 0:
+            st = bytes(14)
+        audio_states.append(st)
+        if ppu_dirty or (tick - 1) % 4 == 0 or (run_text and not m[0x4b0]):
+            fr = snap()
+            if fr != state['last']:
+                typing_frames.append((tick, fr))
+                state['last'] = fr
+
+    # Exact NES $A88A..$A8A5 sequence: Doc ($04BE) -> 32-frame pause -> Opponent ($04BF)
+    m[0x4b0] = m[0x4be]
+    for _ in range(4000):
+        step_one(True)
+        if not m[0x4b0]:
+            break
+    else:
+        raise AssertionError(('unfinished doc quote', match, rn))
+    for _ in range(32):
+        step_one(False)
+    m[0x4b0] = m[0x4bf]
+    for _ in range(4000):
+        step_one(True)
+        if not m[0x4b0]:
+            break
+    else:
+        raise AssertionError(('unfinished opp quote', match, rn))
+    for _ in range(8):
+        step_one(False)
+
+    while audio_states and audio_states[-1] == bytes(14):
+        audio_states.pop()
+    audio_states.append(bytes(14))
+    audio_blob = struct.pack('<5H', 10, 0, 0, 0, 0) + encode_audio(audio_states, None) + bytes(17)
+
+    # Record 480-field steady-state OAM portrait animation loop after both quotes finish
+    loop_start_fr = state['last']
+    loop_frames = []
+    l_last = loop_start_fr
+    for lt in range(1, 481):
+        m[0x1e] = (state['tick'] + lt) & 255
+        c.call(0xbe1a)
+        if lt % 4 == 0:
             key = (bytes(m[0x480:0x4a0]) + bytes(m.banks) + bytes([m[0xa9]])
                    + b''.join(bytes(m[a:a + 4]) for a in range(0x200, 0x300, 4) if m[a] < 232))
             if key not in cache:
-                cache[key] = bytes(rgb_to_uzebox332(NES_RGB[v]) for v in corner_pixels(m))
+                cache[key] = snap()
             frame = cache[key]
-            if frame != last:
-                animation.append((tick, frame))
-                last = frame
-    animation.append((484, first))
+            if frame != l_last:
+                loop_frames.append((lt, frame))
+                l_last = frame
+    loop_frames.append((484, loop_start_fr))
 
-    # Pack PSC2 matching build_playable_scenes.py (including 00-00 00KO stat digits at y=104, x=9)
+    # Pack unified PSC2 + RND2 stage-1 (empty boxes -> typing + 2A03 SFX -> 65529 loop -> ROUND 2/3 card)
     rom = (ROOT / 'assets/punchout.nes').read_bytes()
     chr_rom = rom[131088:]
 
@@ -537,46 +597,161 @@ def build_corner_stage1(match: int, rn: int, rng_seed: int) -> bytes:
         for y in range(8):
             glyphs += row[y * 240:y * 240 + 9]
     b += bytes(240 * 8)
-    normalized = []
-    for t, fr in animation:
-        fr = bytearray(fr) + bytes(240 * 8)
-        for y in range(stat_y, stat_y + 8):
-            fr[y * 240:y * 240 + 108] = b[y * 240:y * 240 + 108]
-        normalized.append((t, fr))
 
-    source = b + glyphs + b''.join(fr for _, fr in normalized)
+    def norm_fr(fr):
+        out = bytearray(fr) + bytes(240 * 8)
+        for y in range(stat_y, stat_y + 8):
+            out[y * 240:y * 240 + 108] = b[y * 240:y * 240 + 108]
+        return bytes(out)
+
+    norm_typing = [(t, norm_fr(fr)) for t, fr in typing_frames]
+    norm_loop = [(t, norm_fr(fr)) for t, fr in loop_frames]
+    if card_px is None:
+        card_px = card_pixels(rn)
+    card_strip = card_px[8 * 240:] + bytes(8 * 240)
+
     triples = []
     ids = {}
-    pixels = bytearray()
-    for at in range(0, len(source), 3):
-        t = bytes(source[at:at + 3])
-        if t not in ids:
-            ids[t] = len(triples)
-            triples.append(t)
+
+    def enc_triplets(raw_bytes: bytes) -> bytes:
+        res = bytearray()
+        for at in range(0, len(raw_bytes), 3):
+            t = raw_bytes[at:at + 3]
+            tid = ids.get(t)
+            if tid is None:
+                tid = len(triples)
+                ids[t] = tid
+                triples.append(t)
+            res.append(tid)
         assert len(triples) <= 256, (match, rn, len(triples))
-        pixels.append(ids[t])
+        return bytes(res)
+
+    init_ids = enc_triplets(bytes(b))
+    glyph_ids = enc_triplets(bytes(glyphs))
+    card_ids = enc_triplets(card_strip)
+    assert len(init_ids) == 18560 and len(card_ids) == 17920 and len(glyph_ids) == 240
+
+    typing_ids = [(t, enc_triplets(fr)) for t, fr in norm_typing]
+    loop_ids = [(t, enc_triplets(fr)) for t, fr in norm_loop]
+    assert len(triples) <= 256, (match, rn, len(triples))
+
     palette = bytearray(768)
     for j, t in enumerate(triples):
         for ch in range(3):
             palette[ch * 256 + j] = t[ch]
-    raw = bytearray(512) + palette + pixels[:18560]
+
+    # Layout: 512B header + 768B palette + 18560B init fb + 17920B ROUND 2/3 card = 37760B
+    raw = bytearray(512) + palette + init_ids + card_ids
+    assert len(raw) == 37760
     raw += bytes((-len(raw)) % 512)
+    audio_off = len(raw)
+    raw += audio_blob
+    raw += bytes((-len(raw)) % 512)
+
+    # Collect all change patches & build deduplicated payload pool
+    typing_chs = []
+    old = init_ids
+    for t, now in typing_ids:
+        chs = [(1280 + a, bytes(p)) for a, p in changes(old, now)]
+        typing_chs.append((t, chs, now))
+        old = now
+    loop_chs = []
+    for t, now in loop_ids:
+        chs = [(1280 + a, bytes(p)) for a, p in changes(old, now)]
+        loop_chs.append((t, chs, now))
+        old = now
+
+    pool = bytearray()
+    offsets = {}
+    all_payloads = sorted(
+        {p for _, chs, _ in typing_chs + loop_chs for _, p in chs},
+        key=lambda p: (-len(p), p),
+    )
+    for p in all_payloads:
+        at = pool.find(p)
+        if at < 0:
+            at = len(pool)
+            pool += p
+        offsets[p] = at
+    pool_base = len(raw)
+    raw += pool
+    stream_start = len(raw)
+    assert stream_start < 65536, (match, rn, stream_start)
+
+    # Build command stream:
+    #   [typing events] -> 65529 <loop_start_off> 65535 -> <loop_start_off>: [loop events] -> 484 65533
+    cmds = bytearray()
+    for idx_e, (t, chs, _) in enumerate(typing_chs):
+        cmds += struct.pack('<H', t)
+        for dst, p in chs:
+            cmds += struct.pack('<HBH', dst, len(p), pool_base + offsets[p])
+        if idx_e == len(typing_chs) - 1:
+            # 65529 (2B) + loop_off (2B) + 65535 (2B) => loop_off = stream_start + len(cmds) + 6
+            loop_off = stream_start + len(cmds) + 6
+            assert loop_off < 65536, (match, rn, loop_off)
+            cmds += struct.pack('<HHH', 65529, loop_off, 65535)
+        else:
+            cmds += struct.pack('<H', 65535)
+    assert stream_start + len(cmds) == loop_off
+    for t, chs, _ in loop_chs:
+        cmds += struct.pack('<H', t)
+        for dst, p in chs:
+            cmds += struct.pack('<HBH', dst, len(p), pool_base + offsets[p])
+        cmds += struct.pack('<H', 65535)
+    cmds += struct.pack('<HH', loop_chs[-1][0], 65533)
+
+    raw += cmds + bytes(256)
+    raw += bytes((-len(raw)) % 512)
+    assert len(raw) <= 65536, (match, rn, len(raw))
+
     raw[:4] = b'PSC2'
     struct.pack_into('<I', raw, 4, len(raw))
-    struct.pack_into('<HBB', raw, 8, 0, 1, 0)
+    struct.pack_into('<HBB', raw, 8, audio_off, 8, 0)
     raw[13] = stat_y
     raw[14] = stat_x // 3
-    raw[16:256] = pixels[len(b) // 3:len(b) // 3 + 240]
-    old = pixels[:18560]
-    frames_p = []
-    at = (len(b) + len(glyphs)) // 3
-    for t, _ in normalized:
-        now = pixels[at:at + 18560]
-        at += 18560
-        frames_p.append((t, now))
-    raw = append_loop(raw, old, frames_p)
-    # Append the scrolled ROUND 2 / ROUND 3 card & set next=8, stage header!
-    return append_round_card(raw, rn)
+    raw[16:256] = glyph_ids
+    struct.pack_into('<H', raw, 256, stream_start)
+    raw[260:264] = b'RAW1'
+    raw[284:288] = b'RND2'
+    struct.pack_into('<H', raw, 288, len(raw) // 512)
+
+    # Lossless verification of scroll card + entire typing & loop stream replay!
+    assert bytes(raw[512 + v + ch * 256] for v in raw[19200:37760] for ch in range(3)) == card_px + bytes(8 * 240)
+    fb = bytearray(raw[1280:19840])
+    at = stream_start
+    anim_start_cur = stream_start
+    due = struct.unpack_from('<H', raw, at)[0]; at += 2
+    for t, _, expected_ids in typing_chs:
+        assert due == t
+        while True:
+            op = struct.unpack_from('<H', raw, at)[0]; at += 2
+            if op == 65529:
+                anim_start_cur = struct.unpack_from('<H', raw, at)[0]; at += 2
+                continue
+            if op == 65535:
+                due = struct.unpack_from('<H', raw, at)[0]; at += 2
+                break
+            n, src = struct.unpack_from('<BH', raw, at); at += 3
+            fb[op - 1280:op - 1280 + n] = raw[src:src + n]
+        assert bytes(fb) == expected_ids
+    assert anim_start_cur == loop_off
+    for _pass in range(2):
+        for t, _, expected_ids in loop_chs:
+            assert due == t
+            while True:
+                op = struct.unpack_from('<H', raw, at)[0]; at += 2
+                if op == 65535:
+                    due = struct.unpack_from('<H', raw, at)[0]; at += 2
+                    break
+                n, src = struct.unpack_from('<BH', raw, at); at += 3
+                fb[op - 1280:op - 1280 + n] = raw[src:src + n]
+            assert bytes(fb) == expected_ids
+        assert due == loop_chs[-1][0]
+        assert struct.unpack_from('<H', raw, at)[0] == 65533
+        at = anim_start_cur
+        due = struct.unpack_from('<H', raw, at)[0]; at += 2
+
+    return bytes(raw)
 
 
 def build_rainbow_scene(base_cart: bytes, res_idx: int, nes_setup, loop: bool, steps: int, duration: int | None = None) -> bytes:
@@ -719,6 +894,12 @@ def build_rainbow_scene(base_cart: bytes, res_idx: int, nes_setup, loop: bool, s
     return bytes(out)
 
 
+def _build_corner_worker(arg):
+    m_i, rn_i, sd_i, cp = arg
+    _load_extractors()
+    return m_i, rn_i, sd_i, build_corner_stage1(m_i, rn_i, sd_i, card_px=cp)
+
+
 def main():
     _load_extractors()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -738,20 +919,30 @@ def main():
 
     # 2. Between-round corner stage-1 prefixes (Round 2: 53..66, Round 3: 67..80)
     r3_seeds = [9, 9, 9, 9, 11, 9, 9, 9, 9, 9, 9, 9, 9, 9]
+    cards_cache = {2: card_pixels(2), 3: card_pixels(3)}
+    import concurrent.futures
+    tasks = [
+        (match, rn, seed, cards_cache[rn])
+        for match in range(14)
+        for rn, seed in ((2, 0), (3, r3_seeds[match]))
+    ]
+    # Note: multiprocessing forks on Linux cleanly; run with 6 workers for ~5x speedup.
+    with concurrent.futures.ProcessPoolExecutor(max_workers=6) as ex:
+        results = list(ex.map(_build_corner_worker, tasks))
+    for match, rn, seed, stage1 in results:
+        res_idx = (53 if rn == 2 else 67) + match
+        (OUT / f'corner-{res_idx}.stage1.bin').write_bytes(stage1)
+        report['corners'].append(dict(res=res_idx, match=match, round=rn, seed=seed, bytes=len(stage1)))
+        if match == 0:
+            pal = stage1[512:1280]
+            rgb = bytes(pal[c * 256 + v] for v in stage1[1280:19840] for c in range(3))
+            im = Image.new('RGB', (240, 232))
+            im.putdata([((v & 7) * 255 // 7, ((v >> 3) & 7) * 255 // 7, (v >> 6) * 85) for v in rgb])
+            im.save(OUT / f'preview-m00-r{rn}.png')
     for match in range(14):
-        for rn, seed in ((2, 0), (3, r3_seeds[match])):
-            stage1 = build_corner_stage1(match, rn, seed)
-            res_idx = (53 if rn == 2 else 67) + match
-            (OUT / f'corner-{res_idx}.stage1.bin').write_bytes(stage1)
-            report['corners'].append(dict(res=res_idx, match=match, round=rn, seed=seed, bytes=len(stage1)))
-            # Save sample PNG for M00 R2/R3 visual inspection
-            if match == 0:
-                pal = stage1[512:1280]
-                rgb = bytes(pal[c * 256 + v] for v in stage1[1280:19840] for c in range(3))
-                im = Image.new('RGB', (240, 232))
-                im.putdata([((v & 7) * 255 // 7, ((v >> 3) & 7) * 255 // 7, (v >> 6) * 85) for v in rgb])
-                im.save(OUT / f'preview-m00-r{rn}.png')
-        print(f'CORNERS M{match:02d}: R2={report["corners"][-2]["bytes"]}B R3={report["corners"][-1]["bytes"]}B', flush=True)
+        r2b = next(r['bytes'] for r in report['corners'] if r['match'] == match and r['round'] == 2)
+        r3b = next(r['bytes'] for r in report['corners'] if r['match'] == match and r['round'] == 3)
+        print(f'CORNERS M{match:02d}: R2={r2b}B R3={r3b}B', flush=True)
 
     # 3. Rainbow cycling scenes: Dream Fight (25) & Title Bouts (110, 111, 112)
     def setup_dream():

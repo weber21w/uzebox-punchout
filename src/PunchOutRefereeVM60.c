@@ -160,7 +160,7 @@ u8 PO_RefereeVM_FrameMacCount(PO_RefereeVM *vm, u8 *ram, u16 ram_size, u8 count,
     /* $9E4C opens $CF three updates before the first number. The five
      * referee draw slots in each 35-update gesture own the shared queue. */
     u8 gesture=vm->getup_gesture_timer;
-    if(!gesture)++vm->decision_score_hi;
+    if(!gesture && vm->decision_score_hi<10)++vm->decision_score_hi;
     count=vm->decision_score_hi;
     u8 gate=zero[0xCF],busy=zero[0x60];
     zero[0xCF]=count || gesture<=3;

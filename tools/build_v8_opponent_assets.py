@@ -571,7 +571,15 @@ def rebuild_triplet_atlas(pf: bytes, cw: bytes, match: int):
     pool, locations = overlap_pack_while(record for _, record in encoded.values())
     ring_at = struct.unpack_from('<I', pf, 40)[0] - 32768
     size, blocks = struct.unpack_from('<HH', pf, ring_at)
-    ring = unpack(pf[ring_at + 4:ring_at + size], blocks * 256)
+    ring = bytearray(unpack(pf[ring_at + 4:ring_at + size], blocks * 256))
+    # Populate unused HUD glyph slots 45 (solid panel bg) & 46 (panel colon ':') in
+    # the 48-byte zero padding at 7120..7167 so end-of-round 3:00 blinks cleanly.
+    ring[7120:7136] = bytes([0x55] * 16)
+    ring[7136:7152] = bytes([
+        0x55, 0x55, 0x55, 0x55, 0x5A, 0x55, 0x5A, 0x55,
+        0x55, 0x55, 0x5A, 0x55, 0x5A, 0x55, 0x55, 0x55,
+    ])
+    ring = bytes(ring)
     crowd = bytearray(cw[:struct.unpack_from('<I', cw, 36)[0]])
     crowd[256:512] = bytes(256)
     struct.pack_into('<I', crowd, 4, len(crowd))
@@ -915,6 +923,13 @@ def build_match(match: int, orig_cart: bytes, base_cart: bytes, rom, headers, ga
         sel_tbl[old_sel] = sel_tbl[hold_sel]
         added_log.append(dict(kind='combat_swap', selector=new_sel, pose_id=slot_id,
                               replaced_selector=old_sel, remapped_to_selector=hold_sel, **src_info))
+
+    # 1b. Clear baked-left-only 1-sprite star-overlay selectors 0xC8/0xCA on Piston Honda 1 & 2
+    # (matching Bank 3/4/5 peers M06/M08/M09/M11/M12/M13 which all leave them unmapped = 255)
+    # so star hits from right-head/body punches never snap/mirror Honda to left-facing pose 0x24.
+    if match in (2, 7):
+        sel_tbl[0xC8] = 255
+        sel_tbl[0xCA] = 255
 
     # 2. High/Low guard idle bounce overlays (192/194/196 even=LOW, 193/195/197 odd=HIGH)
     if include_guard and match in (CUR_192_IS_HIGH | CUR_192_IS_LOW):

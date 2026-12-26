@@ -809,196 +809,196 @@
       "match": 0,
       "round": 2,
       "seed": 0,
-      "bytes": 43520
+      "bytes": 53248
     },
     {
       "res": 67,
       "match": 0,
       "round": 3,
       "seed": 9,
-      "bytes": 43520
+      "bytes": 48640
     },
     {
       "res": 54,
       "match": 1,
       "round": 2,
       "seed": 0,
-      "bytes": 42496
+      "bytes": 52736
     },
     {
       "res": 68,
       "match": 1,
       "round": 3,
       "seed": 9,
-      "bytes": 42496
+      "bytes": 52224
     },
     {
       "res": 55,
       "match": 2,
       "round": 2,
       "seed": 0,
-      "bytes": 43520
+      "bytes": 56320
     },
     {
       "res": 69,
       "match": 2,
       "round": 3,
       "seed": 9,
-      "bytes": 43520
+      "bytes": 53248
     },
     {
       "res": 56,
       "match": 3,
       "round": 2,
       "seed": 0,
-      "bytes": 41984
+      "bytes": 48640
     },
     {
       "res": 70,
       "match": 3,
       "round": 3,
       "seed": 9,
-      "bytes": 41984
+      "bytes": 48640
     },
     {
       "res": 57,
       "match": 4,
       "round": 2,
       "seed": 0,
-      "bytes": 43008
+      "bytes": 59904
     },
     {
       "res": 71,
       "match": 4,
       "round": 3,
       "seed": 11,
-      "bytes": 43008
+      "bytes": 53760
     },
     {
       "res": 58,
       "match": 5,
       "round": 2,
       "seed": 0,
-      "bytes": 42496
+      "bytes": 53248
     },
     {
       "res": 72,
       "match": 5,
       "round": 3,
       "seed": 9,
-      "bytes": 42496
+      "bytes": 50688
     },
     {
       "res": 59,
       "match": 6,
       "round": 2,
       "seed": 0,
-      "bytes": 42496
+      "bytes": 50688
     },
     {
       "res": 73,
       "match": 6,
       "round": 3,
       "seed": 9,
-      "bytes": 42496
+      "bytes": 52224
     },
     {
       "res": 60,
       "match": 7,
       "round": 2,
       "seed": 0,
-      "bytes": 43520
+      "bytes": 53248
     },
     {
       "res": 74,
       "match": 7,
       "round": 3,
       "seed": 9,
-      "bytes": 43520
+      "bytes": 49664
     },
     {
       "res": 61,
       "match": 8,
       "round": 2,
       "seed": 0,
-      "bytes": 43008
+      "bytes": 49664
     },
     {
       "res": 75,
       "match": 8,
       "round": 3,
       "seed": 9,
-      "bytes": 43008
+      "bytes": 48640
     },
     {
       "res": 62,
       "match": 9,
       "round": 2,
       "seed": 0,
-      "bytes": 42496
+      "bytes": 50688
     },
     {
       "res": 76,
       "match": 9,
       "round": 3,
       "seed": 9,
-      "bytes": 42496
+      "bytes": 52224
     },
     {
       "res": 63,
       "match": 10,
       "round": 2,
       "seed": 0,
-      "bytes": 41984
+      "bytes": 47104
     },
     {
       "res": 77,
       "match": 10,
       "round": 3,
       "seed": 9,
-      "bytes": 41984
+      "bytes": 49664
     },
     {
       "res": 64,
       "match": 11,
       "round": 2,
       "seed": 0,
-      "bytes": 42496
+      "bytes": 50688
     },
     {
       "res": 78,
       "match": 11,
       "round": 3,
       "seed": 9,
-      "bytes": 42496
+      "bytes": 50176
     },
     {
       "res": 65,
       "match": 12,
       "round": 2,
       "seed": 0,
-      "bytes": 41984
+      "bytes": 50688
     },
     {
       "res": 79,
       "match": 12,
       "round": 3,
       "seed": 9,
-      "bytes": 41984
+      "bytes": 50688
     },
     {
       "res": 66,
       "match": 13,
       "round": 2,
       "seed": 0,
-      "bytes": 41472
+      "bytes": 50176
     },
     {
       "res": 80,
       "match": 13,
       "round": 3,
       "seed": 9,
-      "bytes": 41472
+      "bytes": 47104
     }
   ],
   "rainbow": [

@@ -98,7 +98,7 @@ static void prepare(void){
        (core.round_flow.timer || rh>=(rc==10?70:39)))
         font_mode=(rc==10)?2:1;
     uint8_t mac_hide=(rp==PO_ROUND_FLOW_PHASE_MAC_COUNT && rh==44)?2:0;
-    if(mac_hide && (rc || core.round_flow.timer<=18) && (po_ticks&16))
+    if(mac_hide && (core.round_flow.referee_vm.decision_score_hi || core.round_flow.referee_vm.getup_gesture_timer<=4) && (po_ticks&16))
         font_mode|=4;
 
     PO_OppBufKey cur_opp={1,po_pose,font_mode,po_x,opp_top};

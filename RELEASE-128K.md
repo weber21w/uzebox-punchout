@@ -152,13 +152,67 @@ previously documented visual approximations at full 240×192 60 FPS inside the
     Round 2/3 entrance HUD strips from pure NES BG (filled white stamina bars +
     real hearts); centered Little Mac's `"GET UP!"` knockdown text (`raw_x =
     69`, dead-center `119.5 / 240 px`).
-- **Flash reclamation (`src/PlayableStorage60.h`, `src/PlayableStorage60.c`, `src/Playable60.c`, `src/PunchOutCore60.c`, `tools/build_triplet_60fps.py`)**:
+  - **End-of-round blinking timer, crowd fade-out, Honda star pose & live
+    between-round typing (`src/Playable60.c`, `tools/build_v8_opponent_assets.py`,
+    `tools/build_flow_assets_60fps.py`)**:
+    - Populated HUD glyph slots `45` (solid panel background `0x55`) and `46`
+      (panel colon `:`) inside the unused `7120..7151` ring buffer padding so
+      end-of-round `3:00` blinks all 4 cells cleanly to the circuit HUD panel
+      color instead of black squares.
+    - Eliminated vertical stripes across the HUD and crowd during fight
+      `fade_out()` by placing the temporary 320-byte fade inverse map in
+      dead fight-only `po_triplet_crowd_hash` (`0x0400..0x053F`) and deleting
+      `fade_swap()`, which previously overwrote live `po_ring_lookup` HUD/crowd
+      palettes (`0x0B40..0x0C77`) with `core.ram`.
+    - Cleared baked-left-only 1-sprite star-overlay selectors `0xC8`/`0xCA` to
+      `255` on Piston Honda 1 (`M02`) and Piston Honda 2 (`M07`), matching
+      Bank 3/4/5 peers (`M06/08/09/11/12/13`) so star hits from right-head or
+      body punches hold Honda's hit pose cleanly without snapping/mirroring.
+    - Rebuilt all 28 between-round corner scenes (`53..80`) from exact NES
+      `$A88A` execution: empty speech boxes → Doc Louis multi-page typewriter
+      with authentic NES Bank-8 2A03 `$0A` voice SFX → 32-frame pause →
+      Opponent taunt typewriter with lower-pitched `$0B` voice SFX →
+      `65529` loop-point opcode into the steady-state portrait animation loop
+      (stopping typing SFX cleanly if `START` is pressed mid-sentence).
+  - **NES-exact knockdown, count, get-up & return-to-fight timing, music, crowd
+    & SFX (`src/Playable60.c`, `src/PunchOutRoundFlow60.c`,
+    `src/PunchOutRefereeVM60.c`, `src/TripletPrepare60.inc`)**:
+    - Audited against NES Bank `$0B` (`$9C50..$9FB0`) and fixed all knockdown
+      music, crowd, SFX, and referee/walk-in timing discrepancies while
+      preserving 1:1 TAS gameplay parity (`first_diffs: {}`):
+      - **Fight music restart & `"FIGHT!"` SFX**: Track 0 fight music now
+        restarts immediately at the shared `$9D30` `"FIGHT!"` beat
+        (`hold_frames == 254`: `+477` opp get-up / `+263` Mac get-up, ~1.6–1.9 s
+        earlier than before) accompanied by Mario's `"FIGHT!"` voice chirp
+        (`SFX #13`, 1 frame later) and raised-hand pose (`po_mac = 68`).
+      - **Knockdown music & fall SFX onset**: fight music stays playing until
+        NES `$9DE0` (`+56` opp KD → Track 1) and `$9E58` (`+77` Mac KD → Track
+        2); removed the spurious frame-0 dual-channel whistle (opponents' native
+        Bank 0..5 scripts already emit `$F1 = 2` / `$F1 = 1` on channel 1), and
+        added exact Mac fall whistle (`SFX #2` ch0 at `+11`) and canvas thud
+        (`SFX #1` ch0 at `+76`).
+      - **Crowd cheer PCM (`po_audio_crowd`)**: added missing crowd cheer on
+        Mac knockdown (`+60`), and stopped crowd cheer at NES `$9EFA` (22 frames
+        after `"FIGHT!"`, right before the walk-in) on both Opponent and Mac
+        get-ups instead of lingering through the entire walk-in.
+      - **Referee count, `GET UP!` flash & walk-in sync**: synced Mac KD
+        referee walk-in (`+112..+152`), `GET UP!` flash onset (`+190`), count
+        beeps (`SFX #16`), and count poses (`69..78`, capped at 10) to the
+        authentic NES `decision_score_hi`/`getup_gesture_timer` cadence (fixing
+        the 1-full-count display/audio lag); synced Opponent KD referee walk-in
+        and count beeps (`rf_t == 15`) to `$BB == 1` (eliminating the spurious
+        `"1"` beep on 3KD TKO and holding Mario's count pose only while
+        `$BB == 3`); and unified Opponent get-up walk-in with the exact NES
+        46-frame `$9D16` Mac walk-in (`rf_t` `46 -> 0`).
+- **Flash reclamation (`src/PlayableStorage60.h`, `src/PlayableStorage60.c`, `src/Playable60.c`, `src/PunchOutCore60.c`, `src/PunchOutRoundFlow60.c`, `tools/build_triplet_60fps.py`)**:
   - Deduplicated `PO_PackedReadDyn`/`PO_PackedWriteDyn` to single `extern`
     definitions, inlined constant-address `PO_PackedRead`/`PO_PackedWrite`
     and `PO_RamRead8`/`PO_RamWrite8` calls, nibble-packed `po_mac_star_miss`,
-    unified the left/right dodge curves into one 42-byte PROGMEM table, and
-    factored shared SD loader helpers — keeping total flash at **61,426 B**
-    (**14 B free**) with all fixes linked.
+    unified the left/right dodge curves into one 42-byte PROGMEM table,
+    replaced `po_ring_digits`/`po_ring_bars` table reads with direct index
+    arithmetic, removed `fade_swap()`, unified victory pose branches in
+    `position()`, and hoisted `HandleGetup()` to a single call site — keeping
+    total flash at **61,400 B** (**40 B free**) with all fixes linked.
 
 ### NES Combat & TAS Accuracy (`triplet-60fps-v7`)
 
@@ -221,15 +275,15 @@ The cartridge includes all 14 opponents, all three rounds, the original menus,
 championship transitions, both training scenes, results and endings. EEPROM
 code is absent from the executable.
 
-Runtime SPI RAM is **131,072 bytes**. The program occupies **61,426 bytes** of
-the 61,440-byte application area, leaving **14 bytes** free. The complete
-cartridge occupies **17,431,040 bytes** on the SD card; the RAM limit does not
+Runtime SPI RAM is **131,072 bytes**. The program occupies **61,400 bytes** of
+the 61,440-byte application area, leaving **40 bytes** free. The complete
+cartridge occupies **17,627,648 bytes** on the SD card; the RAM limit does not
 limit its embedded asset payload.
 
 SHA-256:
 
 ```text
-2f5865f5b6cbfd63a461cdfedf421eb977372bd7dc9eed4bb904770422d32711
+97b897cf1a75933fb333002d8b22f63e431942beb00ae2bac7618a3d48e7ea32
 ```
 
 (Prior releases preserved for rollback: `v7` at
@@ -324,7 +378,7 @@ python3 tools/build_triplet_60fps.py \
 ```
 
 Rebuilding from source reproduces the exact `dist/128k/PUNCHOUT.UZE` cartridge
-SHA-256 (`2f5865f5b6cbfd63a461cdfedf421eb977372bd7dc9eed4bb904770422d32711`).
+SHA-256 (`97b897cf1a75933fb333002d8b22f63e431942beb00ae2bac7618a3d48e7ea32`).
 To run the v8 visual accuracy, real-cartridge TAS & combat accuracy,
 scene-flow accuracy, and 14-fighter active-combat stress suites:
 
