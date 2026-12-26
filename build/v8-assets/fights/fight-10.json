@@ -1,0 +1,56 @@
+{
+  "match": 10,
+  "opponent": "Don Flamenco 2",
+  "old_poses": 39,
+  "new_poses": 44,
+  "include_guard": true,
+  "added": [
+    {
+      "kind": "combat",
+      "selector": 26,
+      "pose_id": 39,
+      "code": 21,
+      "step": 13,
+      "outcome": 3
+    },
+    {
+      "kind": "combat",
+      "selector": 64,
+      "pose_id": 40,
+      "code": 23,
+      "step": 10,
+      "outcome": 3
+    },
+    {
+      "kind": "low_guard",
+      "selector": 192,
+      "pose_id": 41,
+      "high_pose_id": 30
+    },
+    {
+      "kind": "low_guard",
+      "selector": 194,
+      "pose_id": 42,
+      "high_pose_id": 31
+    },
+    {
+      "kind": "low_guard",
+      "selector": 196,
+      "pose_id": 43,
+      "high_pose_id": 29
+    }
+  ],
+  "atlas_free_bytes": 23971,
+  "seeded_free_bytes": 23971,
+  "movie_free_bytes": {
+    "1": 18522,
+    "2": 20749,
+    "3": 20749
+  },
+  "fight_sha256": "952e0ac22dc64ab7c9a34590284a999fca1b4dd1980040861ab628e1d3367a94",
+  "movie_sha256": {
+    "1": "e59b3618f099c099fe2cffd6616f9d8d70cd248dc25d37f7c1a2b11416a6b782",
+    "2": "067be7e9257b82488f70fcd5b6c49d4406a3832c46f0463988993a853fd32c3c",
+    "3": "be74a8e636b426fcf4a7eca5171ba309064b3d78364c7d5be1869ea01c3c92c6"
+  }
+}

@@ -1,0 +1,23 @@
+opponent,code,class,action,mac_damage
+Soda Popinski,01,idle,idle/open,0
+Soda Popinski,02,recover,idle/open-head,0
+Soda Popinski,10,tell,tell/counter,0
+Soda Popinski,15,attack,hook,6
+Soda Popinski,16,attack,hook,6
+Soda Popinski,17,heavy,uppercut,8
+Soda Popinski,18,heavy,uppercut,8
+Soda Popinski,19,special,rush,10
+Soda Popinski,1A,attack,hook,6
+Soda Popinski,40,tell,tell/counter,0
+Soda Popinski,41,recover,idle/open-head,0
+Super Macho Man,01,idle,idle/open,0
+Super Macho Man,02,recover,idle/open-head,0
+Super Macho Man,10,tell,tell/counter,0
+Super Macho Man,15,attack,hook,8
+Super Macho Man,17,attack,hook,8
+Super Macho Man,18,heavy,uppercut,10
+Super Macho Man,19,spin,special,14
+Super Macho Man,1A,spin,special,14
+Super Macho Man,1B,spin,special,14
+Super Macho Man,40,tell,tell/counter,0
+Super Macho Man,41,recover,idle/open-head,0

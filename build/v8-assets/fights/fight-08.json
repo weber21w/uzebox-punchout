@@ -1,0 +1,64 @@
+{
+  "match": 8,
+  "opponent": "Soda Popinski",
+  "old_poses": 40,
+  "new_poses": 46,
+  "include_guard": true,
+  "added": [
+    {
+      "kind": "combat",
+      "selector": 62,
+      "pose_id": 40,
+      "code": 21,
+      "step": 10,
+      "outcome": 3
+    },
+    {
+      "kind": "combat",
+      "selector": 72,
+      "pose_id": 41,
+      "code": 23,
+      "step": 6,
+      "outcome": 3
+    },
+    {
+      "kind": "combat",
+      "selector": 208,
+      "pose_id": 42,
+      "code": 22,
+      "step": 15,
+      "outcome": 3
+    },
+    {
+      "kind": "high_guard",
+      "selector": 193,
+      "pose_id": 43,
+      "low_pose_id": 31
+    },
+    {
+      "kind": "high_guard",
+      "selector": 195,
+      "pose_id": 44,
+      "low_pose_id": 34
+    },
+    {
+      "kind": "high_guard",
+      "selector": 197,
+      "pose_id": 45,
+      "low_pose_id": 33
+    }
+  ],
+  "atlas_free_bytes": 5457,
+  "seeded_free_bytes": 2963,
+  "movie_free_bytes": {
+    "1": 701,
+    "2": 1507,
+    "3": 1507
+  },
+  "fight_sha256": "4269d53505f8a411803a787b373a3053f5d302242a0243860ce64556993e466e",
+  "movie_sha256": {
+    "1": "5ea18d244e70a596d430a240f5fa71b5c773e563af1625a48523522171ec299d",
+    "2": "ffabe2f5f2e480621e269cc83bcb994c95d6869b42b1a00417540e0ed065913d",
+    "3": "5aa1b524b0a27acbd4671bdcf7b8885817cc9f0b460bca5753f445221eeeb5c2"
+  }
+}

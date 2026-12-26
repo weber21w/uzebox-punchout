@@ -1,0 +1,6 @@
+case,clear_mode,state_before_clear,bridge_pending_before,v82_result,v82_36,v82_39,v82_90,v82_bridge_owned,v82_bridge_flags36,v83_result,v83_36,v83_39,v83_90,v83_bridge_owned,v83_bridge_flags36,v83_note
+clear_pending_stale_hit_owner,clear_pending,stale_hit_owner_idle36,no,0A,00,00,00,01,02,0A,00,00,00,00,00,stale_owner_dropped
+clear_pending_stale_whiff_owner,clear_pending,stale_whiff_owner_locked36,no,0A,80,01,01,01,08,0A,80,01,01,00,00,stale_owner_dropped
+clear_pending_live_hit_bridge,clear_pending,live_hit_bridge_pending,yes,0A,02,01,01,01,02,0A,02,01,01,01,02,live_bridge_preserved
+bad_payload_stale_hit_owner,malformed_clear,stale_hit_owner_idle36,no,11,00,00,00,01,02,11,00,00,00,00,00,stale_owner_dropped
+bad_payload_no_bridge,malformed_clear,no_bridge,no,11,00,00,00,00,00,11,00,00,00,00,00,owner_absent

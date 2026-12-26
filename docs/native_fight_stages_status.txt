@@ -1,0 +1,76 @@
+Native fight scheduler stages - 2026-10-09
+
+Added src/PunchOutNativeFight.c/.h and compact ROM-derived Mac pose metadata.
+
+Connected native stages:
+- BeginFrame follows $A66D-$A67C: clock, score, pending health, hearts, stars,
+  then controller-1 input history. Updates happen before new action/contact
+  requests; damage and star spending therefore commit on their native frame.
+- MacFrame follows human-play $AA87: input selection, native Mac sequencing,
+  then $8280 pose resolution, preserving the bank-selection RAM bookkeeping.
+- ActiveGate translates $B549-$B5A7: both fighters' completion handshake,
+  star-animation delay, special recovery ordering, knockdown waiting states
+  and entry into the end-of-round phase. This replaces a guessed countdown
+  only when the complete native scheduler is selected.
+- Clock translates bank $07:$8759 including rate accumulation, decimal clock,
+  scripted second countdown, 3:00 transition, dirty display wait, 16 flash
+  steps and final stop. It preserves carry between display-glyph additions.
+
+Mac pose data:
+The generator resolves all 98 normal and 47 alternate descriptors directly
+from the supplied ROM. Four bytes per pose retain the original tilemap
+destination and original graphics-stream pointer: 580 bytes total.
+This is metadata, not a copy of Mac's tile graphics or an Uzebox renderer.
+Pose sets $60=1; the renderer clears it after consuming the request. Unsupported
+pose IDs return an error with the request pending. Attract-mode Mac input is
+explicitly unsupported rather than silently using human input.
+
+Validation:
+tools/test_native_fight_stages.py executes the original ROM with bank switching
+and compares all native RAM except the hardware stack, including scratch RAM.
+24,117 cases pass: clock 4,256; active handshake 9,472; pose 725; begin-frame
+4,096; Mac input/sequence/pose 1,472; linked stage trajectories 4,096 frames.
+The linked tests connect clock/rewards/input/Mac/contact/completion stages and
+exercise real contact callbacks. Opponent windows and renderer acknowledgments
+are scripted test inputs. These are NOT complete Glass Joe bouts or AI parity.
+The test report records the contact outcomes actually reached.
+API guards and unsupported pose/attract requests are tested as well.
+Host and AVR compilation pass -Wall -Wextra -Werror.
+
+AVR object footprint: 894 bytes code + 580 descriptors = 1,474 flash bytes.
+Zero added static RAM; uses the existing caller-owned $800-byte native RAM.
+Excludes input, sequencing, contact/reward modules, graphics streams, linked
+helpers, LTO and stack. This is not the final-game flash delta or a fit claim.
+Reports: default/native-fight/validation.json, budget.json and size.txt.
+
+Reproduce from default/:
+  make mac-pose-data
+  make native-fight-test HOST_CC=C:/mingw32/bin/gcc.exe
+  make native-fight-budget
+
+Integration finding and remaining work:
+The provisional ContactVM uses native heart storage ($0322) as a hit-stop
+counter. Its provisional action IDs and rewards also differ. Replacing only
+one live call would corrupt state, so native stages remain separate. Root and
+automatic source lists compile them; published demo ROMs are unchanged.
+
+The native NMI order is recorded at fixed bank $A669:
+  clock/rewards -> input -> bank-8 referee -> opponent stages
+  ($B069, $B10A, $C291, $B196, $C3D9, $C4E7, $C890)
+  -> Mac $AA87 -> bank-7 banner $8A6F -> contact $805D
+  -> recovery input $B457 -> outline -> $B530 fight/round phase dispatch.
+BeginFrame, MacFrame and ActiveGate cover their named portions only. The caller
+must retain intervening stages, never call these three consecutively as a
+claimed complete NES fight loop. ActiveGate is only the active-fight branch
+of $B530; it does not implement round/result modes or referee counts.
+
+Next focus: port/verify the native Glass Joe opponent stages and initialize
+their profile/table state, connect the compact original-table reader required
+by NativeContact, then run complete frame traces with the real opponent and
+referee stages. Replace the provisional path as a unit after that comparison.
+The renderer, audio, title/result handoff and final joint budget still remain.
+
+Follow-up: native opponent profile, action-set selection, vulnerability/reaction
+and pattern scheduling now run in ROM order and are jointly ROM-tested.
+See docs/native_opponent_status.txt. Next are $C4E7/$C890 action/frame processing,
+the compact table reader, referee stages and complete fight integration.

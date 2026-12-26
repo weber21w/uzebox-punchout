@@ -1,0 +1,4 @@
+case,active_contact,dropped_contact,v68_after_round_lock_drop_contact,v68_after_round_lock_drop_hit_kind,v69_after_round_lock_drop_contact,v69_after_round_lock_drop_hit_kind,v69_after_next_begin_frame_drop_contact,v69_after_next_begin_frame_drop_hit_kind,v69_result
+head_then_counter_round_lock,10,60,00,FF,60,02,00,FF,0A
+body_then_star_round_lock,20,30,00,FF,30,03,00,FF,0A
+star_then_head_round_lock,30,10,00,FF,10,01,00,FF,0A

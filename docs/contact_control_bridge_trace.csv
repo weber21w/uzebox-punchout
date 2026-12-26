@@ -1,0 +1,7 @@
+reason,path,contact_byte,flags36,selected_hint,freeze_0322,flag_03c5,flag_03cb
+mac_body_hit,b457_contact_byte,20,02,07,6,1,0
+mac_head_hit,b457_contact_byte,10,02,07,3,0,0
+mac_counter_hit,b457_contact_byte,60,02,07,6,1,1
+mac_star_hit,b457_contact_byte,30,02,07,9,1,0
+opponent_whiff,selector_bridge,00,08,02,0,0,0
+opponent_hit,selector_bridge,00,02,07,0,0,0

@@ -1,0 +1,16 @@
+setup_id,cpu_address,context,chr_b000_fd,chr_c000_fe,chr_d000_fd,chr_e000_fe,source_evidence,confidence,notes
+live_fight_base,0xAB90,live fight initialization via $AB58,0x05,0x05,0x00,0x1D,$AF43 exits with A=$5D from $AF4F[0]; LDX #$05; JSR $BF55; mapper masks A to $1D,high,First confirmed gameplay-fight quartet. $A9 is initialized to $05 for later NMI $C000 restores.
+setup_B666,0xB674,fixed-bank graphics setup rooted at $B666,0x04,0x08,0x00,0x07,"A=$07/X=$08 -> $BF55, then X=$04 -> $B000 at $B679",high,Post-helper override changes only the low-table FD bank.
+reset_path_B6CB,0xB6D9,reset/startup graphics path called from $A2DA,0x04,0x04,0x00,0x04,A=$04/X=$04 -> $BF55,high,Scene name remains intentionally conservative until palette/nametable callers are traced.
+setup_B70B,0xB712,fixed-bank setup called from state path near $A4CC,0x05,0x05,0x00,0x00,A=$00/X=$05 -> $BF55,high,Exact screen label remains open.
+presentation_sequence_B7FF,0xB803,opponent presentation/attract sequence,0x07,0x07,0x00,0x00,A=$00/X=$07 -> $BF55,medium,$B7C0-$B7F8 iterates presentation-profile indices before this common setup.
+setup_B88A,0xB891,fixed-bank presentation/setup path,0x04,0x04,0x00,0x07,A=$07/X=$04 -> $BF55,high,Exact screen label remains open.
+setup_B8C1,0xB8CF,fixed-bank presentation/setup path,0x07,0x07,0x00,0x07,A=$07/X=$07 -> $BF55,high,Exact screen label remains open.
+setup_B8FF,0xB90C,fixed-bank setup rooted at $B8FF,0x03,0x01,0x00,0x03,"A=$03/X=$01 -> $BF55, then A=$03 -> $B000 at $B90F",high,Post-helper override makes the low-table FD and high-table FE banks both $03.
+conditional_setup_B957_default,0xB96E,conditional fixed-bank setup when $03D3 != $02,0x04,0x04,0x00,0x07,A=$07; X defaults to $04; JSR $BF55,high,Shares a quartet with setup_B88A.
+conditional_setup_B957_alt,0xB96E,conditional fixed-bank setup when $03D3 == $02,0x07,0x07,0x00,0x07,A=$07; X changes to $07 when $03D3==$02; JSR $BF55,high,Shares a quartet with setup_B8C1.
+presentation_base_BA74,0xBA7B,opponent presentation base setup,0x05,0x05,0x00,0x04,A=$04/X=$05 -> $BF55,medium,Used near the bank-9 presentation-profile copy/apply path.
+blank_chr_BD45,0xBD49,all-zero CHR setup,0x00,0x00,0x00,0x00,A=$00/X=$00 -> $BF55,high,Likely transition/blanking utility; exact caller-state label remains open.
+presentation_profile_apply,0xBD03,16-entry bank-9 opponent-presentation profile apply,0x05,dynamic,0x00,dynamic,$B000=$05; $C000=$06EF; $D000=$00; $E000=$06EE,high,The 16 records resolve $06EE/$06EF to four initial quartets; see opponent_presentation_graphics_profiles.csv.
+nmi_low_fe_restore,0xA5D7,NMI low-pattern FE-bank restore,dynamic,dynamic,dynamic,dynamic,$A9 -> $C000 when the NMI path tests $17,high,$A9 is the low-pattern FE shadow; $BF55 and $BD03 both maintain it.
+nmi_high_fe_update,0xA5E7,NMI high-pattern FE-bank update,dynamic,dynamic,dynamic,dynamic,$69 -> $E000 while request byte $60 is active/nonnegative,high,Bank-11 stream token $FD loads the dynamic E000 bank into $69.

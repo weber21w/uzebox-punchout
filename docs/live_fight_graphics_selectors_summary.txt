@@ -1,0 +1,26 @@
+Punch-Out!! Rev-A complete live-fight graphics selector maps
+fight profiles: 15
+unique graphics maps: 11
+candidate selector slots: 563
+renderer-valid selectors: 556
+invalid/non-renderer table holes: 7
+first-dispatch rows cross-checked: 90
+
+negative-A0 selectors that set low-table FE CHR bank: 397
+negative-A0 selectors that preserve low-table FE CHR bank: 159
+distinct selected low-table FE CHR banks: 25
+selected bank values: $00, $08, $09, $0A, $0B, $0C, $0D, $0E, $0F, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $1A, $1B, $1C, $1D, $1E, $1F
+
+Valid selectors by family:
+  family0_full: 428
+  family1_relative: 28
+  family2_relative: 100
+
+Validation:
+  Every usable selector executes the original $C890 renderer to RTS.
+  Family-0/family-1 bounds come from adjacent profile pointer tables.
+  Family-2 candidates stop at the first pointer outside the mapped body bank.
+  Renderer-invalid in-range family-2 holes remain explicit as unresolved runtime slots.
+  Dual $A9 probes classify every negative-$A0 selector path as an explicit bank set or persistent keep.
+  Positive nonzero $A0 bypasses the record CHR-command stage and always keeps the bank.
+  All 556 valid selector probes preserve high-table FE shadow $69=$1D.

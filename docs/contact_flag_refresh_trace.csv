@@ -1,0 +1,9 @@
+case,step,hit_kind,contact_byte,before_03c5,before_03cb,after_03c5,after_03cb,event
+v50_stale_03cb,0,counter,60,00,00,01,01,refreshed
+v50_stale_03cb,1,body,20,01,01,01,01,stale_03cb
+v50_stale_03cb,2,head,10,01,01,00,01,stale_03cb
+v50_stale_03cb,3,star,30,00,01,01,01,stale_03cb
+v51_refresh_03cb,0,counter,60,00,00,01,01,refreshed
+v51_refresh_03cb,1,body,20,01,01,01,00,refreshed
+v51_refresh_03cb,2,head,10,01,00,00,00,refreshed
+v51_refresh_03cb,3,star,30,00,00,01,00,refreshed

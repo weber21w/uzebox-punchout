@@ -1,0 +1,71 @@
+Native Mac animation sequencing â€” 2026-10-09
+
+Implemented src/PunchOutMacSequence.c/.h and generated command data in
+src/PunchOutMacSequenceData.h. Entry PO_MacSequence_Frame translates the
+supplied ROM bank $0B:$8319, including action initialization at $82CC,
+command handlers through $85D0, and random helper $85E2. Minimum caller RAM
+size is $4CA; the normal core supplies its full $800 NES RAM image.
+
+Behavior retained:
+- Native $50 action/status IDs, $51 locks, $52 countdown, $53 stream offset,
+  $54/$55 stream pointer, and original action-start reset/combo behavior.
+- Pose/draw requests ($60/$61), position changes, pauses and loop counts.
+- Conditional input/RAM/random branches, one-level stream calls and returns.
+- Punch/contact handshake ($58), damage/defense bytes, round clock control,
+  sound request bytes, and related status/UI requests.
+- Computed-dispatch scratch bytes and RNG rotation, including 8-bit index
+  wrapping and the original branch/fallthrough behavior.
+- 256-command guard and explicit errors for unsupported/malformed streams.
+  Valid source-ROM action streams complete inside that guard in tests.
+
+Data is extracted from assets/punchout.nes, NOT copied from the disassembly's
+older $0B table revision. Generator verifies the supplied ROM SHA-256.
+The 2,048-byte $9800-$9FFF table/stream region is currently stored in PROGMEM.
+Future SPI storage can replace the read helper without changing VM state.
+
+Validation (default/mac-sequence/validation.json):
+20,528 deterministic differential cases against actual ROM instructions.
+All 36 valid command-handler entry points exercised, including high-nibble
+aliases, all 4,096 threshold/RNG pairs, all 256 sound request values,
+countdown underflow, inactive states, index wrapping and flag fallthroughs.
+11,776 trajectory frames cover all 23 defined regular/round Mac statuses,
+with idle and chained poll/select/sequence inputs plus contact responses.
+All 2,048 RAM bytes compared except the 6502 hardware stack ($100-$1FF).
+The test uses a sentinel return, since the ROM's computed JSR manipulates
+stacked return addresses and cannot use the mini interpreter's call-depth
+termination heuristic. No emulator code was changed.
+
+Strict host and AVR builds pass -Wall -Wextra -Werror.
+AVR-GCC 7.3.0 / -Os / -mcall-prologues object sections:
+2,574 bytes code + 92 dispatch tables + 2,048 ROM data = 4,714 bytes.
+Zero added .data/.bss. This is an object measurement, excluding final linked
+helper costs/LTO/stack. It is not the integrated flash delta: the provisional
+Mac VM will be removed when the native path replaces it.
+
+Reproduce from default/:
+  make mac-sequence-data
+  make mac-sequence-test HOST_CC=C:/mingw32/bin/gcc.exe
+The test target also checks generated data against the original ROM.
+
+Integration status:
+The root Makefile includes the new source, and the newer builders discover
+PunchOut*.c automatically. The module is not called by the live core yet.
+PunchOutInput and this sequencer now provide separately verified native
+input/action components. Existing MacActionVM still uses provisional IDs,
+windows and timers, and existing contact/reward logic expects that interface.
+Do not mix the two state formats or let both consume controller histories.
+Next: translate/connect native contact completion ($58 and attack/defense
+bytes), reward handling and scheduler gates, then replace the old path and
+validate full Glass Joe frame sequences. Pose-table resolution ($8280) and
+the final graphics renderer are also separate outstanding work.
+
+This establishes functional sequencing parity for tested states, not NES
+cycle accuracy, complete fight parity, or final video/audio timing.
+PUNCHOUT.UZE, SCREENS.UZE, and CORETEST.UZE remain byte-for-byte unchanged.
+
+Follow-up: native contact reward helpers and pending/current/display update
+stages are implemented and ROM-tested. See docs/native_rewards_status.txt.
+Contact arbitration and live scheduler integration are still outstanding.
+
+Follow-up: contact arbitration and fixed-bank callbacks are now ROM-tested.
+See docs/native_contact_status.txt for coverage and remaining integration work.

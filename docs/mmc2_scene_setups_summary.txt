@@ -1,0 +1,18 @@
+Punch-Out!! Rev-A resolved MMC2 setup summary
+fixed setup rows: 12
+unique fixed quartets: 10
+dynamic/profile rows: 3
+
+Live fight base: 05/05/00/1D ($B000/$C000/$D000/$E000)
+
+Unique fixed quartets:
+  00/00/00/00: blank_chr_BD45
+  03/01/00/03: setup_B8FF
+  04/04/00/04: reset_path_B6CB
+  04/04/00/07: setup_B88A, conditional_setup_B957_default
+  04/08/00/07: setup_B666
+  05/05/00/00: setup_B70B
+  05/05/00/04: presentation_base_BA74
+  05/05/00/1D: live_fight_base
+  07/07/00/00: presentation_sequence_B7FF
+  07/07/00/07: setup_B8C1, conditional_setup_B957_alt

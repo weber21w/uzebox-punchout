@@ -1,0 +1,37 @@
+Punch-Out!! Rev-A palette extraction summary
+fight profiles: 15
+unique full 32-byte fight palettes: 15
+presentation profiles: 16
+unique presentation A patches: 11
+unique presentation B patches: 11
+
+Fight palettes (raw high-bit values are masked to 6 bits by NES palette RAM):
+  $00 Glass Joe: bank 00 header +00 ptr $92B6, 11 colors [08 0F 11 16 26 27 2A 30 35 36 38], Uzebox 3:3:2 approx 11, high-bit entries 4
+  $01 Von Kaiser: bank 02 header +00 ptr $9223, 9 colors [07 0F 11 16 27 2A 30 36 38], Uzebox 3:3:2 approx 9, high-bit entries 6
+  $02 Piston Honda 1: bank 05 header +30 ptr $97C9, 10 colors [0F 10 11 16 26 27 2A 30 36 38], Uzebox 3:3:2 approx 10, high-bit entries 8
+  $03 Don Flamenco 1: bank 00 header +10 ptr $92D6, 10 colors [0F 16 1A 22 26 27 2C 30 32 36], Uzebox 3:3:2 approx 10, high-bit entries 8
+  $04 King Hippo: bank 01 header +00 ptr $8C2E, 10 colors [0F 16 1A 24 26 27 2C 30 32 36], Uzebox 3:3:2 approx 10, high-bit entries 8
+  $05 Great Tiger: bank 02 header +10 ptr $9243, 11 colors [01 0F 16 17 1A 26 27 2C 30 32 36], Uzebox 3:3:2 approx 11, high-bit entries 8
+  $06 Bald Bull 1: bank 03 header +30 ptr $9817, 10 colors [0F 16 1A 26 27 2C 30 32 36 3C], Uzebox 3:3:2 approx 10, high-bit entries 8
+  $07 Piston Honda 2: bank 05 header +20 ptr $97E9, 10 colors [0F 10 16 1C 26 27 2A 30 36 3A], Uzebox 3:3:2 approx 10, high-bit entries 8
+  $08 Soda Popinski: bank 04 header +10 ptr $9858, 12 colors [06 0F 16 17 1C 27 2A 30 32 34 36 3A], Uzebox 3:3:2 approx 12, high-bit entries 4
+  $09 Bald Bull 2: bank 03 header +20 ptr $9837, 10 colors [0F 16 1C 26 27 2A 30 36 3A 3C], Uzebox 3:3:2 approx 10, high-bit entries 8
+  $0A Don Flamenco 2: bank 00 header +20 ptr $92F6, 11 colors [0F 16 1A 1C 26 27 2A 2B 30 36 3A], Uzebox 3:3:2 approx 11, high-bit entries 8
+  $0B Mr. Sandman: bank 03 header +10 ptr $9857, 11 colors [0F 10 16 17 1C 26 27 2A 30 36 3A], Uzebox 3:3:2 approx 11, high-bit entries 8
+  $0C Super Macho Man: bank 04 header +30 ptr $9838, 9 colors [0F 16 1C 22 27 2A 30 36 3A], Uzebox 3:3:2 approx 9, high-bit entries 8
+  $0D Mike Tyson: bank 05 header +40 ptr $97A9, 10 colors [0A 0F 16 17 21 27 2B 30 31 36], Uzebox 3:3:2 approx 10, high-bit entries 8
+  $13 Bald Bull demo/attract: bank 03 header +00 ptr $97F7, 10 colors [0F 11 16 26 27 2A 30 36 38 3C], Uzebox 3:3:2 approx 10, high-bit entries 8
+
+Every confirmed fight palette uses 9-12 unique NES color indices; approximate 3:3:2 conversion uses no more than 12 entries.
+This means the core fight palette fits a 15-color Mode 13 palette before any extra overlay/debug colors.
+
+Confirmed loader chain:
+  $AC22 JSR $AA48      map opponent body bank from $0002
+  $AF5B X=$06+$0003   select header pointer at record offset +$06
+  $BED9               copy 32 bytes to $0480-$049F
+  $AF0B               upload to PPU $3F00-$3F1F
+
+Presentation patch chain:
+  profile +$0A/+0C pointers -> $BEC9 -> $048D-$0497 -> PPU $3F0D-$3F17
+
+RGB previews use an approximate reference palette and are not authoritative analog NES colors.

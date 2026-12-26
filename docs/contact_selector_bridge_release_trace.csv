@@ -1,0 +1,11 @@
+case,frame,phase,before_36,before_39,before_90,before_owned,before_owned_flags36,after_36,after_39,after_90,after_owned,after_owned_flags36,selected_action_set,event
+v54_late_round_lock_ownership,0,fight,02,01,01,1,02,80,01,01,1,02,07,actionset_consumed_bridge
+v54_late_round_lock_ownership,1,opponent_count,80,01,01,1,02,80,01,01,0,00,FF,ownership_dropped_no_clear
+v54_late_round_lock_ownership,2,opponent_count,80,01,01,0,00,00,01,01,0,00,FF,selector_lock_cleared_elsewhere
+v54_late_round_lock_ownership,3,opponent_count,00,01,01,0,00,00,01,01,0,00,FF,idle
+v55_release_on_actionset_consume,0,fight,02,01,01,1,02,80,01,01,0,00,07,actionset_consumed_bridge_released
+v55_release_on_actionset_consume,1,opponent_count,80,01,01,0,00,80,01,01,0,00,FF,idle
+v55_release_on_actionset_consume,2,opponent_count,80,01,01,0,00,00,01,01,0,00,FF,selector_lock_cleared_elsewhere
+v55_release_on_actionset_consume,3,opponent_count,00,01,01,0,00,00,01,01,0,00,FF,idle
+v54_mismatched_lowbit_clears_sidecar,0,opponent_count,04,01,01,1,02,00,00,00,0,00,FF,round_lock_cleared_as_bridge_owned
+v55_mismatched_lowbit_preserves_sidecar,0,opponent_count,04,01,01,1,02,00,01,01,0,00,FF,mismatched_selector_clear_sidecar_preserved

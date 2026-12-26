@@ -1,0 +1,456 @@
+{
+  "release": "PunchOut 128K 60FPS + Authentic Mac Dodge & Opponent Visual Accuracy (triplet-60fps-v8)",
+  "distribution": "dist/128k/PUNCHOUT.UZE",
+  "cartridge_bytes": 17292288,
+  "cartridge_sha256": "c4d2e243b7d80b19ad30464a01dbd4b7de7ee7cd846472642244a414466d8b68",
+  "repro_build_sha256": "c4d2e243b7d80b19ad30464a01dbd4b7de7ee7cd846472642244a414466d8b68",
+  "repro_identical": true,
+  "prior_v7_backup": "build/triplet-60fps-v7/PUNCHOUT.UZE",
+  "prior_v7_sha256": "11afcfe8cf59046398c234b830ae3a80050114312ff87edd6b549004b1bb907d",
+  "prior_v6_backup": "build/triplet-60fps-v6/PUNCHOUT.UZE",
+  "prior_v6_sha256": "ab4d9b5ade4b005aced17a35ebbae20f18be4ac5e0c96321b843ee32f967a258",
+  "prior_v5_backup": "build/triplet-60fps-v5/PUNCHOUT.UZE",
+  "prior_v5_sha256": "386ee5fe6da0e9f5b6edeea1279d409f63fa234c3a36a32bfd1cee94a72a4a4f",
+  "rollback_backup": "build/triplet-60fps-baseline/dist-128k-dec09-PUNCHOUT.UZE",
+  "rollback_sha256": "d3584c9497e66482d4c140782105e3934d1fcbde7243d0d9edf92bd9210de4ea",
+  "program_sha256": "2da97e3b92b3ef5c2991f591565df3d0373a2eb6730514ea143dd40f490e8552",
+  "elf_sha256": "a13d8cb49c8383b235b88ad3b9e9c4544c89d7e897f4102dff0a523b6583dd81",
+  "specs": {
+    "resolution": "240x192",
+    "spiram_banks": 2,
+    "spiram_bytes": 131072,
+    "flash_bytes": 61406,
+    "flash_budget": 61440,
+    "flash_free": 34,
+    "eeprom_linked": false,
+    "single_padded_uze": true,
+    "packrom_dependency": true,
+    "runtime_sd_sidecars": false,
+    "ui_bytes": 75,
+    "heap_start": 4080,
+    "ram_before_stack": 272,
+    "min_stack_free_stress": 115
+  },
+  "visual_v8_changes": {
+    "mac_lateral_dodge": {
+      "nes_scripts": "Bank $0B cmd=5 (left: 34f normal / 35f tired / 5f early-cancel $53=97) and cmd=3 (right: 35f normal / 36f tired / 7f early-cancel $53=96)",
+      "horizontal_glide_px": "smooth +/-1..+/-23 px (verified inside po_lines[0..223])",
+      "added_dodge_slots": {
+        "108": "dodge-left-mid",
+        "109": "dodge-left-peak",
+        "110": "dodge-right-peak",
+        "111": "dodge-right-recover"
+      },
+      "mac_rows_total": 1170,
+      "mac_rows_added": 37,
+      "mac_drawing_bytes": 19344,
+      "bank0_descriptor_rows_used": 3475,
+      "bank0_descriptor_rows_capacity": 3738,
+      "referee_footer_runtime_reconstruct": "po_mac 55..78 stored as 66 rows + runtime append of pose 33 22-row Mac-at-rear tail = 88 rows"
+    },
+    "opponent_combat_and_guard_updates": {
+      "combat_poses_restored": 17,
+      "combat_poses_total_identified": 17,
+      "dual_low_high_guard_fighters": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "single_guard_unchanged_fighters": [
+        4
+      ],
+      "overlap_packer": "lossless while-loop chain packing in tools/build_v8_opponent_assets.py (shrinks Bank-0 pose_descriptors ~1.7 KB on tight fighters without changing row_pool length)",
+      "per_fighter": {
+        "0": {
+          "opponent": "Glass Joe",
+          "poses": "38->42",
+          "combat_added": [
+            26
+          ],
+          "dual_guard": true
+        },
+        "1": {
+          "opponent": "Von Kaiser",
+          "poses": "32->38",
+          "combat_added": [
+            26,
+            20,
+            200
+          ],
+          "dual_guard": true
+        },
+        "2": {
+          "opponent": "Piston Honda 1",
+          "poses": "43->46",
+          "combat_added": [],
+          "dual_guard": true
+        },
+        "3": {
+          "opponent": "Don Flamenco 1",
+          "poses": "39->44",
+          "combat_added": [
+            26,
+            64
+          ],
+          "dual_guard": true
+        },
+        "4": {
+          "opponent": "King Hippo",
+          "poses": "unchanged",
+          "combat_added": [],
+          "dual_guard": false
+        },
+        "5": {
+          "opponent": "Great Tiger",
+          "poses": "41->44",
+          "combat_added": [],
+          "dual_guard": true
+        },
+        "6": {
+          "opponent": "Bald Bull 1",
+          "poses": "38->41",
+          "combat_added": [],
+          "dual_guard": true
+        },
+        "7": {
+          "opponent": "Piston Honda 2",
+          "poses": "42->46",
+          "combat_added": [
+            26
+          ],
+          "dual_guard": true
+        },
+        "8": {
+          "opponent": "Soda Popinski",
+          "poses": "40->46",
+          "combat_added": [
+            62,
+            72,
+            208
+          ],
+          "dual_guard": true,
+          "note": "All 3 missing attack poses plus full dual LOW/HIGH guard unlocked via lossless while-loop overlap chain packing (seeded_free=2,963 B, SLOW-SD R1 late=0)."
+        },
+        "9": {
+          "opponent": "Bald Bull 2",
+          "poses": "38->41",
+          "combat_added": [],
+          "dual_guard": true
+        },
+        "10": {
+          "opponent": "Don Flamenco 2",
+          "poses": "39->44",
+          "combat_added": [
+            26,
+            64
+          ],
+          "dual_guard": true
+        },
+        "11": {
+          "opponent": "Mr. Sandman",
+          "poses": "41->44",
+          "combat_added": [
+            26,
+            62
+          ],
+          "combat_swapped_out": [
+            24,
+            60
+          ],
+          "dual_guard": true,
+          "note": "Replaces brief passing hook poses a1=24 (code 21) and a1=60 (code 28)\u2014used nowhere else in Sandman's scripts\u2014with held extended hook follow-throughs a1=26 and a1=62, remapping sel[24]=sel[22] and sel[60]=sel[64] so the crouch windup telegraph holds unchanged up to contact; lossless while-loop overlap chain packing frees ~1.7 KB in Bank-0 descriptors, preserving full dual LOW/HIGH guard and all 5 static crowd seeds (seeded_free=1,399 B, po_missed=0)."
+        },
+        "12": {
+          "opponent": "Super Macho Man",
+          "poses": "39->45",
+          "combat_added": [
+            80,
+            88,
+            90
+          ],
+          "dual_guard": true,
+          "note": "All 3 missing attack poses plus full dual LOW/HIGH guard unlocked via lossless while-loop overlap chain packing (seeded_free=1,282 B, SLOW-SD R1 late=0)."
+        },
+        "13": {
+          "opponent": "Mike Tyson",
+          "poses": "43->46",
+          "combat_added": [],
+          "dual_guard": true
+        }
+      }
+    },
+    "title_start_glove_punch_scene_113": {
+      "builder": "tools/build_v8_opening_scene.py",
+      "bytes": "43008->25600",
+      "slot_triples_used": "219/256",
+      "shimmer_frames_pix_bytes": 0,
+      "cyan_flash_pose12_pix_bytes": "17712->4 (cursor gloves vanished via virtual palette slots 32..37)",
+      "nes_vblank_order_fixed": "exact $A48B..$A4B5 WaitVBlank-before-$BC1F order eliminates bogus 1-frame cyan+cursor-glove glitch",
+      "live_cadence": "all 15 shimmer frames exact 1:1 (d_age=1); pose 12/14/16/18 frames clean at t=79,81,84,86 (zero skipped poses, zero 18-frame stall)"
+    },
+    "low_latency_input_and_vsync_exit": {
+      "fix_a_input_lag": "-DCONTROLLERS_VSYNC_READ=0 in build_triplet_60fps.py; ReadControllers() (~290 cyc, 8-bit atomic PORTA sbi/cbi) called directly before ReadJoypad(0) in Playable60.c and once per po_epoch during entrance movies in TripletMovieUi.inc",
+      "vsync_exit_skew_fix": "kernel/uzeboxVideoEngineCore.s exits VSYNC via pop ZL; ori ZL,0x80; out SREG,ZL; pop ZH; pop ZL; pop r1; pop r0; ret (eliminates 13-cycle I=0 HSYNC skew window)",
+      "ab_visual_latency_frames": {
+        "title_before": 3,
+        "title_after": 2,
+        "combat_guard_before": 2,
+        "combat_guard_after": 1,
+        "delta_frames": -1
+      },
+      "movie_select_abort_verified": true
+    },
+    "title_screen_and_lag_comp": {
+      "builder": "tools/build_v8_title_scene.py",
+      "helper_text_removed": "UP DOWN ADJUST LAG cleared from Scene 14 rows 192..199 (256 triplets)",
+      "lag_comp_range": "0..4 frames (Playable60.c UP/DOWN mod 5 + PunchOutMacActionVM60.c clamp > 4)"
+    }
+  },
+  "sources_sha256": {
+    "src/TripletFast60.s": "a640dbb3f6324f22521fdd7d0e23e73279cd8c2483fef155958736cc18899333",
+    "src/TripletPrepare60.inc": "83631ad000ae060e7a06b6838dc5eee916e538dd5011915c8e4be4e288561416",
+    "src/TripletCrowd60.inc": "d258bbee8e7530e5252d3daed5926682e352d00d00ce06e572b4dc17da9413fe",
+    "src/TripletMovieFightLoad.inc": "870bcdf22b1f98da4018ed892f610931f198011c0208f0812e45fb75f4831c8e",
+    "src/TrainingRow60.s": "7adc915bbf576c714aafe797204a4d0a378d003b0eac4c4563a04119e6c0ef91",
+    "kernel/uzeboxVideoEngineCore.s": "b1e1dee0a614326b98e48bbd9ee375f0febde97233e048c3fa81b7b421d3ff44",
+    "src/TripletMovieUi.inc": "456e44c89b2c059fe35c2b79d327c9022c2ced327224d52e979d2fb4d2566ced",
+    "src/Playable60.c": "8063780c6d315566891b67c68a639485f4fb191da04105e9e1182d7449b4b3b8",
+    "src/PlayableStorage60.h": "d0d644a620ae64a790b152501d3e882d4ea4615d88a3c914013acc811f756bed",
+    "src/PlayableStorage60.c": "be9711f17f97461ee3e15dfd608a36bbe146c6e18c9add5a9c5f679c55f84fb7",
+    "src/PunchOutCore60.c": "afe511f0550556e3f78f9feff7af48300a88480d179f9449c276b182dc7d9663",
+    "src/PunchOutRoundFlow60.c": "63a959c554870d7b95a0fa5c8e8944fb51c9b297790a5fff4b8f167a1ca3013a",
+    "src/PunchOutRefereeVM60.c": "c124b02f33deceb6ddff673c91d9ffec4f5296d0b3b4795b5472dd43c1599e06",
+    "src/PunchOutMacActionVM60.c": "c9634991259cc3ecb47b26ea5925b38adcfa144a2863d4e606c50e6b74995fc8",
+    "tools/build_v8_mac_assets.py": "3481e615b0b5c1c904d1c3c4082ff4962fc0341d9cbcc499b3aff5791a797b8b",
+    "tools/build_v8_opponent_assets.py": "8d50ea454b417c799700a61229e8ebd6931e77912de2aa24cdb3f0479c56a2e0",
+    "tools/build_v8_opening_scene.py": "714dacb7fc1fecc689fd44115d144106e3dd3163e09c16b2554a2a5ec4b7517f",
+    "tools/build_v8_title_scene.py": "98878ca120fa239a76feb420436248474949a3ecaa5ad6c30bfc533cb94426e5",
+    "tools/build_flow_assets_60fps.py": "2675f615cea81c9c23afd862adbd025cbc73b8e2ca1c78275e1aed2d12c55d9a",
+    "tools/build_triplet_60fps.py": "0762d79715d506cf080de0c8e05259b9f7511c7ffea02eef49f86ad0dc046ea7",
+    "tools/test_visual_v8_accuracy.py": "6bfd71fe893f2a41e856ef550a2b0b9702f7d33e6dab20ef86da8118950e64dc",
+    "tools/test_flow_v6_accuracy.py": "f7f733305049549f8f24629e73b0cd6dcaf5a8445316991627e3bd7ee12549a3",
+    "tools/test_tas_v7_cartridge.py": "6d395353b3026ab77ca611cba74cb45610d57752666dfb4b2e0560a1ef48598f",
+    "tools/test_triplet_60fps_stress.py": "a046cb19c2ed941fa98be3dd85242ff2198d84d9a19de0be688a497e6a857396"
+  },
+  "verification": {
+    "visual_v8_accuracy_slow_sd": {
+      "passed": true,
+      "left_dodge_34f_exact": true,
+      "right_dodge_35f_exact": true,
+      "left_cancel_5f_exact": true,
+      "right_cancel_7f_exact": true,
+      "joe_low_guard_pose": 39,
+      "joe_high_guard_pose": 29,
+      "joe_hook_a26_pose": 38,
+      "kaiser_low_guard_pose": 35,
+      "kaiser_high_guard_pose": 23,
+      "kaiser_jab_a14_pose": 12,
+      "kaiser_uppercut_a26_pose": 32,
+      "referee_88row_count_pose": 69,
+      "po_missed": 0,
+      "m11_sandman_hook_finishes_audited": [
+        26,
+        62
+      ],
+      "all_17_combat_finishes_and_13_dual_guards_audited": true,
+      "all_14_fights_and_42_movies_audited": true,
+      "visually_inspected_screenshots": true,
+      "report": "build/triplet-60fps-v8/visual_shots/visual_v8_report.json",
+      "contact_sheet": "build/triplet-60fps-v8/visual_shots/v8_visual_contact_sheet.png"
+    },
+    "tas_v7_cartridge_slow_sd": {
+      "passed": true,
+      "r1_hearts_all_14_fighters": [
+        20,
+        20,
+        50,
+        10,
+        9,
+        77,
+        15,
+        20,
+        8,
+        15,
+        15,
+        40,
+        15,
+        15
+      ],
+      "m00_glass_joe_bizhawk_tas": {
+        "ticks_matched_1to1": 2040,
+        "first_diffs": {},
+        "ko_tick": 898,
+        "reached_fight_over": true,
+        "gaps": 0,
+        "active_combat_gaps": 0,
+        "max_missed": 0
+      },
+      "m01_von_kaiser_bizhawk_tas": {
+        "ticks_matched_1to1": 1631,
+        "first_diffs": {},
+        "kd1_tick": 404,
+        "active_combat_gaps": 0,
+        "kd_fall_gaps": 3
+      },
+      "bald_bull_2_03cb9_immunity_and_0hp_star_ko": {
+        "passed": true,
+        "cb_initial": 9,
+        "normal_punch_hp": 0,
+        "normal_punch_kd": 0,
+        "star_punch_kd": 1,
+        "cb_after_kd": 9
+      },
+      "mac_low_hp_boost0": {
+        "passed": true,
+        "hp_12_to": 16,
+        "hp_16_to": 16
+      },
+      "mac_fragile_03c5_and_getup_03cb1": {
+        "passed": true,
+        "c5_after_dodge": 0,
+        "hp_after_dodge": 48,
+        "hp_after_fragile_hit": 0,
+        "c5_after_kd": 0,
+        "m10_kd2_getup_cb": 1
+      },
+      "report": "build/triplet-60fps-v8/tas-v7-cartridge/report.json"
+    },
+    "flow_v6_accuracy_slow_sd": {
+      "passed": true,
+      "training_22_max_interval": 4,
+      "training_22_avg_interval": 4.0,
+      "training_22_sd_reads": 0,
+      "training_23_max_interval": 4,
+      "training_23_avg_interval": 4.0,
+      "training_23_sd_reads": 0,
+      "report": "build/triplet-60fps-v8/flow-v6-accuracy/validation.json"
+    },
+    "stress_14_fighters_normal_sd": {
+      "passed": true,
+      "frames": 13669,
+      "total_gaps": 0,
+      "max_delta": 1,
+      "total_po_missed": 6,
+      "min_stack_free": 115,
+      "report": "build/triplet-60fps-v8/stress-normal/stress_report.json"
+    },
+    "stress_14_fighters_slow_sd": {
+      "passed": true,
+      "frames": 13669,
+      "total_gaps": 0,
+      "max_delta": 1,
+      "total_po_missed": 6,
+      "min_stack_free": 115,
+      "report": "build/triplet-60fps-v8/stress-slow/stress_report.json"
+    },
+    "promoted_dist_smoke_slow_sd": {
+      "passed": true,
+      "matches": [
+        0,
+        1,
+        8,
+        11,
+        12,
+        13
+      ],
+      "frames": 5605,
+      "total_gaps": 0,
+      "max_delta": 1,
+      "total_po_missed": 5,
+      "min_stack_free": 115,
+      "report": "build/triplet-60fps-v8/dist-smoke-slow/stress_report.json"
+    },
+    "campaign_bouts_normal_sd": {
+      "passed": true,
+      "opponents": 14,
+      "updates": 17912,
+      "gaps": 0,
+      "report": "build/triplet-60fps-v8/bouts-normal/validation.json"
+    },
+    "campaign_bouts_slow_sd": {
+      "passed": true,
+      "opponents": 14,
+      "updates": 17912,
+      "gaps": 0,
+      "report": "build/triplet-60fps-v8/bouts-slow/validation.json"
+    },
+    "campaign_flow_normal_sd": {
+      "passed": true,
+      "fights": 14,
+      "training": [
+        22,
+        23
+      ],
+      "ending_scenes": 12,
+      "title_return": true,
+      "report": "build/triplet-60fps-v8/flow-normal/validation.json"
+    },
+    "campaign_flow_slow_sd": {
+      "passed": true,
+      "fights": 14,
+      "training": [
+        22,
+        23
+      ],
+      "ending_scenes": 12,
+      "title_return": true,
+      "report": "build/triplet-60fps-v8/flow-slow/validation.json"
+    },
+    "campaign_roster_normal_sd": {
+      "passed": true,
+      "entrances": 14,
+      "late": 0,
+      "report": "build/triplet-60fps-v8/roster-normal/validation.json"
+    },
+    "campaign_roster_slow_sd": {
+      "passed": true,
+      "entrances": 14,
+      "late": 0,
+      "report": "build/triplet-60fps-v8/roster-slow/validation.json"
+    },
+    "campaign_returns_normal_sd": {
+      "passed": true,
+      "returns": 28,
+      "violations": 0,
+      "report": "build/triplet-60fps-v8/returns-normal/validation.json"
+    },
+    "campaign_returns_slow_sd": {
+      "passed": true,
+      "returns": 28,
+      "violations": 0,
+      "report": "build/triplet-60fps-v8/returns-slow/validation.json"
+    },
+    "mac_rows": {
+      "passed": true,
+      "rows": 1170,
+      "row_cycles": 77,
+      "pixels_exact": true,
+      "write_guards_verified": true,
+      "report": "build/v8-assets/mac/validation.json"
+    },
+    "entrance_music_handoff_slow_sd": {
+      "passed": true,
+      "ram_injection": false,
+      "report": "build/triplet-60fps-v8/music-handoff/validation.json"
+    },
+    "palette_window_bound": {
+      "passed": true,
+      "palette_cycles": 11474,
+      "mixer_cycles": 175,
+      "normal_irq_cycles": 261,
+      "available_cycles": 16380,
+      "publication_bound": 15108,
+      "spare_cycles": 1272
+    }
+  }
+}

@@ -1,0 +1,4 @@
+case,v73_result,v73_completed_contact,v73_0322,v73_36,v73_cf,v73_03c3,v74_result,v74_completed_contact,v74_0322,v74_36,v74_cf,v74_03c3
+armed_no_payload,02,00,01,02,01,00,10,00,00,00,00,00
+armed_no_payload_with_old_debug,02,00,01,02,01,00,10,00,00,00,00,00
+valid_body_payload,02,20,06,02,01,00,02,20,06,02,01,00

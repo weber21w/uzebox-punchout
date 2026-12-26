@@ -1,0 +1,64 @@
+Native contact rewards and update pipeline — 2026-10-09
+
+Implemented src/PunchOutNativeRewards.c/.h and original star lookup data.
+Fourteen C entry points translate nineteen bank $07 ROM entries:
+$843E heart loss; $84B9 exhaustion recovery; $84FF/$8503 pending damage;
+$8525/$852B low-health boosts; $849F Mac hit reaction; $8540 window clearing;
+$8435 combo clearing; $842A star countdown; $83EB/$8404 knockdown setup;
+$855A/$855E/$8562 opponent-state requests; $86D0 score updates;
+$881E health commit/bar animation; $890D heart commit/display;
+$8974 star spending, animated star award, and deferred score request.
+
+Important native behavior:
+- Contact handlers decide when to remove hearts. The provisional live core
+  currently removes a heart on every ordinary punch start; this module does
+  not reproduce that provisional policy.
+- Damage stages $0391/$0398, then HealthFrame commits $0392/$0399.
+  Health-bar animation separately steps $0393/$039A and waits for dirty
+  flags $0394/$039B to be acknowledged by the renderer.
+- Exhaustion initializes native recovery state and opponent flags. Recovery
+  selects the original normal/reduced heart values using the native table.
+- Original byte arithmetic, borrow, signed damage-result interpretation,
+  special knockdown suppression, and recovery ASL/ADC carry are retained.
+- A star pickup completes its animation before it queues the star and points;
+  it waits while a score update is pending. Stars cap at three.
+- Scores use six decimal digits and native display glyph IDs/leading blanks.
+  ScoreFrame requires normal decimal digits 0..9; other primitives were also
+  tested with arbitrary byte values and wrapping behavior.
+
+Validation: default/native-rewards/validation.json
+37,171 differential cases against actual supplied-ROM instruction execution.
+All RAM through $05FF compared, except the hardware stack $0100-$01FF.
+Damage helper return values also compared. Tests cover decimal heart borrow,
+exhaustion/recovery, all 256 starting health values, damage boundary values,
+knockdown suppression, reaction overrides, score carry/wrap, dirty display
+flags, stars, and multi-frame update chains with simulated display/score ack.
+The 128-byte star lookup is checked byte-for-byte against the source ROM.
+The lookup includes adjacent ROM bytes for the full positive byte-counter
+index range; normal pickup animation uses its original 20-frame countdown.
+Host and AVR builds pass -Wall -Wextra -Werror.
+
+Footprint: AVR-GCC 7.3.0 -Os -mcall-prologues object sections:
+1,772 code + 128 lookup = 1,900 bytes, zero added .data/.bss.
+This excludes final linked helper costs/LTO/stack and is not a final-game
+flash delta. Old provisional reward/update code must be replaced, not layered
+under these routines. The full game budget remains to be remeasured then.
+
+Reproduce from default/:
+  make native-rewards-data
+  make native-rewards-test HOST_CC=C:/mingw32/bin/gcc.exe
+
+Integration status:
+The root source list includes the module; newer builders discover it.
+No live-core calls were changed. Existing ROMs are byte-for-byte unchanged.
+Native input, Mac sequencing, and these reward/update routines are now ready
+for the remaining contact dispatcher. Next translate bank $07:$805D contact
+arbitration and its fixed-bank fight callbacks, then wire the native scheduler
+and replace provisional MacActionVM/FightHitRules/reward calls as one coherent
+path. Preserve $58 contact handshakes and renderer acknowledgments; avoid
+applying damage or spending hearts twice through old and new paths.
+This is helper/pipeline parity, not full-bout NES accuracy or video timing.
+
+Follow-up: bank $07:$805D contact arbitration and the fixed-bank combo/referee
+callbacks are now translated and ROM-tested. See docs/native_contact_status.txt.
+The original-table reader adapter and live scheduler replacement remain.

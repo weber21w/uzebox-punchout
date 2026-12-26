@@ -1,0 +1,4 @@
+case,v65_completed_contact,v65_result,v65_0322,v65_03c5,v65_03cb,v66_completed_contact,v66_queue_result,v66_completed_result,v66_0322,v66_03c5,v66_03cb,v66_dropped_contact
+head_then_counter,60,02,06,01,01,10,0E,02,03,00,00,60
+body_then_star,30,02,09,01,00,20,0E,02,06,01,00,30
+star_then_head,10,02,03,00,00,30,0E,02,09,01,00,10

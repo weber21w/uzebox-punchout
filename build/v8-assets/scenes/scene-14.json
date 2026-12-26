@@ -1,0 +1,12 @@
+{
+  "resource": 14,
+  "bytes": 46592,
+  "sha256": "168dafa4c3451567a07c766c0c48657702a0d20d4de21385499da860b83b3854",
+  "cleared_rows": [
+    192,
+    199
+  ],
+  "cleared_non_black_triplets": 256,
+  "black_triplet_index": 0,
+  "preview": "build/v8-assets/scenes/scene-14-preview.png"
+}

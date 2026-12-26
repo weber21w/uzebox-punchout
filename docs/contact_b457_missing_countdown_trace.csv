@@ -1,0 +1,6 @@
+case,pending,queued_contact,queued_hit_kind,queued_control_reason,03C3,D5,D7,03C4,05D2,C1,03C1,v86_result,v86_state_still_armed,v87_result,v87_state_still_armed,v87_drop_contact,v87_drop_hit_kind,v87_drop_control_reason,v87_CF,v87_C1,v87_03C1
+valid_sidecar_missing_countdown,01,20,00,02,00,00,00,01,01,99,00,00,1,1A,0,20,00,02,00,00,00
+ram_high_gate_missing_countdown,00,00,FF,00,00,80,00,01,01,99,00,00,1,1A,0,00,FF,00,00,00,00
+valid_active_countdown,01,10,01,03,01,80,80,01,01,99,00,01,1,01,1,00,FF,00,01,99,00
+completed_residue_only,00,00,FF,00,00,00,00,00,00,99,0A,00,0,00,0,00,FF,00,01,99,0A
+cf_only_residue,00,00,FF,00,00,00,00,00,00,00,00,00,0,00,0,00,FF,00,01,00,00

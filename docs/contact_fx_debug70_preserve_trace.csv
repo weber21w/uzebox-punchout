@@ -1,0 +1,13 @@
+case,before_60,before_61,before_70,fx,result,after_60,after_61,after_70,state
+v60_clear_any_70_only,00,00,3A,00,0D,00,00,00,stale_clear
+v60_clear_any_70_only,00,00,47,00,0D,00,00,00,stale_clear
+v60_clear_any_70_only,00,00,49,00,0D,00,00,00,stale_clear
+v60_clear_any_70_only,00,48,48,00,0D,00,00,00,stale_clear
+v60_clear_any_70_only,81,48,48,01,08,00,00,00,mac_fx_delivered
+v60_clear_any_70_only,81,49,49,02,08,00,00,00,opponent_fx_delivered
+v61_preserve_debug70_only,00,00,3A,00,00,00,00,3A,debug70_preserved
+v61_preserve_debug70_only,00,00,47,00,00,00,00,47,debug70_preserved
+v61_preserve_debug70_only,00,00,49,00,0D,00,00,00,stale_clear
+v61_preserve_debug70_only,00,48,48,00,0D,00,00,00,stale_clear
+v61_preserve_debug70_only,81,48,48,01,08,00,00,00,mac_fx_delivered
+v61_preserve_debug70_only,81,49,49,02,08,00,00,00,opponent_fx_delivered

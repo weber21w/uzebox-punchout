@@ -1,0 +1,8 @@
+case,initial_state,incoming_hit,orphan_before,v83_result,v83_queued_contact,v83_pending,v83_cf,v83_03c3,v83_drop_contact,v84_result,v84_queued_contact,v84_pending,v84_cf,v84_03c3,v84_drop_contact
+queue_pending_flag_orphan,pending_flag_orphan,head,yes,0E,20,01,00,00,10,17,00,00,00,00,10
+queue_payload_only_orphan,payload_only_orphan,head,yes,01,10,01,01,01,00,17,00,00,00,00,10
+queue_live_gate_busy,live_gate_busy,head,no,0E,20,01,01,01,10,0E,20,01,01,01,10
+queue_idle,idle,head,no,01,10,01,01,01,00,01,10,01,01,01,00
+clear_payload_only_orphan,payload_only_orphan,none,yes,00,20,00,00,00,00,17,00,00,00,00,00
+clear_pending_flag_orphan,pending_flag_orphan,none,yes,0A,00,00,00,00,00,17,00,00,00,00,00
+clear_idle,idle,none,no,00,00,00,00,00,00,00,00,00,00,00,00

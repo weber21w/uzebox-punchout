@@ -1,0 +1,40 @@
+{
+  "match": 13,
+  "opponent": "Mike Tyson",
+  "old_poses": 43,
+  "new_poses": 46,
+  "include_guard": true,
+  "added": [
+    {
+      "kind": "high_guard",
+      "selector": 193,
+      "pose_id": 43,
+      "low_pose_id": 35
+    },
+    {
+      "kind": "high_guard",
+      "selector": 195,
+      "pose_id": 44,
+      "low_pose_id": 38
+    },
+    {
+      "kind": "high_guard",
+      "selector": 197,
+      "pose_id": 45,
+      "low_pose_id": 37
+    }
+  ],
+  "atlas_free_bytes": 6569,
+  "seeded_free_bytes": 4179,
+  "movie_free_bytes": {
+    "1": 1537,
+    "2": 1537,
+    "3": 1537
+  },
+  "fight_sha256": "d823248273fa4dcf24ff5177c4d2d9290a9e62646286254d14f13161b22e99ef",
+  "movie_sha256": {
+    "1": "4da53ada98be77b62ad989bbd53a3e4c4b19efae5e61704f0e0c89d22eb4fb83",
+    "2": "32a01f008f6fa73b0167dec55c4cebc2c8ba876b3115d6b273ceb57c1c73e7ec",
+    "3": "d5c05c8c0c10ab9ec5b468db8f576bb04edd5d015abf0589207926865c0bf2a5"
+  }
+}

@@ -1,0 +1,11 @@
+case,before_60,before_61,before_70,v64_after_60,v64_after_61,v64_after_70,v64_changed,v64_result,v65_after_60,v65_after_61,v65_after_70,v65_changed,v65_result
+idle,00,00,00,00,00,00,0,00,00,00,00,0,00
+debug70_wait,00,00,3A,00,00,3A,0,00,00,00,3A,0,00
+valid_mac,81,48,48,00,00,00,1,08,00,00,00,1,08
+valid_opponent,81,49,49,00,00,00,1,08,00,00,00,1,08
+valid_other,81,55,55,00,00,00,1,08,00,00,00,1,08
+orphan_latch_only,01,00,00,00,00,00,1,08,00,00,00,1,0D
+orphan_code_only,00,48,00,00,00,00,1,08,00,00,00,1,0D
+orphan_known70,00,00,49,00,00,00,1,08,00,00,00,1,0D
+mismatch_mac_to_opponent,81,48,49,00,00,00,1,08,00,00,00,1,0D
+mismatch_opponent_to_mac,81,49,48,00,00,00,1,08,00,00,00,1,0D

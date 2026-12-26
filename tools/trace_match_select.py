@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Print the raw RAM $0001 match mapping used by PunchOutUze v21."""
+
+from __future__ import annotations
+
+MATCHES = [
+	(0x00, "Glass Joe", 0x00, 0x00, 0x00, 0, "standard"),
+	(0x01, "Von Kaiser", 0x02, 0x00, 0x00, 0, "standard"),
+	(0x02, "Piston Honda 1", 0x05, 0x30, 0x00, 0, "standard"),
+	(0x03, "Don Flamenco 1", 0x00, 0x10, 0x01, 0, "standard"),
+	(0x04, "King Hippo", 0x01, 0x00, 0x01, 0, "standard"),
+	(0x05, "Great Tiger", 0x02, 0x10, 0x01, 0, "standard"),
+	(0x06, "Bald Bull 1", 0x03, 0x30, 0x01, 0, "standard"),
+	(0x07, "Piston Honda 2", 0x05, 0x20, 0x02, 0, "standard"),
+	(0x08, "Soda Popinski", 0x04, 0x10, 0x02, 0, "standard"),
+	(0x09, "Bald Bull 2", 0x03, 0x20, 0x02, 0, "standard"),
+	(0x0A, "Don Flamenco 2", 0x00, 0x20, 0x02, 0, "standard"),
+	(0x0B, "Mr. Sandman", 0x03, 0x10, 0x02, 0, "standard"),
+	(0x0C, "Super Macho Man", 0x04, 0x30, 0x03, 0, "standard"),
+	(0x0D, "Mike Tyson/Mr. Dream", 0x05, 0x40, 0x05, 0, "standard"),
+	(0x13, "Bald Bull demo/attract", 0x03, 0x00, 0x00, 0, "demo"),
+	(0x14, "King Hippo AWC", 0x01, 0x00, 0x04, 1, "another-world"),
+	(0x15, "Great Tiger AWC", 0x02, 0x10, 0x04, 1, "another-world"),
+	(0x16, "Piston Honda AWC", 0x05, 0x20, 0x04, 1, "another-world"),
+	(0x17, "Soda Popinski AWC", 0x04, 0x10, 0x04, 1, "another-world"),
+	(0x18, "Bald Bull AWC", 0x03, 0x20, 0x04, 1, "another-world"),
+	(0x19, "Don Flamenco AWC", 0x00, 0x20, 0x04, 1, "another-world"),
+	(0x1A, "Mr. Sandman AWC", 0x03, 0x10, 0x04, 1, "another-world"),
+	(0x1B, "Super Macho Man AWC", 0x04, 0x30, 0x04, 1, "another-world"),
+	(0x1C, "Mike Tyson/Mr. Dream AWC", 0x05, 0x40, 0x04, 1, "another-world"),
+]
+
+
+def main() -> None:
+	print("raw,name,body_bank,matchup,password_used,another_world,kind")
+	for raw, name, bank, matchup, password, another, kind in MATCHES:
+		print(f"{raw:02X},{name},{bank:02X},{matchup:02X},{password:02X},{another},{kind}")
+
+
+if __name__ == "__main__":
+	main()

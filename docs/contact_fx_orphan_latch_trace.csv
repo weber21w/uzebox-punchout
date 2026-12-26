@@ -1,0 +1,13 @@
+case,before_60,before_61,before_70,fx,result,after_60,after_61,after_70,state
+v57_leave_orphan_latch,00,48,48,00,00,00,48,48,stale_orphan
+v57_leave_orphan_latch,00,00,49,00,00,00,00,49,stale_orphan
+v57_leave_orphan_latch,01,49,49,00,00,01,49,49,stale_orphan
+v57_leave_orphan_latch,81,00,49,00,00,81,00,49,stale_orphan
+v57_leave_orphan_latch,81,48,48,01,00,00,00,00,clear
+v57_leave_orphan_latch,81,49,49,02,00,00,00,00,clear
+v58_clear_orphan_latch,00,48,48,00,0D,00,00,00,clear
+v58_clear_orphan_latch,00,00,49,00,0D,00,00,00,clear
+v58_clear_orphan_latch,01,49,49,00,0D,00,00,00,clear
+v58_clear_orphan_latch,81,00,49,00,0D,00,00,00,clear
+v58_clear_orphan_latch,81,48,48,01,00,00,00,00,clear
+v58_clear_orphan_latch,81,49,49,02,00,00,00,00,clear

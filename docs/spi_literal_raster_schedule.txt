@@ -1,0 +1,41 @@
+Punch-Out v106 literal-span raster scheduling envelope
+=======================================================
+
+Visible: 240 pixels x 6 clocks = 1440 clocks
+Full line: 1820 clocks
+Nonvisible remainder: 380 clocks
+
+Relaxed active-video SPI cadence:
+  one byte per 4 pixels = 24 clocks
+  active slots per line = 60 bytes
+  conservative tail cadence = 20 clocks/byte
+
+Recovered state/scanlines checked: 109536
+Lines fully prefetched during active video: 109512
+Lines needing any nonvisible SPI tail: 24
+Maximum payload: 67 bytes
+Worst active bytes: 60
+Worst tail bytes: 7
+Worst tail serial time: 140 clocks
+Worst remaining nonvisible time: 240 clocks
+
+CPU-service envelope (not yet a complete background-kernel proof):
+  assumed SPI service sequence = 4 CPU clocks/byte
+  60 active services = 240 CPU clocks
+  leaves 1200 active CPU clocks for background/output
+  = 5.00 CPU clocks/pixel average
+
+Tail-byte occupancy:
+  0 tail bytes: 109512 lines
+  7 tail bytes: 24 lines
+
+Sustained worst-case proof:
+  synthetic 224-line frame with 67 bytes on every line passes
+  because every line independently completes 60 active bytes + 7 tail bytes.
+
+Interpretation:
+  SPI bandwidth is no longer the main unresolved risk.  The next assembly pass
+  must fit background tile generation/output into the remaining active CPU budget
+  and reserve enough of the 240-clock worst-case nonvisible margin for HSync/audio.
+  If that background path is too tight, the already-defined 4-bit-token fallback
+  cuts the worst stream from 67 to 35 bytes/line.

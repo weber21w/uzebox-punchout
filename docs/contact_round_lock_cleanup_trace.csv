@@ -1,0 +1,6 @@
+case,v69_final_result,v69_clear_mask,v70_final_result,v70_clear_mask
+pending_fx_freeze_selector,09,00,0A,0F
+pending_freeze,07,00,0A,05
+valid_fx_freeze_selector,09,00,08,0E
+stale_fx_selector,09,00,0D,0A
+selector_only,09,00,09,08

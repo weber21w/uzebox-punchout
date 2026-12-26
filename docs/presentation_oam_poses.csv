@@ -1,0 +1,33 @@
+profile_index,asset_alias_of,pose_slot,pose_ptr,pose_table_ptr,oam_seed_ptr,high_fe_chr_bank,sprite_count,bbox_x0,bbox_y0,bbox_x1,bbox_y1,tiles,palettes,hflip_count,vflip_count,priority_behind_count,emulated_instructions,oam_sha1_12,notes
+0x00,0x00,0,0x8D01,0x8CFD,0x8C70,0x06,12,167,103,214,110,10,0,0,5,0,559,2454d7da6283,canonical asset pose
+0x00,0x00,1,0x8D0B,0x8CFD,0x8C70,0x06,14,188,66,219,73,1C,1,0,0,0,621,d2fa76d6f73a,canonical asset pose
+0x01,0x01,0,0x8C33,0x8C2F,0x8B9B,0x06,13,176,103,231,110,ED,0 1,0,0,0,564,a5d077fff007,canonical asset pose
+0x01,0x01,1,0x8C3D,0x8C2F,0x8B9B,0x06,3,192,88,207,95,7D,1,0,0,0,218,92d9aba60917,canonical asset pose
+0x02,0x02,0,0x8B61,0x8B5D,0x8AB5,0x06,11,184,96,215,103,72,0,0,0,0,479,32762f083046,canonical asset pose
+0x02,0x02,1,0x8B6B,0x8B5D,0x8AB5,0x06,4,197,60,216,67,E9,1,0,0,0,263,d61030b1d82b,canonical asset pose
+0x03,0x03,0,0x8A65,0x8A61,0x89D0,0x06,23,176,66,231,94,D1 DC DD DE EE F8 F9 FF,0 1,0,0,0,965,b55b6cbfea44,canonical asset pose
+0x03,0x03,1,0x8A6F,0x8A61,0x89D0,0x06,4,189,88,212,95,6E,0,0,0,0,239,4fa15335e878,canonical asset pose
+0x04,0x04,0,0x8973,0x896F,0x88CE,0x06,28,161,56,239,118,6C 7B E5 E6 E7 E8 EA EB EC F4,0 1,0,1,0,1183,3b5dc6382d91,canonical asset pose
+0x04,0x04,1,0x897D,0x896F,0x88CE,0x06,1,180,71,187,78,47,0,0,0,0,136,5603ded47bd3,canonical asset pose
+0x05,0x05,0,0x8893,0x888F,0x87EC,0x06,7,184,96,215,103,48,0,0,0,0,342,0bf37c5cea8d,canonical asset pose
+0x05,0x05,1,0x889D,0x888F,0x87EC,0x06,10,184,64,215,71,83,0,0,0,0,443,6c2eed1ec162,canonical asset pose
+0x06,0x06,0,0x87AE,0x87AA,0x870B,0x06,6,184,88,207,95,4F,0,0,0,0,315,5bcd3e257a82,canonical asset pose
+0x06,0x06,1,0x87B8,0x87AA,0x870B,0x06,8,184,72,223,103,8D,0,0,0,0,403,cb329b92106d,canonical asset pose
+0x07,0x07,0,0x86C1,0x86BD,0x861B,0x06,22,184,64,227,71,55 A0,0 1,0,0,0,944,59fd8ad72215,canonical asset pose
+0x07,0x07,1,0x86CB,0x86BD,0x861B,0x06,4,192,96,215,103,95,0,0,0,0,259,f2f82bfad75f,canonical asset pose
+0x08,0x08,0,0x85BE,0x85BA,0x8512,0x07,9,184,88,207,103,80,0 1,0,0,0,500,7b7a23fcaf45,canonical asset pose
+0x08,0x08,1,0x85C8,0x85BA,0x8512,0x07,20,160,64,207,71,26 35,0 1,0,0,0,883,cdec854ccd81,canonical asset pose
+0x09,0x09,0,0x84CD,0x84C9,0x840C,0x07,30,160,64,239,71,6F 83 8A 93 95,0,3,0,0,1204,5dd151ba5e45,canonical asset pose
+0x09,0x09,1,0x84CD,0x84C9,0x840C,0x07,30,160,64,239,71,6F 83 8A 93 95,0,3,0,0,1204,5dd151ba5e45,canonical asset pose
+0x0A,0x0A,0,0x83C1,0x83BD,0x831B,0x07,8,184,80,207,103,89,0 1,0,0,0,411,c5197530d4a0,canonical asset pose
+0x0A,0x0A,1,0x83CB,0x83BD,0x831B,0x07,9,172,64,215,111,E9,0 1,1,0,0,481,2341d4b6c053,canonical asset pose
+0x0B,0x04,0,0x8973,0x896F,0x88CE,0x06,28,161,56,239,118,6C 7B E5 E6 E7 E8 EA EB EC F4,0 1,0,1,0,1183,3b5dc6382d91,alias profile reusing canonical pose data
+0x0B,0x04,1,0x897D,0x896F,0x88CE,0x06,1,180,71,187,78,47,0,0,0,0,136,5603ded47bd3,alias profile reusing canonical pose data
+0x0C,0x05,0,0x8893,0x888F,0x87EC,0x06,7,184,96,215,103,48,0,0,0,0,342,0bf37c5cea8d,alias profile reusing canonical pose data
+0x0C,0x05,1,0x889D,0x888F,0x87EC,0x06,10,184,64,215,71,83,0,0,0,0,443,6c2eed1ec162,alias profile reusing canonical pose data
+0x0D,0x06,0,0x87AE,0x87AA,0x870B,0x06,6,184,88,207,95,4F,0,0,0,0,315,5bcd3e257a82,alias profile reusing canonical pose data
+0x0D,0x06,1,0x87B8,0x87AA,0x870B,0x06,8,184,72,223,103,8D,0,0,0,0,403,cb329b92106d,alias profile reusing canonical pose data
+0x0E,0x08,0,0x85BE,0x85BA,0x8512,0x07,9,184,88,207,103,80,0 1,0,0,0,500,7b7a23fcaf45,alias profile reusing canonical pose data
+0x0E,0x08,1,0x85C8,0x85BA,0x8512,0x07,20,160,64,207,71,26 35,0 1,0,0,0,883,cdec854ccd81,alias profile reusing canonical pose data
+0x0F,0x0A,0,0x83C1,0x83BD,0x831B,0x07,8,184,80,207,103,89,0 1,0,0,0,411,c5197530d4a0,alias profile reusing canonical pose data
+0x0F,0x0A,1,0x83CB,0x83BD,0x831B,0x07,9,172,64,215,111,E9,0 1,1,0,0,481,2341d4b6c053,alias profile reusing canonical pose data

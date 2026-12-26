@@ -1,0 +1,17 @@
+opponent,matchup,frame_code,class,action,flags_hex,flags,confidence
+Von Kaiser,00,01,idle,idle,09,can_be_hit+body_open,1
+Von Kaiser,00,02,recover,idle,19,can_be_hit+body_open+head_open,2
+Von Kaiser,00,10,tell,tell,1D,can_be_hit+major_tell+body_open+head_open,2
+Von Kaiser,00,16,attack,jab_left,02,can_hit_mac,2
+Von Kaiser,00,17,attack,jab_right,02,can_hit_mac,2
+Von Kaiser,00,40,tell,tell,3D,can_be_hit+major_tell+body_open+head_open+counter_star,2
+Von Kaiser,00,41,recover,idle,39,can_be_hit+body_open+head_open+counter_star,2
+Great Tiger,10,01,idle,idle,09,can_be_hit+body_open,1
+Great Tiger,10,02,recover,idle,19,can_be_hit+body_open+head_open,2
+Great Tiger,10,10,tell,tell,1D,can_be_hit+major_tell+body_open+head_open,2
+Great Tiger,10,16,attack,jab_left,02,can_hit_mac,2
+Great Tiger,10,17,attack,jab_right,02,can_hit_mac,2
+Great Tiger,10,18,special,special,02,can_hit_mac,2
+Great Tiger,10,19,special,special,02,can_hit_mac,2
+Great Tiger,10,40,tell,tell,3D,can_be_hit+major_tell+body_open+head_open+counter_star,2
+Great Tiger,10,41,recover,idle,39,can_be_hit+body_open+head_open+counter_star,2

@@ -1,0 +1,385 @@
+matchup,name,table_kind,frame_code,index,ptr,status
+00,Glass Joe,low,00,00,0000,invalid_ptr
+00,Glass Joe,low,01,01,8B71,proven
+00,Glass Joe,low,02,02,8E93,proven
+00,Glass Joe,low,03,03,8D8A,plausible_unproven
+00,Glass Joe,low,04,04,8D8A,plausible_unproven
+00,Glass Joe,low,05,05,8CAC,plausible_unproven
+00,Glass Joe,low,06,06,8CAC,plausible_unproven
+00,Glass Joe,low,07,07,8D43,plausible_unproven
+00,Glass Joe,low,08,08,8D43,plausible_unproven
+00,Glass Joe,low,09,09,8D98,plausible_unproven
+00,Glass Joe,low,0A,0A,8D98,plausible_unproven
+00,Glass Joe,low,0B,0B,8DAE,plausible_unproven
+00,Glass Joe,low,0C,0C,8DAE,plausible_unproven
+00,Glass Joe,low,0D,0D,8EAC,plausible_unproven
+00,Glass Joe,low,0E,0E,8F46,plausible_unproven
+00,Glass Joe,low,0F,0F,8FE6,plausible_unproven
+00,Glass Joe,low,10,10,901F,proven
+00,Glass Joe,low,11,11,8DB9,plausible_unproven
+00,Glass Joe,low,12,12,8DE1,plausible_unproven
+00,Glass Joe,low,13,13,8E37,plausible_unproven
+00,Glass Joe,low,14,14,8E4A,plausible_unproven
+00,Glass Joe,low,15,15,8C4D,proven
+00,Glass Joe,low,16,16,8BC2,proven
+00,Glass Joe,low,17,17,0000,invalid_ptr
+00,Glass Joe,low,18,18,0000,invalid_ptr
+00,Glass Joe,low,19,19,905B,proven
+00,Glass Joe,low,1A,1A,90FD,plausible_unproven
+00,Glass Joe,low,1B,1B,91BA,plausible_unproven
+00,Glass Joe,low,1C,1C,0000,invalid_ptr
+00,Glass Joe,low,1D,1D,8B5F,plausible_unproven
+00,Glass Joe,low,1E,1E,8E93,plausible_unproven
+00,Glass Joe,low,1F,1F,8D8A,plausible_unproven
+00,Glass Joe,low,20,20,8D8A,plausible_unproven
+00,Glass Joe,low,21,21,8CAC,plausible_unproven
+00,Glass Joe,low,22,22,8CAC,plausible_unproven
+00,Glass Joe,low,23,23,8D43,plausible_unproven
+00,Glass Joe,low,24,24,8D43,plausible_unproven
+00,Glass Joe,low,25,25,8D98,plausible_unproven
+00,Glass Joe,low,26,26,8D98,plausible_unproven
+00,Glass Joe,low,27,27,8DAE,plausible_unproven
+00,Glass Joe,low,28,28,8DAE,plausible_unproven
+00,Glass Joe,low,29,29,8EAC,plausible_unproven
+00,Glass Joe,low,2A,2A,8F46,plausible_unproven
+00,Glass Joe,low,2B,2B,8FE6,plausible_unproven
+00,Glass Joe,low,2C,2C,901F,plausible_unproven
+00,Glass Joe,low,2D,2D,8DCE,plausible_unproven
+00,Glass Joe,low,2E,2E,8DF6,plausible_unproven
+00,Glass Joe,low,2F,2F,8E65,plausible_unproven
+00,Glass Joe,low,30,30,8E78,plausible_unproven
+00,Glass Joe,low,31,31,8C44,plausible_unproven
+00,Glass Joe,low,32,32,8BB9,plausible_unproven
+00,Glass Joe,low,33,33,8CE3,plausible_unproven
+00,Glass Joe,low,34,34,8B97,plausible_unproven
+00,Glass Joe,low,35,35,909E,plausible_unproven
+00,Glass Joe,low,36,36,90A3,plausible_unproven
+00,Glass Joe,low,37,37,91BA,plausible_unproven
+00,Glass Joe,low,38,38,08F7,invalid_ptr
+00,Glass Joe,low,39,39,0808,invalid_ptr
+00,Glass Joe,low,3A,3A,0008,invalid_ptr
+00,Glass Joe,low,3B,3B,BBFA,invalid_ptr
+00,Glass Joe,low,3C,3C,0000,invalid_ptr
+00,Glass Joe,low,3D,3D,C016,invalid_ptr
+00,Glass Joe,low,3E,3E,B687,invalid_ptr
+00,Glass Joe,low,3F,3F,71F1,invalid_ptr
+00,Glass Joe,high,40,00,90FD,proven
+00,Glass Joe,high,41,01,91BA,proven
+00,Glass Joe,high,42,02,0000,invalid_ptr
+00,Glass Joe,high,43,03,8B5F,plausible_unproven
+00,Glass Joe,high,44,04,8E93,plausible_unproven
+00,Glass Joe,high,45,05,8D8A,plausible_unproven
+00,Glass Joe,high,46,06,8D8A,plausible_unproven
+00,Glass Joe,high,47,07,8CAC,plausible_unproven
+00,Glass Joe,high,48,08,8CAC,plausible_unproven
+00,Glass Joe,high,49,09,8D43,plausible_unproven
+00,Glass Joe,high,4A,0A,8D43,plausible_unproven
+00,Glass Joe,high,4B,0B,8D98,plausible_unproven
+00,Glass Joe,high,4C,0C,8D98,plausible_unproven
+00,Glass Joe,high,4D,0D,8DAE,plausible_unproven
+00,Glass Joe,high,4E,0E,8DAE,plausible_unproven
+00,Glass Joe,high,4F,0F,8EAC,plausible_unproven
+00,Glass Joe,high,50,10,8F46,plausible_unproven
+00,Glass Joe,high,51,11,8FE6,plausible_unproven
+00,Glass Joe,high,52,12,901F,plausible_unproven
+00,Glass Joe,high,53,13,8DCE,plausible_unproven
+00,Glass Joe,high,54,14,8DF6,plausible_unproven
+00,Glass Joe,high,55,15,8E65,plausible_unproven
+00,Glass Joe,high,56,16,8E78,plausible_unproven
+00,Glass Joe,high,57,17,8C44,plausible_unproven
+00,Glass Joe,high,58,18,8BB9,plausible_unproven
+00,Glass Joe,high,59,19,8CE3,plausible_unproven
+00,Glass Joe,high,5A,1A,8B97,plausible_unproven
+00,Glass Joe,high,5B,1B,909E,plausible_unproven
+00,Glass Joe,high,5C,1C,90A3,plausible_unproven
+00,Glass Joe,high,5D,1D,91BA,plausible_unproven
+00,Glass Joe,high,5E,1E,08F7,invalid_ptr
+00,Glass Joe,high,5F,1F,0808,invalid_ptr
+00,Glass Joe,high,60,20,0008,invalid_ptr
+00,Glass Joe,high,61,21,BBFA,invalid_ptr
+00,Glass Joe,high,62,22,0000,invalid_ptr
+00,Glass Joe,high,63,23,C016,invalid_ptr
+00,Glass Joe,high,64,24,B687,invalid_ptr
+00,Glass Joe,high,65,25,71F1,invalid_ptr
+00,Glass Joe,high,66,26,0C8B,invalid_ptr
+00,Glass Joe,high,67,27,ACFA,invalid_ptr
+00,Glass Joe,high,68,28,0001,invalid_ptr
+00,Glass Joe,high,69,29,BBFA,invalid_ptr
+00,Glass Joe,high,6A,2A,0000,invalid_ptr
+00,Glass Joe,high,6B,2B,C016,invalid_ptr
+00,Glass Joe,high,6C,2C,B687,invalid_ptr
+00,Glass Joe,high,6D,2D,C405,invalid_ptr
+00,Glass Joe,high,6E,2E,C20C,invalid_ptr
+00,Glass Joe,high,6F,2F,C21F,invalid_ptr
+00,Glass Joe,high,70,30,B687,invalid_ptr
+00,Glass Joe,high,71,31,C416,invalid_ptr
+00,Glass Joe,high,72,32,B684,invalid_ptr
+00,Glass Joe,high,73,33,0162,invalid_ptr
+00,Glass Joe,high,74,34,C01F,invalid_ptr
+00,Glass Joe,high,75,35,B684,invalid_ptr
+00,Glass Joe,high,76,36,C416,invalid_ptr
+00,Glass Joe,high,77,37,B687,invalid_ptr
+00,Glass Joe,high,78,38,0162,invalid_ptr
+00,Glass Joe,high,79,39,103F,invalid_ptr
+00,Glass Joe,high,7A,3A,9EE0,plausible_unproven
+00,Glass Joe,high,7B,3B,8092,plausible_unproven
+00,Glass Joe,high,7C,3C,1A04,invalid_ptr
+00,Glass Joe,high,7D,3D,8708,plausible_unproven
+00,Glass Joe,high,7E,3E,02B6,invalid_ptr
+00,Glass Joe,high,7F,3F,EC82,invalid_ptr
+10,Don Flamenco 1,low,00,00,0000,invalid_ptr
+10,Don Flamenco 1,low,01,01,8B5F,proven
+10,Don Flamenco 1,low,02,02,8E93,proven
+10,Don Flamenco 1,low,03,03,8D8A,plausible_unproven
+10,Don Flamenco 1,low,04,04,8D8A,plausible_unproven
+10,Don Flamenco 1,low,05,05,8CAC,plausible_unproven
+10,Don Flamenco 1,low,06,06,8CAC,plausible_unproven
+10,Don Flamenco 1,low,07,07,8D43,plausible_unproven
+10,Don Flamenco 1,low,08,08,8D43,plausible_unproven
+10,Don Flamenco 1,low,09,09,8D98,plausible_unproven
+10,Don Flamenco 1,low,0A,0A,8D98,plausible_unproven
+10,Don Flamenco 1,low,0B,0B,8DAE,plausible_unproven
+10,Don Flamenco 1,low,0C,0C,8DAE,plausible_unproven
+10,Don Flamenco 1,low,0D,0D,8EAC,plausible_unproven
+10,Don Flamenco 1,low,0E,0E,8F46,plausible_unproven
+10,Don Flamenco 1,low,0F,0F,8FE6,plausible_unproven
+10,Don Flamenco 1,low,10,10,901F,proven
+10,Don Flamenco 1,low,11,11,8DCE,plausible_unproven
+10,Don Flamenco 1,low,12,12,8DF6,plausible_unproven
+10,Don Flamenco 1,low,13,13,8E65,plausible_unproven
+10,Don Flamenco 1,low,14,14,8E78,plausible_unproven
+10,Don Flamenco 1,low,15,15,8C44,proven
+10,Don Flamenco 1,low,16,16,8BB9,proven
+10,Don Flamenco 1,low,17,17,8CE3,proven
+10,Don Flamenco 1,low,18,18,8B97,proven
+10,Don Flamenco 1,low,19,19,909E,proven
+10,Don Flamenco 1,low,1A,1A,90A3,plausible_unproven
+10,Don Flamenco 1,low,1B,1B,91BA,plausible_unproven
+10,Don Flamenco 1,low,1C,1C,08F7,invalid_ptr
+10,Don Flamenco 1,low,1D,1D,0808,invalid_ptr
+10,Don Flamenco 1,low,1E,1E,0008,invalid_ptr
+10,Don Flamenco 1,low,1F,1F,BBFA,invalid_ptr
+10,Don Flamenco 1,low,20,20,0000,invalid_ptr
+10,Don Flamenco 1,low,21,21,C016,invalid_ptr
+10,Don Flamenco 1,low,22,22,B687,invalid_ptr
+10,Don Flamenco 1,low,23,23,71F1,invalid_ptr
+10,Don Flamenco 1,low,24,24,0C8B,invalid_ptr
+10,Don Flamenco 1,low,25,25,ACFA,invalid_ptr
+10,Don Flamenco 1,low,26,26,0001,invalid_ptr
+10,Don Flamenco 1,low,27,27,BBFA,invalid_ptr
+10,Don Flamenco 1,low,28,28,0000,invalid_ptr
+10,Don Flamenco 1,low,29,29,C016,invalid_ptr
+10,Don Flamenco 1,low,2A,2A,B687,invalid_ptr
+10,Don Flamenco 1,low,2B,2B,C405,invalid_ptr
+10,Don Flamenco 1,low,2C,2C,C20C,invalid_ptr
+10,Don Flamenco 1,low,2D,2D,C21F,invalid_ptr
+10,Don Flamenco 1,low,2E,2E,B687,invalid_ptr
+10,Don Flamenco 1,low,2F,2F,C416,invalid_ptr
+10,Don Flamenco 1,low,30,30,B684,invalid_ptr
+10,Don Flamenco 1,low,31,31,0162,invalid_ptr
+10,Don Flamenco 1,low,32,32,C01F,invalid_ptr
+10,Don Flamenco 1,low,33,33,B684,invalid_ptr
+10,Don Flamenco 1,low,34,34,C416,invalid_ptr
+10,Don Flamenco 1,low,35,35,B687,invalid_ptr
+10,Don Flamenco 1,low,36,36,0162,invalid_ptr
+10,Don Flamenco 1,low,37,37,103F,invalid_ptr
+10,Don Flamenco 1,low,38,38,9EE0,plausible_unproven
+10,Don Flamenco 1,low,39,39,8092,plausible_unproven
+10,Don Flamenco 1,low,3A,3A,1A04,invalid_ptr
+10,Don Flamenco 1,low,3B,3B,8708,plausible_unproven
+10,Don Flamenco 1,low,3C,3C,02B6,invalid_ptr
+10,Don Flamenco 1,low,3D,3D,EC82,invalid_ptr
+10,Don Flamenco 1,low,3E,3E,0831,invalid_ptr
+10,Don Flamenco 1,low,3F,3F,0886,invalid_ptr
+10,Don Flamenco 1,high,40,00,90A3,proven
+10,Don Flamenco 1,high,41,01,91BA,proven
+10,Don Flamenco 1,high,42,02,08F7,invalid_ptr
+10,Don Flamenco 1,high,43,03,0808,invalid_ptr
+10,Don Flamenco 1,high,44,04,0008,invalid_ptr
+10,Don Flamenco 1,high,45,05,BBFA,invalid_ptr
+10,Don Flamenco 1,high,46,06,0000,invalid_ptr
+10,Don Flamenco 1,high,47,07,C016,invalid_ptr
+10,Don Flamenco 1,high,48,08,B687,invalid_ptr
+10,Don Flamenco 1,high,49,09,71F1,invalid_ptr
+10,Don Flamenco 1,high,4A,0A,0C8B,invalid_ptr
+10,Don Flamenco 1,high,4B,0B,ACFA,invalid_ptr
+10,Don Flamenco 1,high,4C,0C,0001,invalid_ptr
+10,Don Flamenco 1,high,4D,0D,BBFA,invalid_ptr
+10,Don Flamenco 1,high,4E,0E,0000,invalid_ptr
+10,Don Flamenco 1,high,4F,0F,C016,invalid_ptr
+10,Don Flamenco 1,high,50,10,B687,invalid_ptr
+10,Don Flamenco 1,high,51,11,C405,invalid_ptr
+10,Don Flamenco 1,high,52,12,C20C,invalid_ptr
+10,Don Flamenco 1,high,53,13,C21F,invalid_ptr
+10,Don Flamenco 1,high,54,14,B687,invalid_ptr
+10,Don Flamenco 1,high,55,15,C416,invalid_ptr
+10,Don Flamenco 1,high,56,16,B684,invalid_ptr
+10,Don Flamenco 1,high,57,17,0162,invalid_ptr
+10,Don Flamenco 1,high,58,18,C01F,invalid_ptr
+10,Don Flamenco 1,high,59,19,B684,invalid_ptr
+10,Don Flamenco 1,high,5A,1A,C416,invalid_ptr
+10,Don Flamenco 1,high,5B,1B,B687,invalid_ptr
+10,Don Flamenco 1,high,5C,1C,0162,invalid_ptr
+10,Don Flamenco 1,high,5D,1D,103F,invalid_ptr
+10,Don Flamenco 1,high,5E,1E,9EE0,plausible_unproven
+10,Don Flamenco 1,high,5F,1F,8092,plausible_unproven
+10,Don Flamenco 1,high,60,20,1A04,invalid_ptr
+10,Don Flamenco 1,high,61,21,8708,plausible_unproven
+10,Don Flamenco 1,high,62,22,02B6,invalid_ptr
+10,Don Flamenco 1,high,63,23,EC82,invalid_ptr
+10,Don Flamenco 1,high,64,24,0831,invalid_ptr
+10,Don Flamenco 1,high,65,25,0886,invalid_ptr
+10,Don Flamenco 1,high,66,26,0108,invalid_ptr
+10,Don Flamenco 1,high,67,27,EC82,invalid_ptr
+10,Don Flamenco 1,high,68,28,0731,invalid_ptr
+10,Don Flamenco 1,high,69,29,0686,invalid_ptr
+10,Don Flamenco 1,high,6A,2A,EC08,invalid_ptr
+10,Don Flamenco 1,high,6B,2B,0631,invalid_ptr
+10,Don Flamenco 1,high,6C,2C,0F86,invalid_ptr
+10,Don Flamenco 1,high,6D,2D,8008,plausible_unproven
+10,Don Flamenco 1,high,6E,2E,F408,invalid_ptr
+10,Don Flamenco 1,high,6F,2F,A4E0,invalid_ptr
+10,Don Flamenco 1,high,70,30,F592,invalid_ptr
+10,Don Flamenco 1,high,71,31,F102,invalid_ptr
+10,Don Flamenco 1,high,72,32,8BC2,plausible_unproven
+10,Don Flamenco 1,high,73,33,E005,invalid_ptr
+10,Don Flamenco 1,high,74,34,92A4,plausible_unproven
+10,Don Flamenco 1,high,75,35,01F5,invalid_ptr
+10,Don Flamenco 1,high,76,36,0180,invalid_ptr
+10,Don Flamenco 1,high,77,37,0816,invalid_ptr
+10,Don Flamenco 1,high,78,38,B687,invalid_ptr
+10,Don Flamenco 1,high,79,39,71F9,invalid_ptr
+10,Don Flamenco 1,high,7A,3A,024E,invalid_ptr
+10,Don Flamenco 1,high,7B,3B,F3C0,invalid_ptr
+10,Don Flamenco 1,high,7C,3C,0771,invalid_ptr
+10,Don Flamenco 1,high,7D,3D,FACC,invalid_ptr
+10,Don Flamenco 1,high,7E,3E,849C,plausible_unproven
+10,Don Flamenco 1,high,7F,3F,0580,invalid_ptr
+20,Don Flamenco 2,low,00,00,0000,invalid_ptr
+20,Don Flamenco 2,low,01,01,8B5F,proven
+20,Don Flamenco 2,low,02,02,8E93,proven
+20,Don Flamenco 2,low,03,03,8D8A,plausible_unproven
+20,Don Flamenco 2,low,04,04,8D8A,plausible_unproven
+20,Don Flamenco 2,low,05,05,8CAC,plausible_unproven
+20,Don Flamenco 2,low,06,06,8CAC,plausible_unproven
+20,Don Flamenco 2,low,07,07,8D43,plausible_unproven
+20,Don Flamenco 2,low,08,08,8D43,plausible_unproven
+20,Don Flamenco 2,low,09,09,8D98,plausible_unproven
+20,Don Flamenco 2,low,0A,0A,8D98,plausible_unproven
+20,Don Flamenco 2,low,0B,0B,8DAE,plausible_unproven
+20,Don Flamenco 2,low,0C,0C,8DAE,plausible_unproven
+20,Don Flamenco 2,low,0D,0D,8EAC,plausible_unproven
+20,Don Flamenco 2,low,0E,0E,8F46,plausible_unproven
+20,Don Flamenco 2,low,0F,0F,8FE6,plausible_unproven
+20,Don Flamenco 2,low,10,10,901F,proven
+20,Don Flamenco 2,low,11,11,8DCE,plausible_unproven
+20,Don Flamenco 2,low,12,12,8DF6,plausible_unproven
+20,Don Flamenco 2,low,13,13,8E65,plausible_unproven
+20,Don Flamenco 2,low,14,14,8E78,plausible_unproven
+20,Don Flamenco 2,low,15,15,8C44,proven
+20,Don Flamenco 2,low,16,16,8BB9,proven
+20,Don Flamenco 2,low,17,17,8CE3,proven
+20,Don Flamenco 2,low,18,18,8B97,proven
+20,Don Flamenco 2,low,19,19,909E,proven
+20,Don Flamenco 2,low,1A,1A,90A3,plausible_unproven
+20,Don Flamenco 2,low,1B,1B,91BA,plausible_unproven
+20,Don Flamenco 2,low,1C,1C,08F7,invalid_ptr
+20,Don Flamenco 2,low,1D,1D,0808,invalid_ptr
+20,Don Flamenco 2,low,1E,1E,0008,invalid_ptr
+20,Don Flamenco 2,low,1F,1F,BBFA,invalid_ptr
+20,Don Flamenco 2,low,20,20,0000,invalid_ptr
+20,Don Flamenco 2,low,21,21,C016,invalid_ptr
+20,Don Flamenco 2,low,22,22,B687,invalid_ptr
+20,Don Flamenco 2,low,23,23,71F1,invalid_ptr
+20,Don Flamenco 2,low,24,24,0C8B,invalid_ptr
+20,Don Flamenco 2,low,25,25,ACFA,invalid_ptr
+20,Don Flamenco 2,low,26,26,0001,invalid_ptr
+20,Don Flamenco 2,low,27,27,BBFA,invalid_ptr
+20,Don Flamenco 2,low,28,28,0000,invalid_ptr
+20,Don Flamenco 2,low,29,29,C016,invalid_ptr
+20,Don Flamenco 2,low,2A,2A,B687,invalid_ptr
+20,Don Flamenco 2,low,2B,2B,C405,invalid_ptr
+20,Don Flamenco 2,low,2C,2C,C20C,invalid_ptr
+20,Don Flamenco 2,low,2D,2D,C21F,invalid_ptr
+20,Don Flamenco 2,low,2E,2E,B687,invalid_ptr
+20,Don Flamenco 2,low,2F,2F,C416,invalid_ptr
+20,Don Flamenco 2,low,30,30,B684,invalid_ptr
+20,Don Flamenco 2,low,31,31,0162,invalid_ptr
+20,Don Flamenco 2,low,32,32,C01F,invalid_ptr
+20,Don Flamenco 2,low,33,33,B684,invalid_ptr
+20,Don Flamenco 2,low,34,34,C416,invalid_ptr
+20,Don Flamenco 2,low,35,35,B687,invalid_ptr
+20,Don Flamenco 2,low,36,36,0162,invalid_ptr
+20,Don Flamenco 2,low,37,37,103F,invalid_ptr
+20,Don Flamenco 2,low,38,38,9EE0,plausible_unproven
+20,Don Flamenco 2,low,39,39,8092,plausible_unproven
+20,Don Flamenco 2,low,3A,3A,1A04,invalid_ptr
+20,Don Flamenco 2,low,3B,3B,8708,plausible_unproven
+20,Don Flamenco 2,low,3C,3C,02B6,invalid_ptr
+20,Don Flamenco 2,low,3D,3D,EC82,invalid_ptr
+20,Don Flamenco 2,low,3E,3E,0831,invalid_ptr
+20,Don Flamenco 2,low,3F,3F,0886,invalid_ptr
+20,Don Flamenco 2,high,40,00,90A3,proven
+20,Don Flamenco 2,high,41,01,91BA,proven
+20,Don Flamenco 2,high,42,02,08F7,invalid_ptr
+20,Don Flamenco 2,high,43,03,0808,invalid_ptr
+20,Don Flamenco 2,high,44,04,0008,invalid_ptr
+20,Don Flamenco 2,high,45,05,BBFA,invalid_ptr
+20,Don Flamenco 2,high,46,06,0000,invalid_ptr
+20,Don Flamenco 2,high,47,07,C016,invalid_ptr
+20,Don Flamenco 2,high,48,08,B687,invalid_ptr
+20,Don Flamenco 2,high,49,09,71F1,invalid_ptr
+20,Don Flamenco 2,high,4A,0A,0C8B,invalid_ptr
+20,Don Flamenco 2,high,4B,0B,ACFA,invalid_ptr
+20,Don Flamenco 2,high,4C,0C,0001,invalid_ptr
+20,Don Flamenco 2,high,4D,0D,BBFA,invalid_ptr
+20,Don Flamenco 2,high,4E,0E,0000,invalid_ptr
+20,Don Flamenco 2,high,4F,0F,C016,invalid_ptr
+20,Don Flamenco 2,high,50,10,B687,invalid_ptr
+20,Don Flamenco 2,high,51,11,C405,invalid_ptr
+20,Don Flamenco 2,high,52,12,C20C,invalid_ptr
+20,Don Flamenco 2,high,53,13,C21F,invalid_ptr
+20,Don Flamenco 2,high,54,14,B687,invalid_ptr
+20,Don Flamenco 2,high,55,15,C416,invalid_ptr
+20,Don Flamenco 2,high,56,16,B684,invalid_ptr
+20,Don Flamenco 2,high,57,17,0162,invalid_ptr
+20,Don Flamenco 2,high,58,18,C01F,invalid_ptr
+20,Don Flamenco 2,high,59,19,B684,invalid_ptr
+20,Don Flamenco 2,high,5A,1A,C416,invalid_ptr
+20,Don Flamenco 2,high,5B,1B,B687,invalid_ptr
+20,Don Flamenco 2,high,5C,1C,0162,invalid_ptr
+20,Don Flamenco 2,high,5D,1D,103F,invalid_ptr
+20,Don Flamenco 2,high,5E,1E,9EE0,plausible_unproven
+20,Don Flamenco 2,high,5F,1F,8092,plausible_unproven
+20,Don Flamenco 2,high,60,20,1A04,invalid_ptr
+20,Don Flamenco 2,high,61,21,8708,plausible_unproven
+20,Don Flamenco 2,high,62,22,02B6,invalid_ptr
+20,Don Flamenco 2,high,63,23,EC82,invalid_ptr
+20,Don Flamenco 2,high,64,24,0831,invalid_ptr
+20,Don Flamenco 2,high,65,25,0886,invalid_ptr
+20,Don Flamenco 2,high,66,26,0108,invalid_ptr
+20,Don Flamenco 2,high,67,27,EC82,invalid_ptr
+20,Don Flamenco 2,high,68,28,0731,invalid_ptr
+20,Don Flamenco 2,high,69,29,0686,invalid_ptr
+20,Don Flamenco 2,high,6A,2A,EC08,invalid_ptr
+20,Don Flamenco 2,high,6B,2B,0631,invalid_ptr
+20,Don Flamenco 2,high,6C,2C,0F86,invalid_ptr
+20,Don Flamenco 2,high,6D,2D,8008,plausible_unproven
+20,Don Flamenco 2,high,6E,2E,F408,invalid_ptr
+20,Don Flamenco 2,high,6F,2F,A4E0,invalid_ptr
+20,Don Flamenco 2,high,70,30,F592,invalid_ptr
+20,Don Flamenco 2,high,71,31,F102,invalid_ptr
+20,Don Flamenco 2,high,72,32,8BC2,plausible_unproven
+20,Don Flamenco 2,high,73,33,E005,invalid_ptr
+20,Don Flamenco 2,high,74,34,92A4,plausible_unproven
+20,Don Flamenco 2,high,75,35,01F5,invalid_ptr
+20,Don Flamenco 2,high,76,36,0180,invalid_ptr
+20,Don Flamenco 2,high,77,37,0816,invalid_ptr
+20,Don Flamenco 2,high,78,38,B687,invalid_ptr
+20,Don Flamenco 2,high,79,39,71F9,invalid_ptr
+20,Don Flamenco 2,high,7A,3A,024E,invalid_ptr
+20,Don Flamenco 2,high,7B,3B,F3C0,invalid_ptr
+20,Don Flamenco 2,high,7C,3C,0771,invalid_ptr
+20,Don Flamenco 2,high,7D,3D,FACC,invalid_ptr
+20,Don Flamenco 2,high,7E,3E,849C,plausible_unproven
+20,Don Flamenco 2,high,7F,3F,0580,invalid_ptr

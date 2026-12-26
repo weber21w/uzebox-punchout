@@ -1,0 +1,5 @@
+case,first_code,second_code,queued_first,before_second_60,before_second_61,before_second_70,queued_second,after_second_60,after_second_61,after_second_70,consumed_fx,after_consume_60,after_consume_61,after_consume_70,state
+v56_overwrite_70_when_busy,48,49,1,81,48,48,0,81,48,49,01,00,00,00,mismatch_70
+v56_overwrite_70_when_busy,49,48,1,81,49,49,0,81,49,48,02,00,00,00,mismatch_70
+v57_preserve_busy_latch,48,49,1,81,48,48,0,81,48,48,01,00,00,00,coherent
+v57_preserve_busy_latch,49,48,1,81,49,49,0,81,49,49,02,00,00,00,coherent

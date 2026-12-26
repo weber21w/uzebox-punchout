@@ -1,0 +1,40 @@
+{
+  "match": 2,
+  "opponent": "Piston Honda 1",
+  "old_poses": 43,
+  "new_poses": 46,
+  "include_guard": true,
+  "added": [
+    {
+      "kind": "high_guard",
+      "selector": 193,
+      "pose_id": 43,
+      "low_pose_id": 35
+    },
+    {
+      "kind": "high_guard",
+      "selector": 195,
+      "pose_id": 44,
+      "low_pose_id": 38
+    },
+    {
+      "kind": "high_guard",
+      "selector": 197,
+      "pose_id": 45,
+      "low_pose_id": 37
+    }
+  ],
+  "atlas_free_bytes": 9282,
+  "seeded_free_bytes": 6758,
+  "movie_free_bytes": {
+    "1": 1537,
+    "2": 1536,
+    "3": 1536
+  },
+  "fight_sha256": "f9057b587307987f2415ef58d5aaa447714cae8343c1c082ace05481c54cc012",
+  "movie_sha256": {
+    "1": "d6587c146f1f41b14bc09ad690cc45e202befb98ec711a66df7d02f6e26f172b",
+    "2": "49b9dd53020d3608eefc4b8f42d9f086dd99536f21b3331392592590db8d5552",
+    "3": "8217a4bece3068a9c2fce5f33435dbe498b1bd498aa6a1d527e616be0885ee3a"
+  }
+}

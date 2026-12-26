@@ -1,0 +1,52 @@
+matchup,code,class,action,flags,damage,avoid
+Bald Bull demo,$01,idle,idle,body-open,4,base
+Bald Bull demo,$02,recover,idle,body+head-open,4,base
+Bald Bull demo,$10,tell,tell,charge+counter,4,base
+Bald Bull demo,$12,tell,tell,charge+counter,4,base
+Bald Bull demo,$15,attack,hook-left,hits-mac,6,base
+Bald Bull demo,$16,attack,hook-right,hits-mac,6,base
+Bald Bull demo,$17,heavy,uppercut,hits-mac,8,duck
+Bald Bull demo,$19,heavy,uppercut,hits-mac,8,duck
+Bald Bull demo,$1A,charge,special,hits-mac+charge,12,punch-counter-or-side-dodge
+Bald Bull demo,$1C,charge,special,hits-mac+charge,12,punch-counter-or-side-dodge
+Bald Bull demo,$40,tell,tell,charge+counter,4,base
+Bald Bull demo,$41,recover,idle,counter-recover,4,base
+Mr. Sandman,$01,idle,idle,body-open,4,base
+Mr. Sandman,$02,recover,idle,body+head-open,4,base
+Mr. Sandman,$10,tell,tell,major-tell,4,base
+Mr. Sandman,$15,attack,jab-left,hits-mac,6,base
+Mr. Sandman,$16,attack,jab-right,hits-mac,6,base
+Mr. Sandman,$17,attack,hook-left,hits-mac,8,base
+Mr. Sandman,$18,attack,hook-right,hits-mac,8,base
+Mr. Sandman,$19,heavy,uppercut,hits-mac,10,duck
+Mr. Sandman,$1A,heavy,special,heavy-flurry,12,side-dodge
+Mr. Sandman,$1B,heavy,special,heavy-flurry,12,side-dodge
+Mr. Sandman,$1C,heavy,special,heavy-flurry,12,side-dodge
+Mr. Sandman,$1D,heavy,special,heavy-flurry,12,side-dodge
+Mr. Sandman,$1F,recover,idle,recover,4,base
+Mr. Sandman,$40,tell,tell,major-tell,4,base
+Mr. Sandman,$41,recover,idle,recover,4,base
+Bald Bull 2,$01,idle,idle,body-open,4,base
+Bald Bull 2,$02,recover,idle,body+head-open,4,base
+Bald Bull 2,$10,tell,tell,charge+counter,4,base
+Bald Bull 2,$12,tell,tell,charge+counter,4,base
+Bald Bull 2,$15,attack,hook-left,hits-mac,6,base
+Bald Bull 2,$16,attack,hook-right,hits-mac,6,base
+Bald Bull 2,$17,heavy,uppercut,hits-mac,8,duck
+Bald Bull 2,$19,heavy,uppercut,hits-mac,8,duck
+Bald Bull 2,$1A,charge,special,hits-mac+charge,12,punch-counter-or-side-dodge
+Bald Bull 2,$1C,charge,special,hits-mac+charge,12,punch-counter-or-side-dodge
+Bald Bull 2,$40,tell,tell,charge+counter,4,base
+Bald Bull 2,$41,recover,idle,counter-recover,4,base
+Bald Bull 1,$01,idle,idle,body-open,4,base
+Bald Bull 1,$02,recover,idle,body+head-open,4,base
+Bald Bull 1,$10,tell,tell,charge+counter,4,base
+Bald Bull 1,$12,tell,tell,charge+counter,4,base
+Bald Bull 1,$15,attack,hook-left,hits-mac,6,base
+Bald Bull 1,$16,attack,hook-right,hits-mac,6,base
+Bald Bull 1,$17,heavy,uppercut,hits-mac,8,duck
+Bald Bull 1,$19,heavy,uppercut,hits-mac,8,duck
+Bald Bull 1,$1A,charge,special,hits-mac+charge,12,punch-counter-or-side-dodge
+Bald Bull 1,$1C,charge,special,hits-mac+charge,12,punch-counter-or-side-dodge
+Bald Bull 1,$40,tell,tell,charge+counter,4,base
+Bald Bull 1,$41,recover,idle,counter-recover,4,base

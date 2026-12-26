@@ -1,0 +1,3 @@
+first_request,first_code,second_request,second_code,queued_first,before_second_60,before_second_61,before_second_70,before_second_dbg_fx,before_second_dbg_fx_drop,queued_second,after_second_60,after_second_61,after_second_70,after_second_dbg_fx,after_second_dbg_fx_drop,state
+mac_hit,48,opponent_hit,49,1,81,48,48,00,00,0,81,48,48,04,02,busy_drop_code_reported
+opponent_hit,49,mac_hit,48,1,81,49,49,00,00,0,81,49,49,04,01,busy_drop_code_reported

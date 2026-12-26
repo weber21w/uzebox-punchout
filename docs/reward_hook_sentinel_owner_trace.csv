@@ -1,0 +1,3 @@
+case,core_seeds_damage,core_seeds_score,bank1_resets_damage,bank1_resets_score,reorder_safe,result
+v52_mixed_ownership,1,1,1,1,0,bank1_can_wipe_prior_override
+v53_core_only_ownership,1,1,0,0,1,stable_chain

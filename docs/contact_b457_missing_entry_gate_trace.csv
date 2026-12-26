@@ -1,0 +1,6 @@
+case,pending,queued_contact,queued_hit_kind,queued_control_reason,03C3,D5,D7,03C4,05D2,C1,03C1,v85_result,v85_state_still_armed,v86_result,v86_state_still_armed,v86_drop_contact,v86_drop_hit_kind,v86_drop_control_reason,v86_C1,v86_03C1
+valid_sidecar_and_ram_gate,01,20,00,02,01,80,80,01,01,00,00,00,1,19,0,20,00,02,00,00
+ram_gate_without_sidecar,00,00,FF,00,02,80,00,01,01,00,00,00,1,19,0,00,FF,00,00,00
+sidecar_without_ram_gate,01,10,01,03,00,00,00,00,00,00,00,00,1,19,0,10,01,03,00,00
+completed_residue_only,00,00,FF,00,00,00,00,00,00,99,0A,00,0,00,0,00,FF,00,99,0A
+true_idle,00,00,FF,00,00,00,00,00,00,00,00,00,0,00,0,00,FF,00,00,00

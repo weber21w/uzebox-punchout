@@ -1,0 +1,138 @@
+{
+  "resource": 113,
+  "bytes": 25600,
+  "sha256": "54dff66742a73b0d63c473ad028de8d32ceeef322b2da98b7ac9db6139b86875",
+  "duration_fields": 183,
+  "animation_frames": 21,
+  "unique_slot_triples": 219,
+  "audio_at": 19968,
+  "stream_at": 23559,
+  "frame_stats": [
+    {
+      "t": 0,
+      "pal_bytes": 768,
+      "pix_bytes": 18560,
+      "spans": 0
+    },
+    {
+      "t": 1,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 7,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 13,
+      "pal_bytes": 215,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 19,
+      "pal_bytes": 215,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 25,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 31,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 37,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 43,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 49,
+      "pal_bytes": 215,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 55,
+      "pal_bytes": 215,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 58,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 61,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 73,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 75,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 77,
+      "pal_bytes": 215,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 79,
+      "pal_bytes": 616,
+      "pix_bytes": 4,
+      "spans": 9
+    },
+    {
+      "t": 81,
+      "pal_bytes": 0,
+      "pix_bytes": 96,
+      "spans": 16
+    },
+    {
+      "t": 83,
+      "pal_bytes": 0,
+      "pix_bytes": 266,
+      "spans": 32
+    },
+    {
+      "t": 85,
+      "pal_bytes": 0,
+      "pix_bytes": 328,
+      "spans": 48
+    },
+    {
+      "t": 87,
+      "pal_bytes": 0,
+      "pix_bytes": 1341,
+      "spans": 110
+    }
+  ]
+}

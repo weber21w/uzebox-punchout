@@ -1,0 +1,385 @@
+opponent,frame_code,table_index,ptr,status
+Piston Honda 2,00,00,0000,invalid_ptr
+Piston Honda 2,01,01,8D89,proven
+Piston Honda 2,02,02,9390,proven
+Piston Honda 2,03,03,92D7,plausible_unproven
+Piston Honda 2,04,04,92D7,plausible_unproven
+Piston Honda 2,05,05,9287,plausible_unproven
+Piston Honda 2,06,06,9287,plausible_unproven
+Piston Honda 2,07,07,92A6,plausible_unproven
+Piston Honda 2,08,08,92A6,plausible_unproven
+Piston Honda 2,09,09,92B2,plausible_unproven
+Piston Honda 2,0A,0A,92B2,plausible_unproven
+Piston Honda 2,0B,0B,92CB,plausible_unproven
+Piston Honda 2,0C,0C,92CB,plausible_unproven
+Piston Honda 2,0D,0D,93AA,plausible_unproven
+Piston Honda 2,0E,0E,9447,plausible_unproven
+Piston Honda 2,0F,0F,9353,plausible_unproven
+Piston Honda 2,10,10,9370,proven
+Piston Honda 2,11,11,92E5,plausible_unproven
+Piston Honda 2,12,12,9308,plausible_unproven
+Piston Honda 2,13,13,932B,plausible_unproven
+Piston Honda 2,14,14,9335,plausible_unproven
+Piston Honda 2,15,15,8F72,proven
+Piston Honda 2,16,16,8E29,proven
+Piston Honda 2,17,17,9154,proven
+Piston Honda 2,18,18,905A,proven
+Piston Honda 2,19,19,8FCA,proven
+Piston Honda 2,1A,1A,90CF,proven
+Piston Honda 2,1B,1B,8DAE,proven
+Piston Honda 2,1C,1C,8DD0,proven
+Piston Honda 2,1D,1D,911D,proven
+Piston Honda 2,1E,1E,94DC,plausible_unproven
+Piston Honda 2,1F,1F,9649,plausible_unproven
+Piston Honda 2,20,20,08F7,invalid_ptr
+Piston Honda 2,21,21,0808,invalid_ptr
+Piston Honda 2,22,22,0008,invalid_ptr
+Piston Honda 2,23,23,68FA,invalid_ptr
+Piston Honda 2,24,24,0000,invalid_ptr
+Piston Honda 2,25,25,ACFA,invalid_ptr
+Piston Honda 2,26,26,0001,invalid_ptr
+Piston Honda 2,27,27,C014,invalid_ptr
+Piston Honda 2,28,28,B687,invalid_ptr
+Piston Honda 2,29,29,C404,invalid_ptr
+Piston Honda 2,2A,2A,C208,invalid_ptr
+Piston Honda 2,2B,2B,C216,invalid_ptr
+Piston Honda 2,2C,2C,B687,invalid_ptr
+Piston Honda 2,2D,2D,C413,invalid_ptr
+Piston Honda 2,2E,2E,B684,invalid_ptr
+Piston Honda 2,2F,2F,0162,invalid_ptr
+Piston Honda 2,30,30,C016,invalid_ptr
+Piston Honda 2,31,31,B684,invalid_ptr
+Piston Honda 2,32,32,C413,invalid_ptr
+Piston Honda 2,33,33,B687,invalid_ptr
+Piston Honda 2,34,34,0162,invalid_ptr
+Piston Honda 2,35,35,163F,invalid_ptr
+Piston Honda 2,36,36,68FA,invalid_ptr
+Piston Honda 2,37,37,0000,invalid_ptr
+Piston Honda 2,38,38,C015,invalid_ptr
+Piston Honda 2,39,39,B687,invalid_ptr
+Piston Honda 2,3A,3A,ACFA,invalid_ptr
+Piston Honda 2,3B,3B,0401,invalid_ptr
+Piston Honda 2,3C,3C,0BC4,invalid_ptr
+Piston Honda 2,3D,3D,1EC2,invalid_ptr
+Piston Honda 2,3E,3E,87C2,plausible_unproven
+Piston Honda 2,3F,3F,15B6,invalid_ptr
+Piston Honda 2,40,00,94DC,proven
+Piston Honda 2,41,01,9649,proven
+Piston Honda 2,42,02,08F7,invalid_ptr
+Piston Honda 2,43,03,0808,invalid_ptr
+Piston Honda 2,44,04,0008,invalid_ptr
+Piston Honda 2,45,05,68FA,invalid_ptr
+Piston Honda 2,46,06,0000,invalid_ptr
+Piston Honda 2,47,07,ACFA,invalid_ptr
+Piston Honda 2,48,08,0001,invalid_ptr
+Piston Honda 2,49,09,C014,invalid_ptr
+Piston Honda 2,4A,0A,B687,invalid_ptr
+Piston Honda 2,4B,0B,C404,invalid_ptr
+Piston Honda 2,4C,0C,C208,invalid_ptr
+Piston Honda 2,4D,0D,C216,invalid_ptr
+Piston Honda 2,4E,0E,B687,invalid_ptr
+Piston Honda 2,4F,0F,C413,invalid_ptr
+Piston Honda 2,50,10,B684,invalid_ptr
+Piston Honda 2,51,11,0162,invalid_ptr
+Piston Honda 2,52,12,C016,invalid_ptr
+Piston Honda 2,53,13,B684,invalid_ptr
+Piston Honda 2,54,14,C413,invalid_ptr
+Piston Honda 2,55,15,B687,invalid_ptr
+Piston Honda 2,56,16,0162,invalid_ptr
+Piston Honda 2,57,17,163F,invalid_ptr
+Piston Honda 2,58,18,68FA,invalid_ptr
+Piston Honda 2,59,19,0000,invalid_ptr
+Piston Honda 2,5A,1A,C015,invalid_ptr
+Piston Honda 2,5B,1B,B687,invalid_ptr
+Piston Honda 2,5C,1C,ACFA,invalid_ptr
+Piston Honda 2,5D,1D,0401,invalid_ptr
+Piston Honda 2,5E,1E,0BC4,invalid_ptr
+Piston Honda 2,5F,1F,1EC2,invalid_ptr
+Piston Honda 2,60,20,87C2,plausible_unproven
+Piston Honda 2,61,21,15B6,invalid_ptr
+Piston Honda 2,62,22,84C4,plausible_unproven
+Piston Honda 2,63,23,62B6,invalid_ptr
+Piston Honda 2,64,24,1E01,invalid_ptr
+Piston Honda 2,65,25,84C0,plausible_unproven
+Piston Honda 2,66,26,15B6,invalid_ptr
+Piston Honda 2,67,27,87C4,plausible_unproven
+Piston Honda 2,68,28,62B6,invalid_ptr
+Piston Honda 2,69,29,3F01,invalid_ptr
+Piston Honda 2,6A,2A,800F,plausible_unproven
+Piston Honda 2,6B,2B,F402,invalid_ptr
+Piston Honda 2,6C,2C,14F9,invalid_ptr
+Piston Honda 2,6D,2D,8708,plausible_unproven
+Piston Honda 2,6E,2E,E0B6,invalid_ptr
+Piston Honda 2,6F,2F,97A3,plausible_unproven
+Piston Honda 2,70,30,06F5,invalid_ptr
+Piston Honda 2,71,31,0004,invalid_ptr
+Piston Honda 2,72,32,D204,invalid_ptr
+Piston Honda 2,73,33,0AF3,invalid_ptr
+Piston Honda 2,74,34,0004,invalid_ptr
+Piston Honda 2,75,35,BAFA,invalid_ptr
+Piston Honda 2,76,36,0001,invalid_ptr
+Piston Honda 2,77,37,D202,invalid_ptr
+Piston Honda 2,78,38,BAFA,invalid_ptr
+Piston Honda 2,79,39,0000,invalid_ptr
+Piston Honda 2,7A,3A,0880,invalid_ptr
+Piston Honda 2,7B,3B,F9F4,invalid_ptr
+Piston Honda 2,7C,3C,0A11,invalid_ptr
+Piston Honda 2,7D,3D,B687,invalid_ptr
+Piston Honda 2,7E,3E,91E0,plausible_unproven
+Piston Honda 2,7F,3F,F597,invalid_ptr
+Piston Honda 1,00,00,0000,invalid_ptr
+Piston Honda 1,01,01,8D89,proven
+Piston Honda 1,02,02,9390,proven
+Piston Honda 1,03,03,92D7,plausible_unproven
+Piston Honda 1,04,04,92D7,plausible_unproven
+Piston Honda 1,05,05,9287,plausible_unproven
+Piston Honda 1,06,06,9287,plausible_unproven
+Piston Honda 1,07,07,92A6,plausible_unproven
+Piston Honda 1,08,08,92A6,plausible_unproven
+Piston Honda 1,09,09,92B2,plausible_unproven
+Piston Honda 1,0A,0A,92B2,plausible_unproven
+Piston Honda 1,0B,0B,92CB,plausible_unproven
+Piston Honda 1,0C,0C,92CB,plausible_unproven
+Piston Honda 1,0D,0D,93AA,plausible_unproven
+Piston Honda 1,0E,0E,9447,plausible_unproven
+Piston Honda 1,0F,0F,9353,plausible_unproven
+Piston Honda 1,10,10,9370,proven
+Piston Honda 1,11,11,92E5,plausible_unproven
+Piston Honda 1,12,12,9308,plausible_unproven
+Piston Honda 1,13,13,932B,plausible_unproven
+Piston Honda 1,14,14,9335,plausible_unproven
+Piston Honda 1,15,15,8F72,proven
+Piston Honda 1,16,16,8E29,proven
+Piston Honda 1,17,17,9154,proven
+Piston Honda 1,18,18,905A,proven
+Piston Honda 1,19,19,8FCA,proven
+Piston Honda 1,1A,1A,90CF,proven
+Piston Honda 1,1B,1B,8DAE,proven
+Piston Honda 1,1C,1C,8DD0,proven
+Piston Honda 1,1D,1D,911D,proven
+Piston Honda 1,1E,1E,94DC,plausible_unproven
+Piston Honda 1,1F,1F,9649,plausible_unproven
+Piston Honda 1,20,20,08F7,invalid_ptr
+Piston Honda 1,21,21,0808,invalid_ptr
+Piston Honda 1,22,22,0008,invalid_ptr
+Piston Honda 1,23,23,68FA,invalid_ptr
+Piston Honda 1,24,24,0000,invalid_ptr
+Piston Honda 1,25,25,ACFA,invalid_ptr
+Piston Honda 1,26,26,0001,invalid_ptr
+Piston Honda 1,27,27,C014,invalid_ptr
+Piston Honda 1,28,28,B687,invalid_ptr
+Piston Honda 1,29,29,C404,invalid_ptr
+Piston Honda 1,2A,2A,C208,invalid_ptr
+Piston Honda 1,2B,2B,C216,invalid_ptr
+Piston Honda 1,2C,2C,B687,invalid_ptr
+Piston Honda 1,2D,2D,C413,invalid_ptr
+Piston Honda 1,2E,2E,B684,invalid_ptr
+Piston Honda 1,2F,2F,0162,invalid_ptr
+Piston Honda 1,30,30,C016,invalid_ptr
+Piston Honda 1,31,31,B684,invalid_ptr
+Piston Honda 1,32,32,C413,invalid_ptr
+Piston Honda 1,33,33,B687,invalid_ptr
+Piston Honda 1,34,34,0162,invalid_ptr
+Piston Honda 1,35,35,163F,invalid_ptr
+Piston Honda 1,36,36,68FA,invalid_ptr
+Piston Honda 1,37,37,0000,invalid_ptr
+Piston Honda 1,38,38,C015,invalid_ptr
+Piston Honda 1,39,39,B687,invalid_ptr
+Piston Honda 1,3A,3A,ACFA,invalid_ptr
+Piston Honda 1,3B,3B,0401,invalid_ptr
+Piston Honda 1,3C,3C,0BC4,invalid_ptr
+Piston Honda 1,3D,3D,1EC2,invalid_ptr
+Piston Honda 1,3E,3E,87C2,plausible_unproven
+Piston Honda 1,3F,3F,15B6,invalid_ptr
+Piston Honda 1,40,00,94DC,proven
+Piston Honda 1,41,01,9649,proven
+Piston Honda 1,42,02,08F7,invalid_ptr
+Piston Honda 1,43,03,0808,invalid_ptr
+Piston Honda 1,44,04,0008,invalid_ptr
+Piston Honda 1,45,05,68FA,invalid_ptr
+Piston Honda 1,46,06,0000,invalid_ptr
+Piston Honda 1,47,07,ACFA,invalid_ptr
+Piston Honda 1,48,08,0001,invalid_ptr
+Piston Honda 1,49,09,C014,invalid_ptr
+Piston Honda 1,4A,0A,B687,invalid_ptr
+Piston Honda 1,4B,0B,C404,invalid_ptr
+Piston Honda 1,4C,0C,C208,invalid_ptr
+Piston Honda 1,4D,0D,C216,invalid_ptr
+Piston Honda 1,4E,0E,B687,invalid_ptr
+Piston Honda 1,4F,0F,C413,invalid_ptr
+Piston Honda 1,50,10,B684,invalid_ptr
+Piston Honda 1,51,11,0162,invalid_ptr
+Piston Honda 1,52,12,C016,invalid_ptr
+Piston Honda 1,53,13,B684,invalid_ptr
+Piston Honda 1,54,14,C413,invalid_ptr
+Piston Honda 1,55,15,B687,invalid_ptr
+Piston Honda 1,56,16,0162,invalid_ptr
+Piston Honda 1,57,17,163F,invalid_ptr
+Piston Honda 1,58,18,68FA,invalid_ptr
+Piston Honda 1,59,19,0000,invalid_ptr
+Piston Honda 1,5A,1A,C015,invalid_ptr
+Piston Honda 1,5B,1B,B687,invalid_ptr
+Piston Honda 1,5C,1C,ACFA,invalid_ptr
+Piston Honda 1,5D,1D,0401,invalid_ptr
+Piston Honda 1,5E,1E,0BC4,invalid_ptr
+Piston Honda 1,5F,1F,1EC2,invalid_ptr
+Piston Honda 1,60,20,87C2,plausible_unproven
+Piston Honda 1,61,21,15B6,invalid_ptr
+Piston Honda 1,62,22,84C4,plausible_unproven
+Piston Honda 1,63,23,62B6,invalid_ptr
+Piston Honda 1,64,24,1E01,invalid_ptr
+Piston Honda 1,65,25,84C0,plausible_unproven
+Piston Honda 1,66,26,15B6,invalid_ptr
+Piston Honda 1,67,27,87C4,plausible_unproven
+Piston Honda 1,68,28,62B6,invalid_ptr
+Piston Honda 1,69,29,3F01,invalid_ptr
+Piston Honda 1,6A,2A,800F,plausible_unproven
+Piston Honda 1,6B,2B,F402,invalid_ptr
+Piston Honda 1,6C,2C,14F9,invalid_ptr
+Piston Honda 1,6D,2D,8708,plausible_unproven
+Piston Honda 1,6E,2E,E0B6,invalid_ptr
+Piston Honda 1,6F,2F,97A3,plausible_unproven
+Piston Honda 1,70,30,06F5,invalid_ptr
+Piston Honda 1,71,31,0004,invalid_ptr
+Piston Honda 1,72,32,D204,invalid_ptr
+Piston Honda 1,73,33,0AF3,invalid_ptr
+Piston Honda 1,74,34,0004,invalid_ptr
+Piston Honda 1,75,35,BAFA,invalid_ptr
+Piston Honda 1,76,36,0001,invalid_ptr
+Piston Honda 1,77,37,D202,invalid_ptr
+Piston Honda 1,78,38,BAFA,invalid_ptr
+Piston Honda 1,79,39,0000,invalid_ptr
+Piston Honda 1,7A,3A,0880,invalid_ptr
+Piston Honda 1,7B,3B,F9F4,invalid_ptr
+Piston Honda 1,7C,3C,0A11,invalid_ptr
+Piston Honda 1,7D,3D,B687,invalid_ptr
+Piston Honda 1,7E,3E,91E0,plausible_unproven
+Piston Honda 1,7F,3F,F597,invalid_ptr
+Mike Tyson / Mr. Dream,00,00,0000,invalid_ptr
+Mike Tyson / Mr. Dream,01,01,8D5D,proven
+Mike Tyson / Mr. Dream,02,02,9390,proven
+Mike Tyson / Mr. Dream,03,03,92D7,plausible_unproven
+Mike Tyson / Mr. Dream,04,04,92D7,plausible_unproven
+Mike Tyson / Mr. Dream,05,05,9287,plausible_unproven
+Mike Tyson / Mr. Dream,06,06,9287,plausible_unproven
+Mike Tyson / Mr. Dream,07,07,92A6,plausible_unproven
+Mike Tyson / Mr. Dream,08,08,92A6,plausible_unproven
+Mike Tyson / Mr. Dream,09,09,92B2,plausible_unproven
+Mike Tyson / Mr. Dream,0A,0A,92B2,plausible_unproven
+Mike Tyson / Mr. Dream,0B,0B,92CB,plausible_unproven
+Mike Tyson / Mr. Dream,0C,0C,92CB,plausible_unproven
+Mike Tyson / Mr. Dream,0D,0D,93AA,plausible_unproven
+Mike Tyson / Mr. Dream,0E,0E,9447,plausible_unproven
+Mike Tyson / Mr. Dream,0F,0F,9353,plausible_unproven
+Mike Tyson / Mr. Dream,10,10,9370,proven
+Mike Tyson / Mr. Dream,11,11,92E5,proven
+Mike Tyson / Mr. Dream,12,12,9308,plausible_unproven
+Mike Tyson / Mr. Dream,13,13,932B,plausible_unproven
+Mike Tyson / Mr. Dream,14,14,9335,plausible_unproven
+Mike Tyson / Mr. Dream,15,15,8F20,proven
+Mike Tyson / Mr. Dream,16,16,8DDE,proven
+Mike Tyson / Mr. Dream,17,17,9214,proven
+Mike Tyson / Mr. Dream,18,18,905A,proven
+Mike Tyson / Mr. Dream,19,19,8DB1,proven
+Mike Tyson / Mr. Dream,1A,1A,90CF,proven
+Mike Tyson / Mr. Dream,1B,1B,8DAE,proven
+Mike Tyson / Mr. Dream,1C,1C,8ECE,proven
+Mike Tyson / Mr. Dream,1D,1D,91A1,proven
+Mike Tyson / Mr. Dream,1E,1E,94C8,plausible_unproven
+Mike Tyson / Mr. Dream,1F,1F,9649,plausible_unproven
+Mike Tyson / Mr. Dream,20,20,0000,invalid_ptr
+Mike Tyson / Mr. Dream,21,21,8D89,plausible_unproven
+Mike Tyson / Mr. Dream,22,22,9390,plausible_unproven
+Mike Tyson / Mr. Dream,23,23,92D7,plausible_unproven
+Mike Tyson / Mr. Dream,24,24,92D7,plausible_unproven
+Mike Tyson / Mr. Dream,25,25,9287,plausible_unproven
+Mike Tyson / Mr. Dream,26,26,9287,plausible_unproven
+Mike Tyson / Mr. Dream,27,27,92A6,plausible_unproven
+Mike Tyson / Mr. Dream,28,28,92A6,plausible_unproven
+Mike Tyson / Mr. Dream,29,29,92B2,plausible_unproven
+Mike Tyson / Mr. Dream,2A,2A,92B2,plausible_unproven
+Mike Tyson / Mr. Dream,2B,2B,92CB,plausible_unproven
+Mike Tyson / Mr. Dream,2C,2C,92CB,plausible_unproven
+Mike Tyson / Mr. Dream,2D,2D,93AA,plausible_unproven
+Mike Tyson / Mr. Dream,2E,2E,9447,plausible_unproven
+Mike Tyson / Mr. Dream,2F,2F,9353,plausible_unproven
+Mike Tyson / Mr. Dream,30,30,9370,plausible_unproven
+Mike Tyson / Mr. Dream,31,31,92E5,plausible_unproven
+Mike Tyson / Mr. Dream,32,32,9308,plausible_unproven
+Mike Tyson / Mr. Dream,33,33,932B,plausible_unproven
+Mike Tyson / Mr. Dream,34,34,9335,plausible_unproven
+Mike Tyson / Mr. Dream,35,35,8F72,plausible_unproven
+Mike Tyson / Mr. Dream,36,36,8E29,plausible_unproven
+Mike Tyson / Mr. Dream,37,37,9154,plausible_unproven
+Mike Tyson / Mr. Dream,38,38,905A,plausible_unproven
+Mike Tyson / Mr. Dream,39,39,8FCA,plausible_unproven
+Mike Tyson / Mr. Dream,3A,3A,90CF,plausible_unproven
+Mike Tyson / Mr. Dream,3B,3B,8DAE,plausible_unproven
+Mike Tyson / Mr. Dream,3C,3C,8DD0,plausible_unproven
+Mike Tyson / Mr. Dream,3D,3D,911D,plausible_unproven
+Mike Tyson / Mr. Dream,3E,3E,94DC,plausible_unproven
+Mike Tyson / Mr. Dream,3F,3F,9649,plausible_unproven
+Mike Tyson / Mr. Dream,40,00,94C8,proven
+Mike Tyson / Mr. Dream,41,01,9649,proven
+Mike Tyson / Mr. Dream,42,02,0000,invalid_ptr
+Mike Tyson / Mr. Dream,43,03,8D89,plausible_unproven
+Mike Tyson / Mr. Dream,44,04,9390,plausible_unproven
+Mike Tyson / Mr. Dream,45,05,92D7,plausible_unproven
+Mike Tyson / Mr. Dream,46,06,92D7,plausible_unproven
+Mike Tyson / Mr. Dream,47,07,9287,plausible_unproven
+Mike Tyson / Mr. Dream,48,08,9287,plausible_unproven
+Mike Tyson / Mr. Dream,49,09,92A6,plausible_unproven
+Mike Tyson / Mr. Dream,4A,0A,92A6,plausible_unproven
+Mike Tyson / Mr. Dream,4B,0B,92B2,plausible_unproven
+Mike Tyson / Mr. Dream,4C,0C,92B2,plausible_unproven
+Mike Tyson / Mr. Dream,4D,0D,92CB,plausible_unproven
+Mike Tyson / Mr. Dream,4E,0E,92CB,plausible_unproven
+Mike Tyson / Mr. Dream,4F,0F,93AA,plausible_unproven
+Mike Tyson / Mr. Dream,50,10,9447,plausible_unproven
+Mike Tyson / Mr. Dream,51,11,9353,plausible_unproven
+Mike Tyson / Mr. Dream,52,12,9370,plausible_unproven
+Mike Tyson / Mr. Dream,53,13,92E5,plausible_unproven
+Mike Tyson / Mr. Dream,54,14,9308,plausible_unproven
+Mike Tyson / Mr. Dream,55,15,932B,plausible_unproven
+Mike Tyson / Mr. Dream,56,16,9335,plausible_unproven
+Mike Tyson / Mr. Dream,57,17,8F72,plausible_unproven
+Mike Tyson / Mr. Dream,58,18,8E29,plausible_unproven
+Mike Tyson / Mr. Dream,59,19,9154,plausible_unproven
+Mike Tyson / Mr. Dream,5A,1A,905A,plausible_unproven
+Mike Tyson / Mr. Dream,5B,1B,8FCA,plausible_unproven
+Mike Tyson / Mr. Dream,5C,1C,90CF,plausible_unproven
+Mike Tyson / Mr. Dream,5D,1D,8DAE,plausible_unproven
+Mike Tyson / Mr. Dream,5E,1E,8DD0,plausible_unproven
+Mike Tyson / Mr. Dream,5F,1F,911D,plausible_unproven
+Mike Tyson / Mr. Dream,60,20,94DC,plausible_unproven
+Mike Tyson / Mr. Dream,61,21,9649,plausible_unproven
+Mike Tyson / Mr. Dream,62,22,08F7,invalid_ptr
+Mike Tyson / Mr. Dream,63,23,0808,invalid_ptr
+Mike Tyson / Mr. Dream,64,24,0008,invalid_ptr
+Mike Tyson / Mr. Dream,65,25,68FA,invalid_ptr
+Mike Tyson / Mr. Dream,66,26,0000,invalid_ptr
+Mike Tyson / Mr. Dream,67,27,ACFA,invalid_ptr
+Mike Tyson / Mr. Dream,68,28,0001,invalid_ptr
+Mike Tyson / Mr. Dream,69,29,C014,invalid_ptr
+Mike Tyson / Mr. Dream,6A,2A,B687,invalid_ptr
+Mike Tyson / Mr. Dream,6B,2B,C404,invalid_ptr
+Mike Tyson / Mr. Dream,6C,2C,C208,invalid_ptr
+Mike Tyson / Mr. Dream,6D,2D,C216,invalid_ptr
+Mike Tyson / Mr. Dream,6E,2E,B687,invalid_ptr
+Mike Tyson / Mr. Dream,6F,2F,C413,invalid_ptr
+Mike Tyson / Mr. Dream,70,30,B684,invalid_ptr
+Mike Tyson / Mr. Dream,71,31,0162,invalid_ptr
+Mike Tyson / Mr. Dream,72,32,C016,invalid_ptr
+Mike Tyson / Mr. Dream,73,33,B684,invalid_ptr
+Mike Tyson / Mr. Dream,74,34,C413,invalid_ptr
+Mike Tyson / Mr. Dream,75,35,B687,invalid_ptr
+Mike Tyson / Mr. Dream,76,36,0162,invalid_ptr
+Mike Tyson / Mr. Dream,77,37,163F,invalid_ptr
+Mike Tyson / Mr. Dream,78,38,68FA,invalid_ptr
+Mike Tyson / Mr. Dream,79,39,0000,invalid_ptr
+Mike Tyson / Mr. Dream,7A,3A,C015,invalid_ptr
+Mike Tyson / Mr. Dream,7B,3B,B687,invalid_ptr
+Mike Tyson / Mr. Dream,7C,3C,ACFA,invalid_ptr
+Mike Tyson / Mr. Dream,7D,3D,0401,invalid_ptr
+Mike Tyson / Mr. Dream,7E,3E,0BC4,invalid_ptr
+Mike Tyson / Mr. Dream,7F,3F,1EC2,invalid_ptr

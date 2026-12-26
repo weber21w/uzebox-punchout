@@ -1,0 +1,3 @@
+#define PO_NativeDirectCommands_Emit PO_NativeImmutableCommands_Emit
+#define PO_NativeDirectCommands_Flush PO_NativeImmutableCommands_Flush
+#include "NativeDirectCommandEmit.s"

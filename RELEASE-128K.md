@@ -1,0 +1,289 @@
+# PunchOut — 128 KiB SPI RAM
+
+Distribution: **[dist/128k/PUNCHOUT.UZE](dist/128k/PUNCHOUT.UZE)**.
+Copy that one file to the SD card root and launch it. Keep the filename
+`PUNCHOUT.UZE`. All graphics, audio, movies and game data are concatenated
+inside the padded cartridge with packrom's `dependency=` support. No runtime
+sidecar files are required.
+
+The `triplet-60fps-v8` release builds on the locked-60 FPS 128K Triplet runtime
+(`triplet-60fps-v5`), NES scene-flow/training accuracy (`triplet-60fps-v6`),
+and NES combat & 1:1 TAS accuracy (`triplet-60fps-v7`), resolving the two
+previously documented visual approximations at full 240×192 60 FPS inside the
+128 KiB SPI RAM and 61,440-byte flash budgets:
+
+### Authentic Mac Dodge & Opponent Visual Fixes (`triplet-60fps-v8`)
+
+- **Authentic NES Mac lateral dodge animation (`tools/build_v8_mac_assets.py`, `src/Playable60.c`, `src/TripletFast60.s`, `src/TripletPrepare60.inc`)**:
+  - Replaces the prior single-pose left/right dodge hold (`po_mac=5, x=-18` /
+    `po_mac=6, x=+18`) with the exact NES Bank `$0B` `cmd=5` (left: 34f
+    normal / 35f tired / 5f early-return cancel `$53=97`) and `cmd=3` (right:
+    35f normal / 36f tired / 7f early-return cancel `$53=96`) multi-pose
+    **startup → mid-turn → lean → peak lean (gloves forward) → recovery →
+    return hop → landing** sequence with smooth `±1..±23` horizontal glide
+    (verified inside `po_lines[0..223]` write guards).
+  - Adds the 4 missing NES dodge poses (`108` left-mid, `109` left-peak,
+    `110` right-peak, `111` right-recover) and 37 new unique compiled Mac
+    rows (`1,133 -> 1,170` rows, `19,344 B` flash, every row exact `77`
+    clocks).
+  - Reclaims Bank-0 descriptor space without shifting the `11,764` movie
+    header by stripping the redundant 22-row Mac-at-rear footer from referee
+    count poses `55..78` (`88 -> 66` rows; `PO_TripletReadMac` appends pose
+    33's 22-row tail from Bank 0 offset `132` at runtime) and deduplicating
+    uppercut-miss poses `99..136` (`38 -> 9` unique poses), fitting all 137
+    entries into `3,475 / 3,738` Bank-0 rows (`263` spare).
+- **Resolved Joe/Kaiser missing extended-fist report & roster-wide combat/guard restoration (`tools/build_v8_opponent_assets.py`, `src/Playable60.c`, `src/TripletMovieFightLoad.inc`)**:
+  - Root-caused the previously unresolved Joe/Kaiser extended-fist report:
+    `extract_playable_missing_poses.py` had omitted `a1=26` on Glass Joe
+    (`M00 code 21` extended hook/uppercut fist), Von Kaiser (`M01 code 23`
+    extended uppercut fist), Don Flamenco 1/2 (`M03/M10`), Piston Honda 2
+    (`M07`), and Mr. Sandman (`M11`), plus additional attack poses on Von
+    Kaiser (`a1=20, 200`), Don Flamenco 1/2 (`a1=64`), Soda Popinski
+    (`a1=62, 72, 208`), and Super Macho Man (`a1=80, 88, 90`), and had
+    captured idle-bounce overlays (`192, 194, 196`) during knockdown mode —
+    baking the wrong HIGH guard on 8 fighters (including Glass Joe and Von
+    Kaiser at Round 1 start) and omitting HIGH guard on 5 fighters.
+  - Restores **all 17 of 17** missing in-combat attack finishes across all 14
+    fighters (`M00 +a1=26`, `M01 +a1=26,20,200`, `M03/M10 +a1=26,64`,
+    `M07 +a1=26`, `M08 +a1=62,72,208`, `M11 a1=26,62`, `M12 +a1=80,88,90`) and
+    **100% dual LOW (`base=10`, even `192/194/196`) / HIGH (`base=8`, odd
+    `193/195/197`) idle-bounce guard overlays** across all 13 dual-guard
+    fighters (`M00..M03`, `M05..M13`; `M04` King Hippo uses a single guard),
+    with all 13 updated fight atlases and all 39 rebuilt entrance movies
+    (`r1`, `r2`, `r3`) retaining lossless PCR1 crowds, recovery initializers,
+    bridged audio continuity, and `late: 0` on SLOW SD.
+  - **Lossless Bank-0 chain packing & Mr. Sandman hook pose trade**:
+    - Replacing the single-pass scanline overlap packer with a lossless
+      `while`-loop chain packer in `tools/build_v8_opponent_assets.py` groups
+      scanline chains contiguously without changing `row_pool` length,
+      shrinking delta+LZ `pose_descriptors` by ~1.5–1.7 KB on tight fighters
+      and unlocking full dual LOW/HIGH guard alongside all 3 added attacks on
+      both **Soda Popinski (`M08`, `40 -> 46`)** and **Super Macho Man
+      (`M12`, `39 -> 45`)** with zero runtime C/ASM changes.
+    - **Mr. Sandman (`M11`, `41 -> 44`)**: because his 140px baseline atlas
+      fills `48,422 / 50,176 B` (`96.5%`) of Bank 1's `row_pool`, adding
+      `a1=26` and `a1=62` on top of his 41 poses overflows Bank 1
+      (`51,798 B`). Instead, his brief mid-swing passing hook poses (`a1=24`
+      in `code 21`, `a1=60` in `code 28`—used nowhere else in Sandman's
+      scripts) are replaced by the held extended hook follow-throughs
+      (`a1=26`, `a1=62`), with `sel[24]=sel[22]` and `sel[60]=sel[64]` so the
+      crouch windup telegraph holds unchanged up to contact while the final
+      extended follow-through displays cleanly (all Dreamland Express uppercut
+      poses `68/70/72/74`, full dual LOW/HIGH guard, and all 5 static crowd
+      seeds preserved; `po_missed = 0`).
+- **Full-speed Title START shimmer & glove-punch animation (`tools/build_v8_opening_scene.py`, Scene `113`)**:
+  - Replaced RGB-keyed triplet palette re-allocation with NES PPU
+    palette-slot triplet indexing (`219 / 256` fixed slots, with virtual
+    palette slots `32..37` vanishing the two menu cursor gloves at `t=79` in
+    zero pixel writes) and fixed the `$A48B..$A4B5` WaitVBlank-before-`$BC1F`
+    order (eliminating the bogus 1-frame cyan+cursor-glove glitch).
+  - Eliminated all 5-frame shimmer stalls (`3,286..3,381 B -> 0 B` SPI pixel
+    writes on all 15 shimmer frames) and the 18-frame black→cyan flash stall
+    (`17,712 B -> 4 B`), restoring the full 4-frame glove punch (`pose
+    12/14/16/18`) cleanly without skipped poses while shrinking Scene `113`
+    from `43,008 B` to `25,600 B` with zero runtime C/ASM changes.
+- **1-frame input-lag elimination & VSYNC exit HSYNC skew fix (`src/Playable60.c`, `src/TripletMovieUi.inc`, `kernel/uzeboxVideoEngineCore.s`, `tools/build_triplet_60fps.py`)**:
+  - Built with `-DCONTROLLERS_VSYNC_READ=0` so `main()` calls PunchOut's
+    8-bit `ReadControllers()` (~290 cycles, atomic `PORTA` `sbi`/`cbi`) right
+    after `WaitVsync(1)` / frame publish and immediately before `ReadJoypad(0)`
+    (plus once per `po_epoch` during entrance movies for `SELECT` abort &
+    soft-reset). Eliminates the stock Uzebox 1-frame-stale controller poll:
+    A/B framebuffer tests in `cuzebox-ex` confirmed **`-1` full frame**
+    (-16.7 ms) on both Title/menus (`3 -> 2`) and active combat (`2 -> 1`).
+  - Replaced the VSYNC exit fallthrough into `sync_end:` in
+    `kernel/uzeboxVideoEngineCore.s` with `pop ZL; ori ZL,0x80; out SREG,ZL;
+    pop ZH; pop ZL; pop r1; pop r0; ret`, closing the 13-cycle `I=0` window
+    before `reti` that can skew HSYNC on heavy frames.
+- **Clean Title screen & `0..4` lag compensation (`tools/build_v8_title_scene.py`, `src/Playable60.c`, `src/PunchOutMacActionVM60.c`)**:
+  - Removed the `UP DOWN ADJUST LAG` helper line from Title screen Scene `14`
+    (rows `192..199`) and capped `po_lag_comp` to `0..4` frames (`UP`/`DOWN`
+    wrap `0..4` + VM windup clamp at `4`).
+- **Flash reclamation (`src/PlayableStorage60.h`, `src/PlayableStorage60.c`, `src/Playable60.c`, `src/PunchOutCore60.c`, `tools/build_triplet_60fps.py`)**:
+  - Deduplicated `PO_PackedReadDyn`/`PO_PackedWriteDyn` to single `extern`
+    definitions, inlined constant-address `PO_PackedRead`/`PO_PackedWrite`
+    and `PO_RamRead8`/`PO_RamWrite8` calls, nibble-packed `po_mac_star_miss`,
+    and unified the left/right dodge curves into one 42-byte PROGMEM table —
+    keeping total flash at **61,406 B** (**34 B free**) with all v8 visual,
+    low-latency input, and VSYNC fixes linked.
+
+### NES Combat & TAS Accuracy (`triplet-60fps-v7`)
+
+- **Authentic Round 1 starting hearts (`$05A6`) for all 14 fighters (`src/TripletCrowd60.inc`, `src/PunchOutRoundFlow60.c`, `src/PunchOutCore60.c`)**:
+  - Replaces the previous hardcoded `20` Round 1 hearts across all 14 fighters
+    with each opponent's exact NES `HeartTable[0]` (`$05A6`) value
+    (`[20, 20, 50, 10, 9, 77, 15, 20, 8, 15, 15, 40, 15, 15]`) and authentic
+    `HeartRecover` digits (`$05A7..$05A8 -> $032D..$0330`).
+- **Special knockdown flag `$03CB` (`src/PunchOutRefereeVM60.c`)**:
+  - Clears `$03CB` on opponent knockdown (`$8481`) and writes `$03CB = 1`, `7`,
+    or `9` from the refill high nibble (`$B385`), restoring Von Kaiser's KD #1
+    instant Star-KO vulnerability (`$03CB = 1`), forced star-guard windows
+    (`$03CB = 7`), and Bald Bull 2's normal-punch KO immunity (`$03CB = 9`).
+- **Bald Bull 2 (`$03CB == 9`) normal-punch KO immunity**, **Mac low-HP
+  `Boost(0)` (`$852B`)**, **Mac getup flags (`$03C5` & `$03CB = 1`)**, and
+  **deterministic fight-entry alignment + 3-frame TAS-safe `SELECT` pause**
+  all remain intact.
+
+### 60 FPS Combat Runtime (`triplet-60fps-v5` / `v6` / `v7` / `v8`)
+
+- **Cycle-counted AVR ASM hot path (`src/TripletFast60.s`)**: fuses opponent
+  row streaming + on-the-fly X-shift (`PO_TripletStreamWrite`), direct 3-plane
+  bank-0 Mac reads with X offset and automatic 22-row referee tail append
+  (`PO_TripletReadMac`), ASM LZ/delta pose decode (`PO_TripletDecode`), and
+  fused SPI crowd decode, blend, and encode kernels at strict >=17-clock SPI
+  spacing.
+- **Per-buffer command caching & single-pass crowd compositing
+  (`src/TripletPrepare60.inc`, `src/TripletCrowd60.inc`)**: reuses the live
+  front buffer with zero SPI writes on unchanged frames, hoists crowd overlap
+  checks, writes merged dirty spans in one pass, and defers bank-0 crowd cache
+  writes off cold frames onto the next idle same-pose frame.
+
+### NES Scene-Flow, Between-Round & Training Accuracy (`triplet-60fps-v6`)
+
+- **Between-round corner flow**: once-per-bout `SELECT` health recovery on Doc
+  Louis's corner screen (`53..80`) with 3× corner animation feedback and real
+  NES `SelRefill`, Rounds 2/3 NES `HeartTable` minimums and `HeartRecover`
+  reloads, flashing `3:00` bell + ring `fade_out()`, and distinct authentic
+  NES Round 2 (`53..66`) and Round 3 (`67..80`) corner advice/taunts for all
+  14 fighters.
+- **Locked-15 Hz 4-buffer bicycle/training animation (`src/TrainingRow60.s`,
+  `tools/build_flow_assets_60fps.py`)**: both training scenes (`22`, `23`) run
+  at locked **15.0 Hz** (`4` VSyncs/job, `0` SD reads, `1820`-cycle scanlines)
+  with exact NES **12:1** parallax, 13-row Hudson River water perspective,
+  exact 25.6 s skyline halt + `"PUSH START!"` sky box, and exit `fade_out()`.
+- **Broader campaign accuracy**: authentic NES `$A10D`/`$AE28` loss demotion
+  table (including Mike Tyson 1-loss Game Over), exit fades across campaign
+  cards, and authentic `$ADDA` rainbow shimmer on Dream Fight (`25`) and Title
+  Bout cards (`110..112`).
+
+Prior December 9 fixes retained in this cartridge:
+
+- Mac's exhaustion recovery refills hearts using the original opponent profile.
+- Entrance music continues into the fight at its existing position without
+  resetting song or oscillator state.
+- Mac's raised-arm victory pose retains the outer foot pixels left by the
+  preceding pose, matching the original persistent tile update.
+
+The cartridge includes all 14 opponents, all three rounds, the original menus,
+championship transitions, both training scenes, results and endings. EEPROM
+code is absent from the executable.
+
+Runtime SPI RAM is **131,072 bytes**. The program occupies **61,406 bytes** of
+the 61,440-byte application area, leaving **34 bytes** free. The complete
+cartridge occupies **17,292,288 bytes** on the SD card; the RAM limit does not
+limit its embedded asset payload.
+
+SHA-256:
+
+```text
+c4d2e243b7d80b19ad30464a01dbd4b7de7ee7cd846472642244a414466d8b68
+```
+
+(Prior releases preserved for rollback: `v7` at
+`build/triplet-60fps-v7/PUNCHOUT.UZE`, SHA-256
+`11afcfe8cf59046398c234b830ae3a80050114312ff87edd6b549004b1bb907d`; `v6` at
+`build/triplet-60fps-v6/PUNCHOUT.UZE`, SHA-256
+`ab4d9b5ade4b005aced17a35ebbae20f18be4ac5e0c96321b843ee32f967a258`; `v5` at
+`build/triplet-60fps-v5/PUNCHOUT.UZE`, SHA-256
+`386ee5fe6da0e9f5b6edeea1279d409f63fa234c3a36a32bfd1cee94a72a4a4f`; original
+December 9 ROM at `build/triplet-60fps-baseline/dist-128k-dec09-PUNCHOUT.UZE`,
+SHA-256 `d3584c9497e66482d4c140782105e3934d1fcbde7243d0d9edf92bd9210de4ea`.)
+
+The [v8 release summary](build/triplet-60fps-v8/release_summary.json) binds
+this cartridge, program, independent bit-for-bit source rebuild, and fresh
+runtime verification across both normal and SLOW SD timing:
+
+- **v8 visual & dodge/punch accuracy** (`test_visual_v8_accuracy.py`, SLOW SD):
+  - Exact frame-by-frame `(po_mac, po_mac_x)` match vs NES Bank `$0B` for
+    Left Dodge (34f), Right Dodge (35f), Left Early-Cancel (`$53=97`, 5f),
+    and Right Early-Cancel (`$53=96`, 7f) with `po_missed = 0`.
+  - Live Glass Joe (`M00`) Round-1 LOW guard (`pose 39` vs HIGH `pose 29`) and
+    `code 21` extended hook/uppercut fist (`a1=26 -> pose 38`).
+  - Live Von Kaiser (`M01`) Round-1 LOW guard (`pose 35`), `code 22` HIGH-guard
+    transition (`pose 23`) + jab (`a1=14 -> pose 12`), and `code 23` whiffed
+    extended uppercut (`a1=26 -> pose 32`) while Mac dodges left at peak lean.
+  - Live Glass Joe knockdown referee count (`po_mac = 69`) verifying clean
+    88-row reconstruction (`66` stored + `22` appended pose-33 tail).
+  - Structural cartridge audit verifying all 14 fights (all 17/17 extended
+    combat finishes including `M11` `a1=26, 62` and all 13/13 dual-guard
+    fighters) and all 42 entrance movies, plus manual pixel-by-pixel
+    inspection of the rendered
+    [v8 visual contact sheet](build/triplet-60fps-v8/visual_shots/v8_visual_contact_sheet.png).
+- **Real-cartridge `cuzebox` TAS replay & v7 combat accuracy**
+  (`test_tas_v7_cartridge.py`, SLOW SD, one-time fight-entry RNG/clock seed,
+  raw unfiltered `.bk2` controller inputs, zero mid-fight RAM injection):
+  - **Glass Joe (`M00`, BizHawk NesHawk)**: **2,040 / 2,040 ticks 1:1 exact**
+    (`first_diffs: {}`), KO on exact tick `898` through `FIGHT_OVER`, **0
+    raster gaps**, **0 `po_missed`**.
+  - **Von Kaiser (`M01`, BizHawk NesHawk)**: **1,631 / 1,631 ticks 1:1 exact**
+    (`first_diffs: {}`), KD #1 on exact tick `404`, Star-KO #2 on exact tick
+    `1,088`, **0 active-combat raster gaps** (`3` KD-fall gaps).
+  - All 5 v7 combat mechanics verified live (14/14 R1 hearts + `HeartRecover`,
+    Bald Bull 2 `$03CB = 9` KO immunity + 0-HP Star KO, Mac `Boost(0)`, Mac
+    `$03C5` dodge clear + fragile KD + M10 KD #2 `$03CB = 1`).
+- **v6 scene-flow & training accuracy** (`test_flow_v6_accuracy.py`, SLOW SD):
+  all checks passed (`Training 22` & `23` locked `[4, 4, ...]`, `max_interval = 4`,
+  `avg_interval = 4.0`, `0` SD reads, `1820`-cycle scanlines; corner `SELECT`
+  recovery + 3× animation speedup; `M06`/`M13` `HeartTable`; loss demotion &
+  Tyson 1-loss Game Over; Dream Fight / Title Bout rainbow shimmer).
+- **14-fighter active-combat stress** (`test_triplet_60fps_stress.py`,
+  13,669 frames in normal SD and 13,669 frames in SLOW SD): **0 raster gaps**
+  (`max_delta = 1`), `total_po_missed = 6` (`M06: 1` during Mac knockdown
+  count, `M08: 1` and `M12: 4` on cold crowd+dodge transitions with the newly
+  added HIGH-guard overlays, `M11: 0`; zero visible display gaps),
+  bit-identical semantic hashes across normal and SLOW SD, `min_stack_free = 115 B`.
+- **Complete campaign suites in both normal and SLOW SD**: all 14 Round 1
+  entrances (`28/28`, `late: 0`), all 28 Round 2/3 returns (`56/56`,
+  `pacing: [1, 1, 1]`, `violations: []`), all 14 full controller bouts
+  (`17,912` updates, `0` gaps), and complete campaign routing (14 fights,
+  training scenes 22 & 23, all result types, 12 ending scenes, title return).
+- **Timing & regression gates**: all **1,170** linked Mac row blitters (`77`
+  cycles exact, `0` reads, write guards verified), controller-only entrance
+  music handoff on SLOW SD, and pre-render palette-window cycle bound
+  (`15,108 / 16,380` cycles, `1,272` spare cycles).
+
+The earlier December 9
+[release validation report](build/triplet-campaign-recovery-music-feet/release-validation.json),
+`v5` [60 FPS release summary](build/triplet-60fps-v5/release_summary.json),
+`v6` [flow accuracy release summary](build/triplet-60fps-v6/release_summary.json),
+and `v7` [TAS accuracy release summary](build/triplet-60fps-v7/release_summary.json)
+remain archived alongside their build directories for historical reference.
+
+Defense behavior is checked against executed original-ROM code: 110 host
+cases spanning 8,730 updates, plus 11 controller-only cartridge traces matched
+on every update for script state, input history, guard release, defense flags,
+contact and health. The added six-update diagonal grace was removed. The
+original binary's input qualification and direction priority are authoritative:
+Down+side from neutral selects the lateral dodge; Down arriving first may
+select guard. No new grace or timing rules are added.
+
+Round-return tests use between-round core checkpoints. Campaign routing tests
+inject win outcomes and advance result ages, then exercise the real result,
+training, ending and title-return handlers. Targeted exhaustion and opponent
+extension tests also inject core checkpoints. SPI RAM and ROM are loaded
+by each cartridge. These checks do not claim controller-only campaign wins
+or physical-console testing.
+
+Rebuild in this workspace:
+
+```sh
+python3 tools/build_triplet_60fps.py \
+  --out build/triplet-60fps-v8-repro
+```
+
+Rebuilding from source reproduces the exact `dist/128k/PUNCHOUT.UZE` cartridge
+SHA-256 (`c4d2e243b7d80b19ad30464a01dbd4b7de7ee7cd846472642244a414466d8b68`).
+To run the v8 visual accuracy, real-cartridge TAS & combat accuracy,
+scene-flow accuracy, and 14-fighter active-combat stress suites:
+
+```sh
+python3 tools/test_visual_v8_accuracy.py \
+  --build build/triplet-60fps-v8-repro
+python3 tools/test_tas_v7_cartridge.py \
+  --base build/triplet-60fps-v8-repro
+python3 tools/test_flow_v6_accuracy.py \
+  --base build/triplet-60fps-v8-repro
+python3 tools/test_triplet_60fps_stress.py \
+  --base build/triplet-60fps-v8-repro \
+  --out build/triplet-60fps-v8-repro/stress-slow \
+  --slow
+```

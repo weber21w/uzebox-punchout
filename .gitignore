@@ -1,0 +1,42 @@
+# Never commit copyrighted NES ROMs or emulator executables
+*.nes
+assets/punchout.nes
+assets/fceux*
+assets/fcs/
+assets/sav/
+assets/snaps/
+assets/movies/
+assets/cheats/
+assets/luascripts/
+assets/tools/
+
+# Python & compiler scratch
+__pycache__/
+*.pyc
+*.o
+*.elf
+*.hex
+*.map
+*.lss
+
+# Build outputs (keep only tracked minimal v6/v8 prebuilt inputs)
+build/*
+!build/flow-assets-60fps/
+!build/v8-assets/
+!build/triplet-bout-static/
+!build/triplet-campaign-recovery-music-feet/
+!build/triplet-60fps-v8/
+build/triplet-60fps-v8/*
+!build/triplet-60fps-v8/release_summary.json
+
+default/*
+!default/training-runtime/
+default/training-runtime/*
+!default/training-runtime/*.c
+!default/training-runtime/*.h
+!default/training-runtime/*.s
+!default/training-runtime/*.inc
+
+!default/training-runtime/PlayableMode/
+default/training-runtime/PlayableMode/*
+!default/training-runtime/PlayableMode/videoMode.c

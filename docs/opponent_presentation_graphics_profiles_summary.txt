@@ -1,0 +1,23 @@
+Punch-Out!! Rev-A opponent-presentation graphics profiles
+profiles: 16
+unique pointer/CHR asset records: 11
+unique initial MMC2 configurations: 4
+
+Initial MMC2 configurations ($B000/$C000/$D000/$E000):
+  05/05/00/06: 00, 04, 05, 06, 07, 0B, 0C, 0D
+  05/06/00/06: 01, 02, 03
+  05/07/00/07: 08, 0A, 0E, 0F
+  05/08/00/07: 09
+
+Asset aliases (same four pointers, CHR pair, and OAM-list pointer):
+  00: 00
+  01: 01
+  02: 02
+  03: 03
+  04: 04, 0B
+  05: 05, 0C
+  06: 06, 0D
+  07: 07
+  08: 08, 0E
+  09: 09
+  0A: 0A, 0F

@@ -1,0 +1,5 @@
+case,v72_result,v72_last_contact_byte,v72_last_hit_kind,v72_last_control_reason,v73_result,v73_last_contact_byte,v73_last_hit_kind,v73_last_control_reason
+residue_completed_counter,0F,00,FF,00,0F,60,02,04
+residue_reload_only,0F,00,FF,00,0F,60,02,04
+true_pending_clears_debug,0A,00,FF,00,0A,00,FF,00
+idle_preserves_existing_debug,00,60,02,04,00,60,02,04

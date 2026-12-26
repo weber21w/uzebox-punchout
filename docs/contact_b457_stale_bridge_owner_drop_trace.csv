@@ -1,0 +1,6 @@
+case,state_before_completion,bridge_pending_before,v81_result,v81_36,v81_39,v81_90,v81_bridge_owned,v81_bridge_flags36,v82_result,v82_36,v82_39,v82_90,v82_bridge_owned,v82_bridge_flags36,v82_note
+idle_36_with_old_hit_owner,stale_same_flags_idle36,no,02,02,00,00,01,02,02,02,00,00,00,00,stale_owner_dropped
+idle_36_with_old_whiff_owner,stale_whiff_flags_idle36,no,02,02,00,00,01,08,02,02,00,00,00,00,stale_owner_dropped
+locked_36_with_old_hit_owner,stale_same_flags_locked36,no,02,02,01,01,01,02,02,02,01,01,00,00,stale_owner_dropped
+live_hit_bridge_still_pending,live_hit_bridge_pending,yes,15,02,01,01,01,02,15,02,01,01,01,02,held_live_bridge
+plain_mac_hit_completion,no_bridge,no,02,02,00,00,00,00,02,02,00,00,00,00,owner_clear_or_absent

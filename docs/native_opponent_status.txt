@@ -1,0 +1,63 @@
+Native opponent scheduling - 2026-10-09
+
+Added src/PunchOutNativeOpponent.c/.h, sharing the existing native NES RAM.
+Four fixed-bank stages are translated and connected by Schedule in ROM order:
+  $B069 profile script -> $B10A action-set selection -> $C291 directional
+  vulnerability/reaction -> $B196 attack-pattern scheduling.
+The next $C3D9 entry is an RTS in the supplied ROM. Actual opponent action and
+frame-command processing ($C4E7/$C890) is still separate work.
+
+Behavior preserved:
+- Profile time gates and direct/table copies, including the original unusual
+  STA ($E1,X) pointer indexing, byte counts, scratch RAM and stream advancement.
+- Action-set flag priority, requested set selection, timing/defense parameters
+  and transition to the original pattern pointer.
+- Vulnerability countdown, direction changes, reaction windows, punch-level
+  responses, special-knockdown gates and probability thresholds.
+- Attack, wait, random attack, random wait, conditional branch, counted loop,
+  action-set transition and RAM-write pattern commands.
+- Original RNG rotation/carry behavior, computed-dispatch scratch bytes,
+  randomized wait's extra index increment and wrapped-index fallthroughs.
+
+API/data contract:
+Caller supplies at least $800 bytes of native RAM and a bank-aware table reader
+matching NativeContact. No second RAM image or full ROM is embedded. The host
+test reader accesses the source ROM; the compact AVR table adapter is still
+needed for live integration. Invalid RAM/readers or non-RAM write targets
+return 1, a bounded script loop returns 2, undefined pattern commands return 3.
+Errors can follow prior mutations; callers must stop the native path on error.
+
+Validation:
+102,979 cases pass: 1,347 profile, 65,792 selector, 23,552 pattern, 8,192
+reaction and 4,096 linked Glass Joe scheduler frames. See validation.json.
+The test executes actual supplied-ROM code, comparing all native RAM except
+the hardware stack, including scratch bytes and computed-dispatch effects.
+It covers every flags/request byte combination for action selection, all 256
+RNG values for each tested pattern command, stream-index wrapping, reaction
+states and all 193 scripted-second values for the three bank-zero profiles.
+Original Glass Joe pattern streams are tested directly. A further 4,096 frames
+connect all four stages using Glass Joe's original profile. Action completion
+is supplied as a test stimulus: this is scheduler parity, NOT full bout or AI
+animation parity. Invalid arguments and a looping profile guard are checked.
+Host and AVR builds pass -Wall -Wextra -Werror.
+
+Footprint:
+AVR object code: 2,996 bytes (default/native-opponent/budget.json).
+Zero additional static RAM. The measurement excludes table reader/data,
+remaining opponent engine, final link helpers, LTO and stack. It is not a
+final-game flash delta, and the old provisional modules must be replaced.
+
+Reproduce from default/:
+  make native-opponent-test HOST_CC=C:/mingw32/bin/gcc.exe
+  make native-opponent-budget
+
+Integration status and next work:
+Root and automatic source lists include the module. No live-core calls were
+switched; PUNCHOUT.UZE, SCREENS.UZE and CORETEST.UZE remain unchanged.
+Next translate/verify $C4E7 and $C890, including their bank-specific action
+callbacks and frame-command state. Connect a compact original-data reader,
+native profile initialization and actual referee stages; then compare complete
+Glass Joe frames before replacing the provisional fight loop as one unit.
+NativeContact's recovery setup is available, but referee counting, $B457
+get-up input, remaining $B530 round/result modes, graphics and audio are not
+claimed complete by these scheduler tests.

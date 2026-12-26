@@ -1,0 +1,11 @@
+case,model,tryselect_result,before_36,before_owned,before_owned_flags36,after_36,after_owned,after_owned_flags36,event
+pending_bridge_waits,v55,idle,02,1,02,02,1,02,release_not_called
+pending_bridge_waits,v56,idle,02,1,02,02,1,02,release_still_pending
+selector_consumed_selected,v55,selected,80,1,02,80,0,00,release_dropped_owner
+selector_consumed_selected,v56,selected,80,1,02,80,0,00,release_dropped_owner
+selector_locked_before_try,v55,locked,80,1,02,80,1,02,release_not_called
+selector_locked_before_try,v56,locked,80,1,02,80,0,00,release_dropped_owner
+selector_replaced_before_try,v55,idle,04,1,02,04,1,02,release_not_called
+selector_replaced_before_try,v56,idle,04,1,02,04,0,00,release_dropped_owner
+selector_blocked_after_replace,v55,blocked,00,1,02,00,1,02,release_not_called
+selector_blocked_after_replace,v56,blocked,00,1,02,00,0,00,release_dropped_owner

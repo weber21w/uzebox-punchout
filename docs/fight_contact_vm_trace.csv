@@ -1,0 +1,9 @@
+case,event,result,flags,hit_kind,control_reason,opponent_flags
+body_hit,01,01,01,00,01,09
+head_hit,01,01,01,01,02,11
+counter_hit,01,01,09,02,03,31
+star_hit,01,01,11,03,04,11
+already_connected,04,04,80,00,00,09
+opponent_whiff,02,02,04,00,05,02
+opponent_hits_mac,03,03,02,00,06,02
+mac_locked,04,06,80,00,00,02

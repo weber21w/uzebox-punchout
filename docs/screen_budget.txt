@@ -1,0 +1,87 @@
+UPDATE: EEPROM Continue selection is now implemented in the preview.
+See eeprom_progress.txt for current controls, validation, and the 34,806-byte
+flash budget. The measurements below describe the earlier art-only build.
+Password entry has been removed from the plan.
+
+Title and post-bout screen preview / flash budget (2026-10-09)
+
+RUN
+  default/SCREENS.UZE
+  Standalone 240x224 preview; all graphics are embedded in this single file.
+  Start, Right, or A: next view. Left or B: previous view.
+  Select: title. On title, Up/Down: New/Continue highlight.
+  Six views: title New, title Continue, KO win, TKO win, loss, championship.
+
+BUILD (from default/)
+  make screens
+  make screens-test       (CUzeBox API must be running on localhost:19001)
+  make fight-budget
+
+WHAT IS IMPLEMENTED
+  Original title/result setup commands and sprite expansion execute offline
+  from assets/punchout.nes. The builder composes background and sprite pixels
+  with MMC2 bank changes, palette mirroring, sprite priority and the first-eight
+  sprite limit, crops NES coordinates x=8..247/y=8..231, and deduplicates 8x8 tiles.
+  The AVR preview uses the stock 240x224 Mode 1 renderer, a shared RGB332 tile
+  atlas and run-length encoded maps. The six views share 303 tiles.
+  The title option highlights are generated with the ROM's palette routine.
+  Result examples seed round 1, a displayed time of 1:34 plus the original
+  fractional-time lookup, and the first matchup. They are fixed examples.
+
+ACTUAL LINKED MEASUREMENTS (Arduino AVR GCC 7.3.0)
+  Screen preview, including kernel:          30,860 bytes flash
+  Screen graphics, maps and offsets:         23,994 bytes of that total
+  Kernel and preview code:                    6,866 bytes of that total
+  Screen preview static RAM:                  1,845 bytes, excluding stack
+  Preview-only free application flash:       30,580 bytes
+
+  Existing fight scaffold, no video/audio:   67,766 bytes flash
+  Fight scaffold static RAM:                  2,781 bytes, excluding stack
+  Application flash limit:                   61,440 bytes
+  Fight scaffold overflow by itself:          6,326 bytes
+
+  Existing published fight animation demo:   59,812 bytes flash
+  Existing animation demo free flash:         1,628 bytes
+
+  Alternative packed 4bpp screen resources:  14,798 bytes
+    316 packed tiles:                       10,112 bytes
+    RLE maps:                                4,590 bytes
+    Six palettes:                               96 bytes
+  These packed exports are NOT used by the Mode 1 preview. They are inputs for
+  a future shared SPI/RAM-tile renderer; its code/cache cost is not measured yet.
+  Maps are concatenated in assets.json scene order. Decode each until 840 cells;
+  records are count:u8, tile_index:u16 little endian. Tiles are 8x8, high nibble
+  first, 32 bytes each. Each scene has 16 RGB332 palette bytes.
+
+BUDGET IMPLICATION
+  The preview's 30,580 free bytes are NOT full-game headroom. The current fight
+  logic cannot yet fit by itself, and the old animation renderer is a separate
+  near-full-ROM implementation. Adding the 23,994 screen asset bytes to its
+  59,812 bytes would total 83,806 before any integration adjustments. A single
+  combined screen/fight game needs code reduction and shared rendering with
+  assets/tables in external storage. Do not add independent demo sizes and call
+  that a final linked game measurement: shared code and memory will change it.
+  Diagnostic state/render exports remain in the logic measurement. Removing
+  unnecessary diagnostics and moving suitable tables are concrete candidates;
+  their eventual savings have not been assumed in these numbers.
+
+VALIDATION
+  make screens-test passes all six views, 5,040 VRAM pointers, 322,560 rebuilt
+  source pixels, forward/back/title/highlight controls and 216 sampled active
+  scanlines at 1,820 cycles with no overruns. The asset builder also reconstructs
+  the 4bpp exports pixel-for-pixel and verifies initial high-latch independence.
+  Physical hardware has not been tested. Functional tests cover the composed
+  static screens, not the original complete title or result flow.
+
+REMAINING
+  Password editing/validation, title-to-fight flow, dynamic bout statistics and
+  progression, music, animated result transitions and full-game integration.
+  The budget probe is not runnable firmware; no .uze is packaged from its ELF.
+  default/PUNCHOUT.UZE remains the existing animation demo, unchanged.
+
+REPORTS
+  default/screens/assets.json
+  default/screens/budget.json
+  default/screens/validation.json
+  default/logic-budget/budget.json
+  default/logic-budget/symbols.txt

@@ -1,0 +1,6 @@
+case,v71_final_result,v71_clear_mask,v72_final_result,v72_clear_mask
+residue_only,0F,10,0F,10
+residue_valid_fx,0F,12,08,12
+residue_freeze_selector,0F,1C,07,1C
+true_pending_valid_fx,0A,03,0A,03
+valid_fx_only,08,02,08,02

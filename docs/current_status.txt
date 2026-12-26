@@ -1,0 +1,147 @@
+Playable status and remaining work (2026-11-12)
+
+The published cartridge is default/PUNCHOUT.UZE. Its matching code, assets,
+budget and exact-hash validation reports are in default/crowd-playable/.
+Older budget numbers and progress entries in README.md describe historical
+builds; use the current budget.json for flash, SRAM and SPI requirements.
+The SD card needs only PUNCHOUT.UZE. The packrom dependency begins at sector
+121 and contains the resource directory and its 114 payloads.
+
+Present in the shipping flow
+- All 14 selectable fights; title fight selection and lag compensation.
+- Opening instructions, matchup profiles, title-bout cards and first-round
+  entrances; first-round fight data is ready before the entrance completes.
+- Stars, hearts, both life bars and timer in a 16-pixel HUD. Score and round
+  tracking remain internal. assets/hud/fight-hud.png is the editable source.
+- Referee/count, knockdowns/get-ups, fatigue, special attacks and uppercut art.
+  Their presence does not establish complete NES timing or artwork parity.
+- The round-three decision uses the original fight profile’s score threshold.
+  The highest four score digits determine the result, with equality a win.
+- Coach screens, win/loss/decision results, circuit championship screens,
+  animated training/parallax, newspaper/dream, game over and ending chain.
+- Native KO/TKO/decision-win/loss result artwork, ranking/time/round patches,
+  result holds, prompt and continuous win/loss music across the fight fade.
+- All 28 round-2/round-3 coaching returns: animated coach, scrolling round
+  card, native card hold/fade and ring entrance. Entrance HUD uses live life,
+  stars and score; hearts reset to 20. The packed fight state stays frozen,
+  then the original entrance clock phase resumes at the control handoff.
+- Later-round fight graphics, tables, music and ring remain in banks 0/1.
+  Coach cards and losslessly compressed entrance patches use banks 2/3.
+  Deduplicated ready rows and tighter movie packing let the complete crowd
+  tables remain resident too. The movie history is rotated to finish in the
+  five reusable header pages. Once only those pages remain unread, the clean
+  and live crowd buffers are prepared over consumed history while the native
+  entrance continues. Epoch-safe writes survive active display interrupts.
+  There are no SD reads during entrance playback or its fight handoff, and
+  fighting resumes on the native deadline without a blank handoff field.
+- The 12 ending pages use native captured holds, fades and concluding text.
+  The final page displays the current run's W-L/KO record and Start returns
+  to the title. That final Start exit is a port convenience.
+- 2A03 music/effects and crowd PCM; the pause menu consumes confirm input.
+
+Open implementation work
+1. Return the complete renderer/assets to 128 KiB. Shipping still requires
+   four 64-KiB banks. The older two-bank build is a comparison target, not
+   verified compatibility with the current crowd renderer and transitions.
+   docs/128k_packing_prototype.md records the lossless later-round crop,
+   two-bank scanout test and native-state capacity estimate.
+2. Reduce captured-entrance storage if useful. Native sprite/script playback
+   remains a separate effort; first-round and later-round entrances are
+   captures. Later-round body frames retain native pixels; the compact HUD
+   keeps normal fight colors rather than fading with the entrance.
+3. Recover more flash headroom. Assembly palette copies recovered 76 bytes;
+   linked palette addresses and bank-relative ring setup recover another
+   124 bytes. Folding HUD color conversion into assembly and sharing its
+   SPI retry loop recover another 62 bytes; 268 application bytes remain.
+
+Open fidelity and validation work
+- Continue controlled attacks and mortal-state/get-up/recovery comparisons
+  across every fighter and round, including special-attack interruptions.
+- Extend live AVR cadence and input checks to expensive compositions and
+  whole bouts. Host logical-update agreement does not prove frame pacing.
+- Recheck the complete victory/defeat/championship/ending flow against NES
+  timing, animation and event audio. Having every screen wired is not proof
+  that every original transition is complete.
+- Round-three judging still needs the native presentation. Championship/Tyson routes
+  still show the ordinary win result before the championship/ending screen;
+  native career flow can bypass that result. Loss rematches/rank demotions
+  also need the native career rules. Opponent laugh PCM is not complete.
+- The ending's final live record is visible from the beginning of its last
+  page, while the native concluding text is progressively revealed.
+- Full TAS parity is not established. The current original-ROM movie was
+  verified through Super Macho Man; it did not enter Tyson, whose reference
+  testing was deferred. Tyson is playable in the port.
+
+Evidence for the latest storage/fidelity follow-up is in
+build/storage-followup/. Prior broad fuzz failures must not be presented as
+current bugs without checking source hashes or rerunning their inputs.
+
+The refreshed all-fighter attack audit ran two seeds per fighter, up to 384
+logical updates each, with incoming damage/reactions suppressed in both test
+copies. Twenty-four of 28 cases complete; four stop at their first difference:
+- Great Tiger, seed 0x504f0000, update 112: Mac script.
+- Bald Bull II, seed 0x504f0000, update 174: opponent selector.
+- Bald Bull I, seed 0x504f0001, update 249: Mac script.
+- Bald Bull II, seed 0x504f0001, update 246: opponent selector.
+There are 9,997 compared updates; the core source hash matches the current
+source. See build/storage-followup/attack-fuzz/campaign.json. These are
+diagnostic differences, not four independently diagnosed bugs. In particular,
+an unmapped selector can retain the previous displayed pose; compare actual
+pixels and continuation timing before classifying it as missing artwork.
+This bounded invincible audit does not cover mortal get-ups or whole bouts.
+
+The current Linux build uses 61,134 bytes of flash (306 free), 3,843 bytes
+of static SRAM (253 before stack), and requires 256 KiB of SPI RAM.
+The round-three result was checked against NES $AAC1 in 480 host cases and
+three CUEX clock-expiry cases. The AVR score threshold came from the active
+fight profile in each emulator case. The published cartridge passed 39
+exact-hash release checks. All 114 packed resource payloads are
+byte-for-byte identical to the preceding release.
+
+A single-file CUEX smoke test reached the title, completed an idle Glass Joe
+bout through the loss screen, and entered Tyson via title controls. The idle
+bout recorded 13 missed display fields. A separate six-fighter host campaign
+matched all six one-health cases for 768 updates each, including five get-ups.
+Its near-bell fixtures set the NES display clock to 2:59 while leaving the
+opponent scheduler at its opening value in $0311. Those cases do not provide
+valid near-bell gameplay comparisons.
+The later-round presentation uses two SPI framebuffers with an atomic
+visible-buffer swap. It adds no SRAM over the prior result/round-return build.
+The existing LZ initializer is now assembly; 240 linked execution cases check
+every SRAM write and the calling convention. Another 64 cases check the raw
+scene reader's bank selection and arguments, including training's display
+bank 1/source bank 0. Shared bank-aware stream rewinds also reduce flash use.
+Each later-round movie remains 128 KiB, now including the resident raw crowd
+tables; the older movies occupied 175-197.5 KiB each. No pixel data or pose
+is removed by sharing ready-row descriptors and eliminating sector padding.
+The round-return live test checks all three initialized crowd buffers,
+preserved fight bytes and nine native clock checkpoints per return. It also
+requires entry_lateness=0 and handoff_vsyncs=0 for every later-round return.
+Handoff display fields are measured with the AVR VSYNC counter; the emulator
+API's frame counter can advance around breakpoints and is logged separately.
+The body-color save and 6x6 crowd-palette shadow share an assembly copy loop;
+the 256-entry indexed4 expansion reads each of its 16 source colors once.
+The expansion takes 1,372 cycles including CALL/RET, versus 8,707 for the
+original linked C loop including setup. There is no extra static SRAM, SPI
+RAM or asset data; all 128 DAT files match the preceding release byte for
+byte. The new linked assembly test checks 3,072 inputs for exact memory
+writes and the AVR calling convention, and is an additional release gate.
+Validation and exact cartridge hashes are in default/crowd-playable/;
+development logs for this update are in build/hud-offset-20261101/.
+The ring lookup page now has a linker-defined alias. Its former constant
+SRAM layout guard is enforced by the linker and a host checker. Ring and
+common resource addresses use 16-bit offsets into SPI bank 1; all 14 headers
+are checked before packaging. The inflater already selects this bank, so
+duplicate 24-bit source assignments are removed. Unsupported SRAM layouts
+and invalid resource placements fail the build. The additional release gate
+checks all 256 page offsets, 112 malformed resources and 10 real linker
+fixtures. No graphics, gameplay, audio or resource bytes change.
+The HUD glyph assembly now consumes and emits the resident palette-offset
+codes directly, removing both C conversion passes around each glyph row.
+HUD reads share CrowdRead's assembly epoch retry loop. The older renderer
+retains the zero-offset assembly mode. An additional release gate checks
+41,136 glyph cases, the legacy mode and small SPI reads interrupted across
+epoch rollover. Whole-frame cadence is checked separately in the emulator.
+The layout logs remain in build/linked-layout-20261101/.
+The palette assembly logs remain in build/palette-assembly-20261101/.
+The preceding round-handoff logs remain in build/round-handoff-20261101/.

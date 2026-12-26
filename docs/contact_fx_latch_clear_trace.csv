@@ -1,0 +1,5 @@
+case,fx_code,before_60,before_61,before_70,fx,after_60,after_61,after_70,state
+v47_stale_70_after_consume,48,81,48,48,01,00,00,48,stale_70
+v47_stale_70_after_consume,49,81,49,49,02,00,00,49,stale_70
+v48_clear_full_latch,48,81,48,48,01,00,00,00,clear
+v48_clear_full_latch,49,81,49,49,02,00,00,00,clear

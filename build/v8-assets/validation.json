@@ -1,0 +1,681 @@
+{
+  "passed": true,
+  "matches": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "min_seeded_free": 1282,
+  "reports": [
+    {
+      "match": 0,
+      "opponent": "Glass Joe",
+      "old_poses": 38,
+      "new_poses": 42,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "combat",
+          "selector": 26,
+          "pose_id": 38,
+          "code": 21,
+          "step": 13,
+          "outcome": 3
+        },
+        {
+          "kind": "low_guard",
+          "selector": 192,
+          "pose_id": 39,
+          "high_pose_id": 29
+        },
+        {
+          "kind": "low_guard",
+          "selector": 194,
+          "pose_id": 40,
+          "high_pose_id": 30
+        },
+        {
+          "kind": "low_guard",
+          "selector": 196,
+          "pose_id": 41,
+          "high_pose_id": 28
+        }
+      ],
+      "atlas_free_bytes": 13704,
+      "seeded_free_bytes": 11111,
+      "movie_free_bytes": {
+        "1": 6555,
+        "2": 6473,
+        "3": 7929
+      },
+      "fight_sha256": "c310f80768e60edfa73d98d40c72ef174ba09fd297dcf9adb363cbf7fe3ab821",
+      "movie_sha256": {
+        "1": "80d68269de4d894fd7709897c96a0be50c03f64dc0c4d0d4c3c0a4c285597509",
+        "2": "1ea01c9c34ce0d1bc833a5cf74afe41da44f114ab6dc5a314dc55d9a282ba750",
+        "3": "0584b28a57c5cc48574731e48a002504311e9206be43f605c7a0f8ebf6ec5151"
+      }
+    },
+    {
+      "match": 1,
+      "opponent": "Von Kaiser",
+      "old_poses": 32,
+      "new_poses": 38,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "combat",
+          "selector": 26,
+          "pose_id": 32,
+          "code": 23,
+          "step": 11,
+          "outcome": 2
+        },
+        {
+          "kind": "combat",
+          "selector": 20,
+          "pose_id": 33,
+          "code": 31,
+          "step": 2,
+          "outcome": 3
+        },
+        {
+          "kind": "combat",
+          "selector": 200,
+          "pose_id": 34,
+          "code": 31,
+          "step": 4,
+          "outcome": 3
+        },
+        {
+          "kind": "low_guard",
+          "selector": 192,
+          "pose_id": 35,
+          "high_pose_id": 23
+        },
+        {
+          "kind": "low_guard",
+          "selector": 194,
+          "pose_id": 36,
+          "high_pose_id": 24
+        },
+        {
+          "kind": "low_guard",
+          "selector": 196,
+          "pose_id": 37,
+          "high_pose_id": 22
+        }
+      ],
+      "atlas_free_bytes": 25832,
+      "seeded_free_bytes": 25832,
+      "movie_free_bytes": {
+        "1": 23693,
+        "2": 22206,
+        "3": 22206
+      },
+      "fight_sha256": "5741e92f63fe98aa5ba6ca12a8092cfdba87f541f7efdc2fe3e19c857cd017da",
+      "movie_sha256": {
+        "1": "61253da36192671789e724c54d20b06c86ba0d6fde6e8b5dc91f0d7fb1090a25",
+        "2": "18139030e952763788efc85e96ecf64849537b8bc99281515e9a4bf3224e682d",
+        "3": "45cd437eab1e88895f3719b05055876f246cbb94b067bbe870f38fdfebb0f832"
+      }
+    },
+    {
+      "match": 2,
+      "opponent": "Piston Honda 1",
+      "old_poses": 43,
+      "new_poses": 46,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "high_guard",
+          "selector": 193,
+          "pose_id": 43,
+          "low_pose_id": 35
+        },
+        {
+          "kind": "high_guard",
+          "selector": 195,
+          "pose_id": 44,
+          "low_pose_id": 38
+        },
+        {
+          "kind": "high_guard",
+          "selector": 197,
+          "pose_id": 45,
+          "low_pose_id": 37
+        }
+      ],
+      "atlas_free_bytes": 9282,
+      "seeded_free_bytes": 6758,
+      "movie_free_bytes": {
+        "1": 1537,
+        "2": 1536,
+        "3": 1536
+      },
+      "fight_sha256": "f9057b587307987f2415ef58d5aaa447714cae8343c1c082ace05481c54cc012",
+      "movie_sha256": {
+        "1": "d6587c146f1f41b14bc09ad690cc45e202befb98ec711a66df7d02f6e26f172b",
+        "2": "49b9dd53020d3608eefc4b8f42d9f086dd99536f21b3331392592590db8d5552",
+        "3": "8217a4bece3068a9c2fce5f33435dbe498b1bd498aa6a1d527e616be0885ee3a"
+      }
+    },
+    {
+      "match": 3,
+      "opponent": "Don Flamenco 1",
+      "old_poses": 39,
+      "new_poses": 44,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "combat",
+          "selector": 26,
+          "pose_id": 39,
+          "code": 21,
+          "step": 13,
+          "outcome": 3
+        },
+        {
+          "kind": "combat",
+          "selector": 64,
+          "pose_id": 40,
+          "code": 23,
+          "step": 10,
+          "outcome": 3
+        },
+        {
+          "kind": "low_guard",
+          "selector": 192,
+          "pose_id": 41,
+          "high_pose_id": 30
+        },
+        {
+          "kind": "low_guard",
+          "selector": 194,
+          "pose_id": 42,
+          "high_pose_id": 31
+        },
+        {
+          "kind": "low_guard",
+          "selector": 196,
+          "pose_id": 43,
+          "high_pose_id": 29
+        }
+      ],
+      "atlas_free_bytes": 23335,
+      "seeded_free_bytes": 23204,
+      "movie_free_bytes": {
+        "1": 18341,
+        "2": 19396,
+        "3": 19982
+      },
+      "fight_sha256": "c51fc654f8f75bd6ba571fb534e4b75892e66a07db37532029505f0d941b1535",
+      "movie_sha256": {
+        "1": "0f038e9367300ed72a56d27212aa9652b655bcaa27baa842062f1e3947e1977d",
+        "2": "8c9e69e0360ad273691136b8d2a2b17534997ae17d60f2b841514744dfb6ebec",
+        "3": "1c0f4165277cb65ee1b05cfb04392353b333abb400a04da63b9453f612893fd0"
+      }
+    },
+    {
+      "match": 5,
+      "opponent": "Great Tiger",
+      "old_poses": 41,
+      "new_poses": 44,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "low_guard",
+          "selector": 192,
+          "pose_id": 41,
+          "high_pose_id": 32
+        },
+        {
+          "kind": "low_guard",
+          "selector": 194,
+          "pose_id": 42,
+          "high_pose_id": 33
+        },
+        {
+          "kind": "low_guard",
+          "selector": 196,
+          "pose_id": 43,
+          "high_pose_id": 31
+        }
+      ],
+      "atlas_free_bytes": 19934,
+      "seeded_free_bytes": 19934,
+      "movie_free_bytes": {
+        "1": 16699,
+        "2": 16684,
+        "3": 16850
+      },
+      "fight_sha256": "a890c718794ebb57961156e0b514afa45c0300d043416fd0a3fb63162d68731b",
+      "movie_sha256": {
+        "1": "06d712884c0b04a883ce22ecb99425905d642e46c69be03ce3095271c6b17cdd",
+        "2": "c09f05f32e23a6012d5bc127f4186be50855c2f537611f63358ab0cb0213feb5",
+        "3": "fd1f3c0efd55d0f68b7128637756c6e81968377356e3aedab4e2bbe699fa2e91"
+      }
+    },
+    {
+      "match": 6,
+      "opponent": "Bald Bull 1",
+      "old_poses": 38,
+      "new_poses": 41,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "low_guard",
+          "selector": 192,
+          "pose_id": 38,
+          "high_pose_id": 31
+        },
+        {
+          "kind": "low_guard",
+          "selector": 194,
+          "pose_id": 39,
+          "high_pose_id": 32
+        },
+        {
+          "kind": "low_guard",
+          "selector": 196,
+          "pose_id": 40,
+          "high_pose_id": 30
+        }
+      ],
+      "atlas_free_bytes": 7598,
+      "seeded_free_bytes": 6648,
+      "movie_free_bytes": {
+        "1": 1537,
+        "2": 1536,
+        "3": 1536
+      },
+      "fight_sha256": "d769d3b00e4323577e6806638992e5410ab3d2e3484d261e0a64cdb197fd7698",
+      "movie_sha256": {
+        "1": "1f007d3266d065f5cad2d609f1e1234ee05beffd6961071439933912d7b6e333",
+        "2": "6cf72a47e5fe21b9e98f0b3f50e29bde39558e76d341fa96cc051fd8f4ce7119",
+        "3": "a7b47cf57435185e27c2492b6d392f783fcf1a2cc1c269c2f07a699f7f4a60f6"
+      }
+    },
+    {
+      "match": 7,
+      "opponent": "Piston Honda 2",
+      "old_poses": 42,
+      "new_poses": 46,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "combat",
+          "selector": 26,
+          "pose_id": 42,
+          "code": 21,
+          "step": 12,
+          "outcome": 3
+        },
+        {
+          "kind": "high_guard",
+          "selector": 193,
+          "pose_id": 43,
+          "low_pose_id": 34
+        },
+        {
+          "kind": "high_guard",
+          "selector": 195,
+          "pose_id": 44,
+          "low_pose_id": 37
+        },
+        {
+          "kind": "high_guard",
+          "selector": 197,
+          "pose_id": 45,
+          "low_pose_id": 36
+        }
+      ],
+      "atlas_free_bytes": 8054,
+      "seeded_free_bytes": 5530,
+      "movie_free_bytes": {
+        "1": 1537,
+        "2": 1536,
+        "3": 1536
+      },
+      "fight_sha256": "6551458104191ac6283a870bd4d7f709acc88303244345e26ae61f3ccff34304",
+      "movie_sha256": {
+        "1": "2407a6c8144b94ca1d54e1b46249cd1e2a1b6f195fbb492a9dab719170595106",
+        "2": "40ef32988eb71da39938bf4de78d1de052104d672f1b65787d45d05a37ed4365",
+        "3": "624c6cdfe1aa8605b50ff8ead591e6c873ae885ec3e0e11b0d03d0130559623a"
+      }
+    },
+    {
+      "match": 8,
+      "opponent": "Soda Popinski",
+      "old_poses": 40,
+      "new_poses": 46,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "combat",
+          "selector": 62,
+          "pose_id": 40,
+          "code": 21,
+          "step": 10,
+          "outcome": 3
+        },
+        {
+          "kind": "combat",
+          "selector": 72,
+          "pose_id": 41,
+          "code": 23,
+          "step": 6,
+          "outcome": 3
+        },
+        {
+          "kind": "combat",
+          "selector": 208,
+          "pose_id": 42,
+          "code": 22,
+          "step": 15,
+          "outcome": 3
+        },
+        {
+          "kind": "high_guard",
+          "selector": 193,
+          "pose_id": 43,
+          "low_pose_id": 31
+        },
+        {
+          "kind": "high_guard",
+          "selector": 195,
+          "pose_id": 44,
+          "low_pose_id": 34
+        },
+        {
+          "kind": "high_guard",
+          "selector": 197,
+          "pose_id": 45,
+          "low_pose_id": 33
+        }
+      ],
+      "atlas_free_bytes": 5457,
+      "seeded_free_bytes": 2963,
+      "movie_free_bytes": {
+        "1": 701,
+        "2": 1507,
+        "3": 1507
+      },
+      "fight_sha256": "4269d53505f8a411803a787b373a3053f5d302242a0243860ce64556993e466e",
+      "movie_sha256": {
+        "1": "5ea18d244e70a596d430a240f5fa71b5c773e563af1625a48523522171ec299d",
+        "2": "ffabe2f5f2e480621e269cc83bcb994c95d6869b42b1a00417540e0ed065913d",
+        "3": "5aa1b524b0a27acbd4671bdcf7b8885817cc9f0b460bca5753f445221eeeb5c2"
+      }
+    },
+    {
+      "match": 9,
+      "opponent": "Bald Bull 2",
+      "old_poses": 38,
+      "new_poses": 41,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "low_guard",
+          "selector": 192,
+          "pose_id": 38,
+          "high_pose_id": 31
+        },
+        {
+          "kind": "low_guard",
+          "selector": 194,
+          "pose_id": 39,
+          "high_pose_id": 32
+        },
+        {
+          "kind": "low_guard",
+          "selector": 196,
+          "pose_id": 40,
+          "high_pose_id": 30
+        }
+      ],
+      "atlas_free_bytes": 7358,
+      "seeded_free_bytes": 6408,
+      "movie_free_bytes": {
+        "1": 1537,
+        "2": 1536,
+        "3": 1536
+      },
+      "fight_sha256": "a90e3a8ebef06bd7eea35e943da7b8b6534cdf3370ae6da6cb808e3c3e7d60d7",
+      "movie_sha256": {
+        "1": "e976476cd506caaeb5b59423e86e6042dc58d91d900e7e74b5337c7ccf71cc88",
+        "2": "bf8c7fe84e8b5e8dd3bece89a7fe1228afde75be3d6125d4246e9b774db1bfc7",
+        "3": "b8f2121552295863e6deedb2036559d793c3c1d289dcd69f0819d6933a70546e"
+      }
+    },
+    {
+      "match": 10,
+      "opponent": "Don Flamenco 2",
+      "old_poses": 39,
+      "new_poses": 44,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "combat",
+          "selector": 26,
+          "pose_id": 39,
+          "code": 21,
+          "step": 13,
+          "outcome": 3
+        },
+        {
+          "kind": "combat",
+          "selector": 64,
+          "pose_id": 40,
+          "code": 23,
+          "step": 10,
+          "outcome": 3
+        },
+        {
+          "kind": "low_guard",
+          "selector": 192,
+          "pose_id": 41,
+          "high_pose_id": 30
+        },
+        {
+          "kind": "low_guard",
+          "selector": 194,
+          "pose_id": 42,
+          "high_pose_id": 31
+        },
+        {
+          "kind": "low_guard",
+          "selector": 196,
+          "pose_id": 43,
+          "high_pose_id": 29
+        }
+      ],
+      "atlas_free_bytes": 23971,
+      "seeded_free_bytes": 23971,
+      "movie_free_bytes": {
+        "1": 18522,
+        "2": 20749,
+        "3": 20749
+      },
+      "fight_sha256": "952e0ac22dc64ab7c9a34590284a999fca1b4dd1980040861ab628e1d3367a94",
+      "movie_sha256": {
+        "1": "e59b3618f099c099fe2cffd6616f9d8d70cd248dc25d37f7c1a2b11416a6b782",
+        "2": "067be7e9257b82488f70fcd5b6c49d4406a3832c46f0463988993a853fd32c3c",
+        "3": "be74a8e636b426fcf4a7eca5171ba309064b3d78364c7d5be1869ea01c3c92c6"
+      }
+    },
+    {
+      "match": 11,
+      "opponent": "Mr. Sandman",
+      "old_poses": 41,
+      "new_poses": 44,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "combat_swap",
+          "selector": 26,
+          "pose_id": 16,
+          "replaced_selector": 24,
+          "remapped_to_selector": 22,
+          "code": 21,
+          "step": 12,
+          "outcome": 3
+        },
+        {
+          "kind": "combat_swap",
+          "selector": 62,
+          "pose_id": 25,
+          "replaced_selector": 60,
+          "remapped_to_selector": 64,
+          "code": 28,
+          "step": 12,
+          "outcome": 3
+        },
+        {
+          "kind": "low_guard",
+          "selector": 192,
+          "pose_id": 41,
+          "high_pose_id": 34
+        },
+        {
+          "kind": "low_guard",
+          "selector": 194,
+          "pose_id": 42,
+          "high_pose_id": 35
+        },
+        {
+          "kind": "low_guard",
+          "selector": 196,
+          "pose_id": 43,
+          "high_pose_id": 33
+        }
+      ],
+      "atlas_free_bytes": 3007,
+      "seeded_free_bytes": 1399,
+      "movie_free_bytes": {
+        "1": 1537,
+        "2": 805,
+        "3": 1321
+      },
+      "fight_sha256": "1d5b9e75c70c108a3e94706d08f395a3600817d944c8e9ef505a1d58828fde2c",
+      "movie_sha256": {
+        "1": "a2d812f83463d0431a4224239bd8d001160549a2df4f7d4d6cc7ee37aaed53aa",
+        "2": "d0d92466460ecdf6b69f0984573438626fea65871492260c95cce4d1b03f00fe",
+        "3": "2d5d4bb6b282aa08b461b91dc71d7dc7e4fb1f35b7a1e6288b3a80b3ee8e352c"
+      }
+    },
+    {
+      "match": 12,
+      "opponent": "Super Macho Man",
+      "old_poses": 39,
+      "new_poses": 45,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "combat",
+          "selector": 80,
+          "pose_id": 39,
+          "code": 24,
+          "step": 6,
+          "outcome": 3
+        },
+        {
+          "kind": "combat",
+          "selector": 88,
+          "pose_id": 40,
+          "code": 25,
+          "step": 23,
+          "outcome": 3
+        },
+        {
+          "kind": "combat",
+          "selector": 90,
+          "pose_id": 41,
+          "code": 25,
+          "step": 25,
+          "outcome": 3
+        },
+        {
+          "kind": "high_guard",
+          "selector": 193,
+          "pose_id": 42,
+          "low_pose_id": 30
+        },
+        {
+          "kind": "high_guard",
+          "selector": 195,
+          "pose_id": 43,
+          "low_pose_id": 33
+        },
+        {
+          "kind": "high_guard",
+          "selector": 197,
+          "pose_id": 44,
+          "low_pose_id": 32
+        }
+      ],
+      "atlas_free_bytes": 3253,
+      "seeded_free_bytes": 1282,
+      "movie_free_bytes": {
+        "1": 1027,
+        "2": 1536,
+        "3": 1536
+      },
+      "fight_sha256": "02fdda88b375ae7af5c1cb1be85ceb77743fcafe500ad588899f67f0b97c297a",
+      "movie_sha256": {
+        "1": "6a5f99fec5b7f764f7bdeb165e22c69129676b26efcb7d60587d4ac267ebb4fe",
+        "2": "f01d3adf80b5fa555c1b82d9b564477651757b3d22fc546ba4557fab74e27b89",
+        "3": "563eff9648fc29dbd0db56a495a63741ea565ebdc2c9528af60f1137e9bbc4b8"
+      }
+    },
+    {
+      "match": 13,
+      "opponent": "Mike Tyson",
+      "old_poses": 43,
+      "new_poses": 46,
+      "include_guard": true,
+      "added": [
+        {
+          "kind": "high_guard",
+          "selector": 193,
+          "pose_id": 43,
+          "low_pose_id": 35
+        },
+        {
+          "kind": "high_guard",
+          "selector": 195,
+          "pose_id": 44,
+          "low_pose_id": 38
+        },
+        {
+          "kind": "high_guard",
+          "selector": 197,
+          "pose_id": 45,
+          "low_pose_id": 37
+        }
+      ],
+      "atlas_free_bytes": 6569,
+      "seeded_free_bytes": 4179,
+      "movie_free_bytes": {
+        "1": 1537,
+        "2": 1537,
+        "3": 1537
+      },
+      "fight_sha256": "d823248273fa4dcf24ff5177c4d2d9290a9e62646286254d14f13161b22e99ef",
+      "movie_sha256": {
+        "1": "4da53ada98be77b62ad989bbd53a3e4c4b19efae5e61704f0e0c89d22eb4fb83",
+        "2": "32a01f008f6fa73b0167dec55c4cebc2c8ba876b3115d6b273ceb57c1c73e7ec",
+        "3": "d5c05c8c0c10ab9ec5b468db8f576bb04edd5d015abf0589207926865c0bf2a5"
+      }
+    }
+  ]
+}

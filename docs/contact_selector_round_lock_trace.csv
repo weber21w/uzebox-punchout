@@ -1,0 +1,11 @@
+case,frame,round_phase,normal_logic_allowed,fight_active,before_36,before_37,after_36,after_37,selected_action_set,event
+v48_stale_selector_on_round_lock,0,opponent_count,0,0,02,00,02,00,FF,stale
+v48_stale_selector_on_round_lock,1,opponent_count,0,0,02,00,02,00,FF,stale
+v48_stale_selector_on_round_lock,2,opponent_count,0,0,02,00,02,00,FF,stale
+v48_stale_selector_on_round_lock,3,opponent_count,0,0,02,00,02,00,FF,stale
+v48_stale_selector_on_round_lock,4,fight,1,1,02,00,80,00,07,stale_selector_consumed
+v49_clear_selector_on_round_lock,0,opponent_count,0,0,02,00,00,00,FF,cleared
+v49_clear_selector_on_round_lock,1,opponent_count,0,0,00,00,00,00,FF,idle
+v49_clear_selector_on_round_lock,2,opponent_count,0,0,00,00,00,00,FF,idle
+v49_clear_selector_on_round_lock,3,opponent_count,0,0,00,00,00,00,FF,idle
+v49_clear_selector_on_round_lock,4,fight,1,1,00,00,00,00,FF,idle

@@ -1,0 +1,32 @@
+Punch-Out!! Rev-A ordered live-fight stream/OAM extraction
+proven frame-code bindings: 167
+complete baseline command cycles: 164
+baseline-state-dependent stops: 3
+ordered command dispatches: 1412
+graphics-writing dispatches: 940
+selector-map-validated graphics-writing dispatches: 939
+baseline out-of-map renderer returns: 1
+unique exact OAM + FE-bank states including reset: 489
+validated dispatches setting low-table FE CHR bank: 435
+validated dispatches preserving low-table FE CHR bank: 504
+distinct validated low-table FE CHR banks: 25
+validated low-table FE bank values: $05, $08, $09, $0A, $0B, $0C, $0D, $0E, $0F, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $1A, $1B, $1C, $1D, $1E, $1F
+maximum dispatches in one trace: 28
+
+Graphics-writing dispatches by $C890 family:
+  family0_full: 477
+  family1_relative: 63
+  family2_relative: 400
+
+Method:
+  Reset/profile RAM + reset OAM -> repeated original $C550 dispatches.
+  Every nonzero $A0 immediately invokes original $C890 on persistent OAM.
+  Persistent $A9/$69 FE-bank shadows are committed with each OAM state.
+  A trace ends before re-executing its first repeated ($94/$95,$93) cursor.
+  $92 delays are recorded, not expanded into elapsed display frames.
+  Live-combat RAM remains at the deterministic reset/profile baseline.
+
+Baseline-state-dependent stops:
+  Mike Tyson frame $1B stream $8DAE: $C550: unsupported 00 at 0000
+  Piston Honda 1 frame $1B stream $8DAE: $C890: timeout
+  Piston Honda 2 frame $1B stream $8DAE: $C890: timeout

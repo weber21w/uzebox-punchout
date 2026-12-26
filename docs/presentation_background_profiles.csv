@@ -1,0 +1,17 @@
+profile_index,asset_alias_of,background_table_ptr,selector_1_ptr,selector_2_ptr,selector_3_ptr,selector_1_writes,selector_2_writes,selector_3_writes,total_writes,unique_final_addresses,visible_tile_count,bbox_x0,bbox_y0,bbox_x1,bbox_y1,low_fe_chr_bank,sha1_12,notes
+0x00,0x00,0x8C88,0x8C92,0x8C98,0x8C9E,19,3,9,31,28,28,160,40,231,127,0x05,e45b56fe8b79,canonical background asset
+0x01,0x01,0x8BBA,0x8BC4,0x8BCA,0x8BD0,21,4,11,36,32,32,160,32,239,119,0x06,c301fc7cf284,canonical background asset
+0x02,0x02,0x8AC9,0x8AD3,0x0000,0x8AD9,54,0,10,64,64,64,160,40,239,127,0x06,c61f985548b1,canonical background asset
+0x03,0x03,0x89EF,0x89F9,0x89FF,0x8A05,19,2,10,31,29,29,160,40,239,119,0x06,ef9aaca495d5,canonical background asset
+0x04,0x04,0x88E2,0x88EC,0x88F2,0x88F8,52,3,10,65,62,62,168,32,231,127,0x05,dfb650c28012,canonical background asset
+0x05,0x05,0x8800,0x880A,0x8810,0x8816,50,3,9,62,59,59,160,40,239,127,0x05,fa02bd7b5d3a,canonical background asset
+0x06,0x06,0x871F,0x8729,0x872F,0x8732,51,0,10,61,61,61,160,40,239,127,0x05,73465f1c0e7a,canonical background asset
+0x07,0x07,0x862F,0x8639,0x863F,0x8642,50,0,14,64,64,64,160,32,239,127,0x05,ad961ae203d5,canonical background asset
+0x08,0x08,0x8526,0x8530,0x8536,0x853C,45,2,12,59,57,57,160,32,239,127,0x07,ec81009717be,canonical background asset
+0x09,0x09,0x841B,0x8425,0x842B,0x842E,100,0,10,110,110,110,160,40,239,127,0x08,ae2c45debf81,canonical background asset
+0x0A,0x0A,0x832F,0x8339,0x833F,0x8345,44,1,11,56,55,55,160,32,239,127,0x07,0d7a7452203b,canonical background asset
+0x0B,0x04,0x88E2,0x88EC,0x88F2,0x88F8,52,3,10,65,62,62,168,32,231,127,0x05,dfb650c28012,setup variant sharing canonical background asset
+0x0C,0x05,0x8800,0x880A,0x8810,0x8816,50,3,9,62,59,59,160,40,239,127,0x05,fa02bd7b5d3a,setup variant sharing canonical background asset
+0x0D,0x06,0x871F,0x8729,0x872F,0x8732,51,0,10,61,61,61,160,40,239,127,0x05,73465f1c0e7a,setup variant sharing canonical background asset
+0x0E,0x08,0x8526,0x8530,0x8536,0x853C,45,2,12,59,57,57,160,32,239,127,0x07,ec81009717be,setup variant sharing canonical background asset
+0x0F,0x0A,0x832F,0x8339,0x833F,0x8345,44,1,11,56,55,55,160,32,239,127,0x07,0d7a7452203b,setup variant sharing canonical background asset

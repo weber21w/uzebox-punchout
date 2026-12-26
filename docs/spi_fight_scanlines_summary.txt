@@ -1,0 +1,54 @@
+Punch-Out SPI fight scanline structural compiler
+=================================================
+
+OAM states compiled: 489
+Visible scanlines per state: 224
+NES horizontal source crop: x=8..247 -> 240 pixels
+Hardware sprite evaluation: OAM 0..63, first 8 in-range entries
+MMC2 latch-control OAM entries: 0..2 (count toward first-eight, never emitted)
+
+Correctness correction from v103:
+  state/scanline combinations changed by evaluating OAM 0..2 before filtering: 2183 / 109536
+  This changes which visible sprite is eighth on those lines; it does not increase the eight-sprite hardware bound.
+
+Total emitted structural records: 195226
+Maximum emitted records on one line: 8
+Compressed sequential stream bytes: 815517
+Largest one-state stream: 3622 bytes
+POSL file bytes including 16-byte/state directory: 823365
+
+Hardware-selected slot occupancy across all state/lines:
+  0: 65393
+  1: 3604
+  2: 8995
+  3: 2130
+  4: 2369
+  5: 7525
+  6: 3779
+  7: 3617
+  8: 12124
+
+Emitted visible-record occupancy after latch filtering/crop:
+  0: 76009
+  1: 930
+  2: 1425
+  3: 2426
+  4: 2022
+  5: 7536
+  6: 5460
+  7: 4184
+  8: 9544
+
+Stream encoding:
+  0x01..0x08  record count for one nonblank scanline; followed by count * 4 bytes
+  0x80..0xFF  run of 1..128 blank scanlines
+
+Structural four-byte record:
+  source_x, raw_attr, tile, vertically-resolved_row
+
+Intended final raster four-byte record:
+  destination_x, palette/priority flags, 2bpp plane0 row, 2bpp plane1 row
+
+The structural form intentionally has the same record width as the final pixel form,
+so stream size and SPI byte-rate measurements remain representative without embedding
+the original ROM's CHR graphics in this source package.

@@ -1,0 +1,5 @@
+case,hit_kind,v75_result,v75_queued_contact,v75_queued_hit_kind,v75_cf,v75_03c3,v76_result,v76_queued_contact,v76_queued_hit_kind,v76_cf,v76_03c3,v76_drop_hit_kind,v76_drop_contact
+valid_body,00,01,20,00,01,01,01,20,00,01,01,FF,00
+valid_counter,02,01,60,02,01,01,01,60,02,01,01,FF,00
+bad_04,04,01,20,04,01,01,12,00,FF,00,00,04,00
+bad_ff,FF,01,20,FF,01,01,12,00,FF,00,00,FF,00

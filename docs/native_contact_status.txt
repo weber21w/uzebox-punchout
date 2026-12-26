@@ -1,0 +1,70 @@
+Native contact arbitration and fight callbacks - 2026-10-09
+
+Implemented src/PunchOutNativeContact.c/.h:
+- Bank $07:$805D contact dispatcher: incoming/outgoing punches, blocked hits,
+  dodge/duck results, simultaneous hits, exhaustion recovery, damage staging,
+  combo finish/continuation, special knockdowns, score and star requests.
+- Fixed-bank $B3A3 combo initialization and $B3EB combo stream continuation.
+- Fixed-bank $B2EB referee/knockdown setup, including Mac's recovery thresholds,
+  opponent refill/get-up tables, third-knockdown behavior and special states.
+- $8550 freeze callback sets native action-state gates and invokes the actual
+  referee translation. Mapper callbacks preserve RAM $0D on return to bank 7.
+
+This uses the previously verified PunchOutNativeRewards helpers. It preserves
+native quirks: a blocked incoming punch can damage Mac; $819E overwrites damage
+with zero on one simultaneous-hit path; byte arithmetic and RNG carry affect
+recovery; star award requests remain separate from their animation/commit.
+
+Memory/data contract:
+Caller supplies the existing $800-byte NES RAM array, not another allocation.
+The required PO_ContactRead callback resolves original table bytes by fight
+bank and CPU address. RAM/mirrors are read internally. This leaves flash/SPI
+placement to the eventual table adapter; it does not embed the whole NES ROM.
+Original table ranges and pointers must be valid. A 256-command guard reports
+PO_CONTACT_LIMIT on a malformed looping combo stream. Invalid API arguments
+return PO_CONTACT_BAD_MEMORY before mutation. Limits are not rollback points.
+
+Validation: tools/test_native_contact_rom.py
+23,033 differential cases against actual supplied-ROM instruction execution:
+  $805D: 13,252; $B3A3: 3,036; $B3EB: 1,661; $B2EB: 5,084.
+All $800 RAM bytes compared except the hardware stack ($100-$1FF), plus native
+C success results. The reference bus implements $AFFF bank switching and runs
+the original fixed-bank callbacks; none of those callbacks is stubbed.
+Fixtures include RAM tables and reads from all six original fight ROM banks,
+4,096 star RNG combinations, health/defense boundaries, all high-bit combo
+markers, byte sweeps, offset wrapping, special and forced knockdowns.
+All 406 dispatcher instruction addresses are exercised, with an enforced
+coverage assertion. This is instruction coverage, not exhaustive path/state
+coverage. Tests also check invalid arguments and the malformed-loop guard.
+Host and AVR compilation pass -Wall -Wextra -Werror.
+Reports: default/native-contact/validation.json, coverage.json, budget.json.
+
+AVR-GCC 7.3.0 object footprint: 3,380 bytes of code, zero added static RAM.
+Excludes reward helpers, table reader/data, final link helpers, LTO and stack.
+This is NOT a final-game flash delta. Existing provisional contact/reward code
+must be replaced when integrating; do not layer both paths into gameplay.
+
+Reproduce from default/:
+  make native-contact-test HOST_CC=C:/mingw32/bin/gcc.exe
+  make native-contact-budget
+PYTHON and AVR_BIN can select local tool installations.
+
+Integration status:
+The module is in the root source list; newer builders discover PunchOut*.c.
+No live-core calls were changed. PUNCHOUT.UZE, SCREENS.UZE and CORETEST.UZE
+remain byte-for-byte unchanged. Native input, Mac sequencing, contact and
+reward stages are separately verified; full native fight scheduling is not.
+
+Next: connect the compact original-table reader, native scheduler gates and
+opponent update order, replacing MacActionVM/FightHitRules/provisional rewards
+together. Validate complete Glass Joe frame sequences before all matchups.
+Preserve $58 handshakes, pending/current/display state, and renderer dirty-flag
+acknowledgments. Mac pose-table resolution ($8280), original fighter rendering,
+audio, title/result integration and the combined flash/stack budget remain.
+These tests establish functional behavior, not NES/video cycle timing or
+complete bout parity.
+
+Follow-up: native clock/reward/input ordering, Mac sequencing/pose resolution
+and active-fight completion gates are connected and jointly ROM-tested.
+See docs/native_fight_stages_status.txt. Native opponent/referee scheduling
+and the contact table-reader adapter remain before live fight replacement.

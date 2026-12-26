@@ -1,0 +1,33 @@
+Punch-Out!! Rev-A opponent-presentation background extraction
+profiles: 16
+canonical asset groups: 11
+total exact PPU writes across all profiles: 942
+canonical final visible tile range: 28-110
+canonical profiles with non-null optional selector 2: 00, 01, 03, 04, 05, 06, 07, 08, 09, 0A
+
+Confirmed path:
+  profile +$00 -> selector pointer table
+  $BD1B selector 1
+  $BD20 selector 2 only when $03D1 >= 2
+  $BD2C selector 3
+  $C105/$C140-$C247 compressed PPU command interpreter
+
+Rendering notes:
+  profile tiles use initial low/FE $C000 CHR bank
+  profile patch $3F0D-$3F0F supplies BG palette 3 colors 1-3
+  common presentation backdrop/frame and universal color are outside +$00
+  private previews therefore keep color zero transparent/checkerboard
+  all three selectors are applied in previews; selector 2 is conditional in-game
+
+Canonical groups:
+  00: ptr $8C88; selector ptrs $8C92/$8C98/$8C9E; writes 19/3/9; final 28; bbox (160, 40, 231, 127); low/FE CHR 05
+  01: ptr $8BBA; selector ptrs $8BC4/$8BCA/$8BD0; writes 21/4/11; final 32; bbox (160, 32, 239, 119); low/FE CHR 06
+  02: ptr $8AC9; selector ptrs $8AD3/$0000/$8AD9; writes 54/0/10; final 64; bbox (160, 40, 239, 127); low/FE CHR 06
+  03: ptr $89EF; selector ptrs $89F9/$89FF/$8A05; writes 19/2/10; final 29; bbox (160, 40, 239, 119); low/FE CHR 06
+  04: ptr $88E2; selector ptrs $88EC/$88F2/$88F8; writes 52/3/10; final 62; bbox (168, 32, 231, 127); low/FE CHR 05
+  05: ptr $8800; selector ptrs $880A/$8810/$8816; writes 50/3/9; final 59; bbox (160, 40, 239, 127); low/FE CHR 05
+  06: ptr $871F; selector ptrs $8729/$872F/$8732; writes 51/0/10; final 61; bbox (160, 40, 239, 127); low/FE CHR 05
+  07: ptr $862F; selector ptrs $8639/$863F/$8642; writes 50/0/14; final 64; bbox (160, 32, 239, 127); low/FE CHR 05
+  08: ptr $8526; selector ptrs $8530/$8536/$853C; writes 45/2/12; final 57; bbox (160, 32, 239, 127); low/FE CHR 07
+  09: ptr $841B; selector ptrs $8425/$842B/$842E; writes 100/0/10; final 110; bbox (160, 40, 239, 127); low/FE CHR 08
+  0A: ptr $832F; selector ptrs $8339/$833F/$8345; writes 44/1/11; final 55; bbox (160, 32, 239, 127); low/FE CHR 07

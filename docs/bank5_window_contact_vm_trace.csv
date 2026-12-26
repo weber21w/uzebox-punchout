@@ -1,0 +1,44 @@
+opponent,matchup,frame_code,window,action,flags,avoid_rule,damage
+Piston Honda 2,20,01,idle,idle,body_open,base,base
+Piston Honda 2,20,02,recover,idle,body+head_open,base,base
+Piston Honda 2,20,10,tell,tell,major_tell counter_star body+head_open,base,base
+Piston Honda 2,20,15,attack,jab,can_hit_mac,base,Honda:4/6 Tyson:8
+Piston Honda 2,20,16,attack,jab,can_hit_mac,base,Honda:4/6 Tyson:8
+Piston Honda 2,20,17,attack,hook,can_hit_mac,base,Honda:6/8 Tyson:12
+Piston Honda 2,20,18,attack,hook,can_hit_mac,base,Honda:6/8 Tyson:12
+Piston Honda 2,20,19,heavy,uppercut,can_hit_mac major_tell,duck,10
+Piston Honda 2,20,1A,rush,special,can_hit_mac major_tell rush,block_or_side_dodge,12
+Piston Honda 2,20,1B,rush,special,can_hit_mac major_tell rush,block_or_side_dodge,12
+Piston Honda 2,20,1C,unknown,idle,body_open provisional,base,base
+Piston Honda 2,20,1D,unknown,idle,body_open provisional,base,base
+Piston Honda 2,20,40,tell,tell,major_tell counter_star body+head_open,base,base
+Piston Honda 2,20,41,recover,idle,body+head_open,base,base
+Piston Honda 1,30,01,idle,idle,body_open,base,base
+Piston Honda 1,30,02,recover,idle,body+head_open,base,base
+Piston Honda 1,30,10,tell,tell,major_tell counter_star body+head_open,base,base
+Piston Honda 1,30,15,attack,jab,can_hit_mac,base,Honda:4/6 Tyson:8
+Piston Honda 1,30,16,attack,jab,can_hit_mac,base,Honda:4/6 Tyson:8
+Piston Honda 1,30,17,attack,hook,can_hit_mac,base,Honda:6/8 Tyson:12
+Piston Honda 1,30,18,attack,hook,can_hit_mac,base,Honda:6/8 Tyson:12
+Piston Honda 1,30,19,heavy,uppercut,can_hit_mac major_tell,duck,10
+Piston Honda 1,30,1A,rush,special,can_hit_mac major_tell rush,block_or_side_dodge,12
+Piston Honda 1,30,1B,rush,special,can_hit_mac major_tell rush,block_or_side_dodge,12
+Piston Honda 1,30,1C,unknown,idle,body_open provisional,base,base
+Piston Honda 1,30,1D,unknown,idle,body_open provisional,base,base
+Piston Honda 1,30,40,tell,tell,major_tell counter_star body+head_open,base,base
+Piston Honda 1,30,41,recover,idle,body+head_open,base,base
+Mike Tyson / Mr. Dream,40,01,idle,idle,body_open,base,base
+Mike Tyson / Mr. Dream,40,02,recover,idle,body+head_open,base,base
+Mike Tyson / Mr. Dream,40,10,tell,tell,major_tell counter_star body+head_open,base,base
+Mike Tyson / Mr. Dream,40,11,unknown,idle,body_open provisional,base,base
+Mike Tyson / Mr. Dream,40,15,attack,jab,can_hit_mac,base,Honda:4/6 Tyson:8
+Mike Tyson / Mr. Dream,40,16,attack,jab,can_hit_mac,base,Honda:4/6 Tyson:8
+Mike Tyson / Mr. Dream,40,17,attack,hook,can_hit_mac,base,Honda:6/8 Tyson:12
+Mike Tyson / Mr. Dream,40,18,attack,hook,can_hit_mac,base,Honda:6/8 Tyson:12
+Mike Tyson / Mr. Dream,40,19,heavy,uppercut,can_hit_mac major_tell,duck,14
+Mike Tyson / Mr. Dream,40,1A,heavy,uppercut,can_hit_mac major_tell,duck,14
+Mike Tyson / Mr. Dream,40,1B,special,special,can_hit_mac major_tell rush,side_dodge,18
+Mike Tyson / Mr. Dream,40,1C,special,special,can_hit_mac major_tell rush,side_dodge,18
+Mike Tyson / Mr. Dream,40,1D,special,special,can_hit_mac major_tell rush,side_dodge,18
+Mike Tyson / Mr. Dream,40,40,tell,tell,major_tell counter_star body+head_open,base,base
+Mike Tyson / Mr. Dream,40,41,recover,idle,body+head_open,base,base

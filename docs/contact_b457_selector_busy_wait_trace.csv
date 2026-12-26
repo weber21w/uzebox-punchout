@@ -1,0 +1,6 @@
+case,initial_36,v78_result,v78_36,v78_03c3,v79_result,v79_36,v79_03c3
+idle_selector_allows_completion,00,02,02,00,02,02,00
+pending_whiff_held,08,02,02,00,15,08,01
+pending_hit_held,02,02,02,00,15,02,01
+locked_selector_allows_completion,80,02,02,00,02,02,00
+locked_hit_selector_allows_completion,82,02,02,00,02,02,00

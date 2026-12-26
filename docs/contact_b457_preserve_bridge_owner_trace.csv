@@ -1,0 +1,6 @@
+case,bridge_state_before_mac_hit,v80_result,v80_36,v80_39,v80_90,v80_bridge_owned,v80_bridge_flags36,v81_result,v81_36,v81_39,v81_90,v81_bridge_owned,v81_bridge_flags36,v81_note
+mac_hit_while_whiff_bridge_pending,pending_whiff,01,08,01,01,00,00,01,08,01,01,01,08,preserved_live_bridge_owner
+mac_hit_while_hit_bridge_pending,pending_hit,01,02,01,01,00,00,01,02,01,01,01,02,preserved_live_bridge_owner
+mac_hit_after_old_bridge_locked,locked_old_bridge,01,80,01,01,00,00,01,80,01,01,00,00,ownership_clear_or_absent
+mac_hit_after_old_bridge_replaced,replaced_old_bridge,01,04,01,01,00,00,01,04,01,01,00,00,ownership_clear_or_absent
+mac_hit_without_bridge,no_bridge,01,00,00,00,00,00,01,00,00,00,00,00,ownership_clear_or_absent

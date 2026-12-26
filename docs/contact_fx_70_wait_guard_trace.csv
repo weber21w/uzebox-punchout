@@ -1,0 +1,7 @@
+case,scenario,before_60,before_61,before_70,wait_debug70,wait_write_state,after_wait_60,after_wait_61,after_wait_70,fx,consume_result,after_consume_60,after_consume_61,after_consume_70,state
+v59_direct_70_write,armed_mac_fx_then_wait_code_47,81,48,48,47,wrote_debug70,81,48,47,00,0D,00,00,00,stale_clear_no_fx
+v59_direct_70_write,armed_opponent_fx_then_wait_code_3a,81,49,49,3A,wrote_debug70,81,49,3A,00,0D,00,00,00,stale_clear_no_fx
+v59_direct_70_write,idle_debug70_write,00,00,00,47,wrote_debug70,00,00,47,00,0D,00,00,00,stale_clear_no_fx
+v60_guard_70_when_fx_busy,armed_mac_fx_then_wait_code_47,81,48,48,47,preserved_fx_latch70,81,48,48,01,08,00,00,00,mac_fx_delivered
+v60_guard_70_when_fx_busy,armed_opponent_fx_then_wait_code_3a,81,49,49,3A,preserved_fx_latch70,81,49,49,02,08,00,00,00,opponent_fx_delivered
+v60_guard_70_when_fx_busy,idle_debug70_write,00,00,00,47,wrote_debug70,00,00,47,00,0D,00,00,00,stale_clear_no_fx

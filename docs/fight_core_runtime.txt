@@ -1,0 +1,67 @@
+Fight core runtime integration â€” 2026-10-09
+
+Build: default/CORETEST.UZE (standalone, no SPI RAM/resources required).
+Source: src/FightCoreDemo.c
+Builder: tools/build_fight_core_demo.py
+Validation: tools/test_fight_core_demo.py, default/core-test/validation.json
+
+This is a runnable integration/test HUD for the existing provisional fight
+core. It is not the final graphical game. Original enemy/Mac graphics,
+title/result screens, sound, and EEPROM progression are not linked here.
+PUNCHOUT.UZE remains the animated graphics demo; SCREENS.UZE remains the
+separate title/result/Continue preview. Both are unchanged.
+
+240 x 224 pixels, stock mode 3, zero sprites and zero RAM tiles, ROM-derived
+font in flash. The full compact render interface is observed through a
+compiler memory barrier so LTO cannot discard its unused HUD fields.
+All fourteen regular matches are selectable in this practice harness.
+No EEPROM unlock writes are made from provisional gameplay.
+
+Controls (standard SNES Uzebox mapping):
+Menu: Up/Down select opponent, Start starts, ends clamp at match 0 and 13.
+Fight: A right punch, B left punch, Up modifies to a high punch,
+Left/Right dodge, Start star punch, Select returns to practice selection.
+Down retains the provisional core's duck action, not the original NES block.
+Mac controls/timers/hit windows still use PunchOutMacActionVM. The separately
+ROM-verified PunchOutInput module is not yet wired into gameplay; it needs
+the native Mac animation sequencer first. This test does not establish NES
+frame parity or accurate full-bout progression.
+
+Final measured budget, AVR-GCC 7.3.0 with -Os -mcall-prologues -flto:
+Flash: 59,620 / 61,440 bytes (1,820 free).
+Static SRAM: 3,427 / 4,096 bytes (669 before stack).
+Observed minimum untouched stack gap: 568 bytes across the test suite.
+Do not interpret either margin as enough for the original sprite renderer:
+its command/line buffers exceed what remains. A new compact renderer and
+shared screen/game memory arrangement are still required. Audio is absent,
+so this is not proof that the eventual audio/display workload fits.
+
+The null mixer defaults in this checkout take 141 HSYNC / 76 early-return
+cycles, despite declared 135 / 68 budgets. The builder sets only local flags
+NULL_MIXER_SYNC0_WAIT=54 and NULL_MIXER_HSYNC_WAIT=64, giving the declared
+costs including RET. This corrected a measured six-cycle active-line overrun.
+No shared kernel files were changed.
+
+Emulator validation:
+- All fourteen launch/return paths, plus both menu endpoints.
+- A right-body-punch and left dodge from fresh neutral starts.
+- 360 input-driven frames per opponent, 5,040 total, no missed video ticks.
+- Health changes and knockdown states exercised during that sweep.
+- 216 active scanlines checked: 1,820 clocks, zero overruns.
+- Stack canary starts after static data; minimum untouched gap 568 bytes.
+- EEPROM identical before and after test.
+- Hardware not tested; six-second sweeps are not complete-bout validation.
+
+Reproduce from default/:
+  make core-test
+  make core-test-check
+The check requires a separate CUzeBox API instance on port 19001.
+For another port invoke tools/test_fight_core_demo.py --port <port>.
+
+Next integration work: translate/validate native Mac action sequencing and
+replace the provisional input/action path, then develop the renderer that
+fits alongside the measured core. Do not route SCREENS.UZE into this HUD as
+though it were the finished game or save progression from practice results.
+
+Follow-up: native Mac command sequencing is now implemented separately; see
+docs/mac_sequence_status.txt. CORETEST still uses the provisional Mac VM.

@@ -1,0 +1,64 @@
+{
+  "match": 12,
+  "opponent": "Super Macho Man",
+  "old_poses": 39,
+  "new_poses": 45,
+  "include_guard": true,
+  "added": [
+    {
+      "kind": "combat",
+      "selector": 80,
+      "pose_id": 39,
+      "code": 24,
+      "step": 6,
+      "outcome": 3
+    },
+    {
+      "kind": "combat",
+      "selector": 88,
+      "pose_id": 40,
+      "code": 25,
+      "step": 23,
+      "outcome": 3
+    },
+    {
+      "kind": "combat",
+      "selector": 90,
+      "pose_id": 41,
+      "code": 25,
+      "step": 25,
+      "outcome": 3
+    },
+    {
+      "kind": "high_guard",
+      "selector": 193,
+      "pose_id": 42,
+      "low_pose_id": 30
+    },
+    {
+      "kind": "high_guard",
+      "selector": 195,
+      "pose_id": 43,
+      "low_pose_id": 33
+    },
+    {
+      "kind": "high_guard",
+      "selector": 197,
+      "pose_id": 44,
+      "low_pose_id": 32
+    }
+  ],
+  "atlas_free_bytes": 3253,
+  "seeded_free_bytes": 1282,
+  "movie_free_bytes": {
+    "1": 1027,
+    "2": 1536,
+    "3": 1536
+  },
+  "fight_sha256": "02fdda88b375ae7af5c1cb1be85ceb77743fcafe500ad588899f67f0b97c297a",
+  "movie_sha256": {
+    "1": "6a5f99fec5b7f764f7bdeb165e22c69129676b26efcb7d60587d4ac267ebb4fe",
+    "2": "f01d3adf80b5fa555c1b82d9b564477651757b3d22fc546ba4557fab74e27b89",
+    "3": "563eff9648fc29dbd0db56a495a63741ea565ebdc2c9528af60f1137e9bbc4b8"
+  }
+}

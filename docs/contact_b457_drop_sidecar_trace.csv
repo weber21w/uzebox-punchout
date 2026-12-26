@@ -1,0 +1,4 @@
+case,active_contact,dropped_contact,v67_last_contact_byte,v67_last_hit_kind,v67_drop_sidecar,v68_last_contact_byte,v68_last_hit_kind,v68_drop_contact_byte,v68_drop_hit_kind,v68_result
+head_then_counter,10,60,60,02,none,10,01,60,02,0E
+body_then_star,20,30,30,03,none,20,00,30,03,0E
+star_then_head,30,10,10,01,none,30,03,10,01,0E

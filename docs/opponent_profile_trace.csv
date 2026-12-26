@@ -1,0 +1,25 @@
+raw_match,name,body_bank,matchup,canonical,profile_id,script,status
+00,Glass Joe,00,00,00,00,BANK0_VM,decoded
+01,Von Kaiser,02,00,01,20,BANK2_VM,decoded-bank2
+02,Piston Honda 1,05,30,02,51,BANK5_VM,decoded-bank5
+03,Don Flamenco 1,00,10,03,01,BANK0_VM,decoded
+04,King Hippo,01,00,04,10,BANK1_VM,decoded-bank1
+05,Great Tiger,02,10,05,21,BANK2_VM,decoded-bank2
+06,Bald Bull 1,03,30,06,33,BANK3_VM,decoded-bank3
+07,Piston Honda 2,05,20,07,50,BANK5_VM,decoded-bank5
+08,Soda Popinski,04,10,08,40,BANK4_VM,decoded-bank4
+09,Bald Bull 2,03,20,09,32,BANK3_VM,decoded-bank3
+0A,Don Flamenco 2,00,20,0A,02,BANK0_VM,decoded
+0B,Mr. Sandman,03,10,0B,31,BANK3_VM,decoded-bank3
+0C,Super Macho Man,04,30,0C,41,BANK4_VM,decoded-bank4
+0D,Mike Tyson,05,40,0D,52,BANK5_VM,decoded-bank5
+13,Bald Bull demo,03,00,06,30,BANK3_VM,decoded-bank3-demo
+14,King Hippo AWC,01,00,04,10,BANK1_VM,decoded-bank1
+15,Great Tiger AWC,02,10,05,21,BANK2_VM,decoded-bank2
+16,Piston Honda AWC,05,20,07,50,BANK5_VM,decoded-bank5
+17,Soda AWC,04,10,08,40,BANK4_VM,decoded-bank4
+18,Bald Bull AWC,03,20,09,32,BANK3_VM,decoded-bank3
+19,Don Flamenco AWC,00,20,0A,02,BANK0_VM,decoded
+1A,Sandman AWC,03,10,0B,31,BANK3_VM,decoded-bank3
+1B,Macho AWC,04,30,0C,41,BANK4_VM,decoded-bank4
+1C,Tyson AWC,05,40,0D,52,BANK5_VM,decoded-bank5

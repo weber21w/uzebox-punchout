@@ -1,0 +1,31 @@
+Punch-Out!! Rev-A opponent-presentation OAM pose extraction
+profiles: 16
+canonical asset groups: 11
+profile pose rows: 32
+unique pose pointers: 21
+canonical visible sprites across both poses: 276
+sprite count range per pose: 1-30
+
+Expansion chain:
+  profile +$02 -> two-entry pose table
+  $C85C -> $C978 position stream -> $CC8B attribute stream -> $D176 tile stream
+  $BEED post-record patch seeds OAM fields before pose expansion
+  $AF4F installs the three MMC2 latch-trigger sprites at OAM 0-2
+
+Canonical pose groups:
+  00: ptr2 $8CFD, OAM seed $8C70, CHR E=$06; pose0 $8D01/12 sprites, pose1 $8D0B/14 sprites
+  01: ptr2 $8C2F, OAM seed $8B9B, CHR E=$06; pose0 $8C33/13 sprites, pose1 $8C3D/3 sprites
+  02: ptr2 $8B5D, OAM seed $8AB5, CHR E=$06; pose0 $8B61/11 sprites, pose1 $8B6B/4 sprites
+  03: ptr2 $8A61, OAM seed $89D0, CHR E=$06; pose0 $8A65/23 sprites, pose1 $8A6F/4 sprites
+  04: ptr2 $896F, OAM seed $88CE, CHR E=$06; pose0 $8973/28 sprites, pose1 $897D/1 sprites
+  05: ptr2 $888F, OAM seed $87EC, CHR E=$06; pose0 $8893/7 sprites, pose1 $889D/10 sprites
+  06: ptr2 $87AA, OAM seed $870B, CHR E=$06; pose0 $87AE/6 sprites, pose1 $87B8/8 sprites
+  07: ptr2 $86BD, OAM seed $861B, CHR E=$06; pose0 $86C1/22 sprites, pose1 $86CB/4 sprites
+  08: ptr2 $85BA, OAM seed $8512, CHR E=$07; pose0 $85BE/9 sprites, pose1 $85C8/20 sprites
+  09: ptr2 $84C9, OAM seed $840C, CHR E=$07; pose0 $84CD/30 sprites, pose1 $84CD/30 sprites
+  0A: ptr2 $83BD, OAM seed $831B, CHR E=$07; pose0 $83C1/8 sprites, pose1 $83CB/9 sprites
+
+Notes:
+  Preview rendering uses the initial $E000 high/FE CHR bank and the exact 11-byte A/B palette patch.
+  Profile names remain unassigned; the table is still labeled by ROM profile/asset index.
+  This pass extracts presentation poses, not the live-fight Mac/opponent animation streams.

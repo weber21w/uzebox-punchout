@@ -1,0 +1,48 @@
+{
+  "match": 0,
+  "opponent": "Glass Joe",
+  "old_poses": 38,
+  "new_poses": 42,
+  "include_guard": true,
+  "added": [
+    {
+      "kind": "combat",
+      "selector": 26,
+      "pose_id": 38,
+      "code": 21,
+      "step": 13,
+      "outcome": 3
+    },
+    {
+      "kind": "low_guard",
+      "selector": 192,
+      "pose_id": 39,
+      "high_pose_id": 29
+    },
+    {
+      "kind": "low_guard",
+      "selector": 194,
+      "pose_id": 40,
+      "high_pose_id": 30
+    },
+    {
+      "kind": "low_guard",
+      "selector": 196,
+      "pose_id": 41,
+      "high_pose_id": 28
+    }
+  ],
+  "atlas_free_bytes": 13704,
+  "seeded_free_bytes": 11111,
+  "movie_free_bytes": {
+    "1": 6555,
+    "2": 6473,
+    "3": 7929
+  },
+  "fight_sha256": "c310f80768e60edfa73d98d40c72ef174ba09fd297dcf9adb363cbf7fe3ab821",
+  "movie_sha256": {
+    "1": "80d68269de4d894fd7709897c96a0be50c03f64dc0c4d0d4c3c0a4c285597509",
+    "2": "1ea01c9c34ce0d1bc833a5cf74afe41da44f114ab6dc5a314dc55d9a282ba750",
+    "3": "0584b28a57c5cc48574731e48a002504311e9206be43f605c7a0f8ebf6ec5151"
+  }
+}

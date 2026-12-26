@@ -1,0 +1,26 @@
+kind,prg_8k_bank,cpu_address,instruction,mapper_register,register_role,value_a,value_x,notes
+direct_store_candidate,12,0x8284,STY $C000,0xC000,ppu0000_latch_fe,,,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,12,0x8296,STX $C000,0xC000,ppu0000_latch_fe,,,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,13,0xA5D7,STA $C000,0xC000,ppu0000_latch_fe,,,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,13,0xA5E7,STA $E000,0xE000,ppu1000_latch_fe,,,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,13,0xB679,STX $B000,0xB000,ppu0000_latch_fd,,0x04,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,13,0xB90F,STA $B000,0xB000,ppu0000_latch_fd,,,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,13,0xBD05,STA $D000,0xD000,ppu1000_latch_fd,0x00,,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,13,0xBD0B,STA $E000,0xE000,ppu1000_latch_fe,,,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,13,0xBD10,STA $B000,0xB000,ppu0000_latch_fd,0x05,,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,13,0xBD16,STA $C000,0xC000,ppu0000_latch_fe,,,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,13,0xBF55,STA $E000,0xE000,ppu1000_latch_fe,,,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,13,0xBF5A,STA $D000,0xD000,ppu1000_latch_fd,0x00,,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,13,0xBF5D,STX $B000,0xB000,ppu0000_latch_fd,,,Static candidate; confirm code reachability before binding assets.
+direct_store_candidate,13,0xBF60,STX $C000,0xC000,ppu0000_latch_fe,,,Static candidate; confirm code reachability before binding assets.
+call_bf55_chr_setup,13,0xAB90,JSR $BF55,0xB000/0xC000/0xD000/0xE000,"A->E000, 0->D000, X->B000/C000",,0x05,Confirmed helper semantics from fixed bank 13.
+call_bf55_chr_setup,13,0xB674,JSR $BF55,0xB000/0xC000/0xD000/0xE000,"A->E000, 0->D000, X->B000/C000",0x07,0x08,Confirmed helper semantics from fixed bank 13.
+call_bf55_chr_setup,13,0xB6D9,JSR $BF55,0xB000/0xC000/0xD000/0xE000,"A->E000, 0->D000, X->B000/C000",0x04,0x04,Confirmed helper semantics from fixed bank 13.
+call_bf55_chr_setup,13,0xB712,JSR $BF55,0xB000/0xC000/0xD000/0xE000,"A->E000, 0->D000, X->B000/C000",0x00,0x05,Confirmed helper semantics from fixed bank 13.
+call_bf55_chr_setup,13,0xB803,JSR $BF55,0xB000/0xC000/0xD000/0xE000,"A->E000, 0->D000, X->B000/C000",0x00,0x07,Confirmed helper semantics from fixed bank 13.
+call_bf55_chr_setup,13,0xB891,JSR $BF55,0xB000/0xC000/0xD000/0xE000,"A->E000, 0->D000, X->B000/C000",0x07,0x04,Confirmed helper semantics from fixed bank 13.
+call_bf55_chr_setup,13,0xB8CF,JSR $BF55,0xB000/0xC000/0xD000/0xE000,"A->E000, 0->D000, X->B000/C000",0x07,0x07,Confirmed helper semantics from fixed bank 13.
+call_bf55_chr_setup,13,0xB90C,JSR $BF55,0xB000/0xC000/0xD000/0xE000,"A->E000, 0->D000, X->B000/C000",0x03,0x01,Confirmed helper semantics from fixed bank 13.
+call_bf55_chr_setup,13,0xB96E,JSR $BF55,0xB000/0xC000/0xD000/0xE000,"A->E000, 0->D000, X->B000/C000",,0x07,Confirmed helper semantics from fixed bank 13.
+call_bf55_chr_setup,13,0xBA7B,JSR $BF55,0xB000/0xC000/0xD000/0xE000,"A->E000, 0->D000, X->B000/C000",0x04,0x05,Confirmed helper semantics from fixed bank 13.
+call_bf55_chr_setup,13,0xBD49,JSR $BF55,0xB000/0xC000/0xD000/0xE000,"A->E000, 0->D000, X->B000/C000",0x00,0x00,Confirmed helper semantics from fixed bank 13.

@@ -1,0 +1,77 @@
+Punch-Out conservative literal-span SPI proof (v106)
+===================================================
+
+OAM states: 489
+State/scanline combinations: 109536
+Compressed stream bytes: 1288780
+POLS bytes including directory: 1296628
+Literal placeholder pixels: 1184493
+Merged spans: 34837
+
+Conservative rule:
+  every pixel covered by a visible first-eight 8px sprite row is literal
+  even if its eventual CHR pixel is transparent; overlaps/touching rows merge
+  so a real ROM-backed pixel compositor can only keep or reduce this payload
+
+Maximum covered pixels on one line: 64
+Maximum separate spans on one line: 3
+Worst line bytes: 67
+  encoding = 1 span-count byte + span x/length headers + literal pixels
+At 20 clocks/SPI byte: 1340 clocks
+Visible interval: 1440 clocks (93.1% serial utilization)
+Whole Uzebox line: 1820 clocks (73.6% serial utilization)
+Two worst-case line buffers: 134 SRAM bytes
+
+The key runtime consequence is that MMC2, transparency, sprite/sprite priority,
+behind-background priority, clipping and H/V flipping can all be settled offline.
+The raster only needs to replace already-known horizontal background intervals.
+
+Span-count occupancy:
+  0: 76009
+  1: 32237
+  2: 1270
+  3: 20
+
+Worst-line locations:
+  state 449 line 133: x=75 len=64
+  state 449 line 134: x=75 len=64
+  state 449 line 135: x=75 len=64
+  state 449 line 136: x=75 len=64
+  state 449 line 137: x=75 len=64
+  state 449 line 138: x=75 len=64
+  state 449 line 139: x=75 len=64
+  state 449 line 140: x=75 len=64
+  state 449 line 141: x=75 len=64
+  state 449 line 142: x=75 len=64
+  state 449 line 143: x=75 len=64
+  state 449 line 144: x=75 len=64
+  state 449 line 145: x=75 len=64
+  state 449 line 146: x=75 len=64
+  state 449 line 147: x=75 len=64
+  state 449 line 148: x=75 len=64
+  state 449 line 149: x=75 len=64
+  state 449 line 150: x=75 len=64
+  state 449 line 151: x=75 len=64
+  state 449 line 152: x=75 len=64
+
+Per-bout conservative literal-span working sets:
+  Mike Tyson: 68 states, 255694 stream bytes
+  Piston Honda 2: 64 states, 220295 stream bytes
+  Soda Popinski: 52 states, 215938 stream bytes
+  Piston Honda 1: 62 states, 212635 stream bytes
+  Super Macho Man: 52 states, 178588 stream bytes
+  Bald Bull 1: 45 states, 165796 stream bytes
+  Mr. Sandman: 44 states, 152566 stream bytes
+  Bald Bull 2: 42 states, 148602 stream bytes
+  Bald Bull demo/attract: 40 states, 137078 stream bytes
+  King Hippo: 45 states, 24870 stream bytes
+  Glass Joe: 43 states, 20805 stream bytes
+  Great Tiger: 41 states, 17199 stream bytes
+  Don Flamenco 1: 37 states, 16963 stream bytes
+  Don Flamenco 2: 37 states, 16963 stream bytes
+  Von Kaiser: 33 states, 13463 stream bytes
+
+Optional packed fallback:
+  if the final raster uses 4-bit color tokens, two literal pixels can share a byte;
+  the 64-pixel worst line would fall from 67 to 35 bytes, but unpacking costs raster cycles.
+  v106 keeps the 8-bit literal-token path because it makes each replacement pixel simple.

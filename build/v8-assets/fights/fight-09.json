@@ -1,0 +1,40 @@
+{
+  "match": 9,
+  "opponent": "Bald Bull 2",
+  "old_poses": 38,
+  "new_poses": 41,
+  "include_guard": true,
+  "added": [
+    {
+      "kind": "low_guard",
+      "selector": 192,
+      "pose_id": 38,
+      "high_pose_id": 31
+    },
+    {
+      "kind": "low_guard",
+      "selector": 194,
+      "pose_id": 39,
+      "high_pose_id": 32
+    },
+    {
+      "kind": "low_guard",
+      "selector": 196,
+      "pose_id": 40,
+      "high_pose_id": 30
+    }
+  ],
+  "atlas_free_bytes": 7358,
+  "seeded_free_bytes": 6408,
+  "movie_free_bytes": {
+    "1": 1537,
+    "2": 1536,
+    "3": 1536
+  },
+  "fight_sha256": "a90e3a8ebef06bd7eea35e943da7b8b6534cdf3370ae6da6cb808e3c3e7d60d7",
+  "movie_sha256": {
+    "1": "e976476cd506caaeb5b59423e86e6042dc58d91d900e7e74b5337c7ccf71cc88",
+    "2": "bf8c7fe84e8b5e8dd3bece89a7fe1228afde75be3d6125d4246e9b774db1bfc7",
+    "3": "b8f2121552295863e6deedb2036559d793c3c1d289dcd69f0819d6933a70546e"
+  }
+}

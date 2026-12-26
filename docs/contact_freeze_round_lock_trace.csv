@@ -1,0 +1,11 @@
+case,frame,round_phase,normal_logic_allowed,fight_active,0322_before,0322_after,event
+v45_stale_on_round_lock,0,opponent_count,0,0,6,6,stale
+v45_stale_on_round_lock,1,opponent_count,0,0,6,6,stale
+v45_stale_on_round_lock,2,opponent_count,0,0,6,6,stale
+v45_stale_on_round_lock,3,opponent_count,0,0,6,6,stale
+v45_stale_on_round_lock,4,fight,1,1,6,6,stale
+v46_clear_on_round_lock,0,opponent_count,0,0,6,0,cleared
+v46_clear_on_round_lock,1,opponent_count,0,0,0,0,idle
+v46_clear_on_round_lock,2,opponent_count,0,0,0,0,idle
+v46_clear_on_round_lock,3,opponent_count,0,0,0,0,idle
+v46_clear_on_round_lock,4,fight,1,1,0,0,idle

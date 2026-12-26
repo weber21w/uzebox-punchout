@@ -1,0 +1,51 @@
+Punch-Out SPI video-mode feasibility audit
+===========================================
+
+Extracted persistent OAM states audited: 489
+Visible scanlines audited per state: 224
+NES source crop: x=8..247 -> 240 output pixels
+Maximum NES hardware-selected sprites on any scanline: 8
+Maximum emitted visible records after latch/crop filtering: 8
+
+Correct NES first-eight rule:
+  Evaluate OAM 0..63 first; only then remove OAM 0..2 latch-control sprites
+  and horizontally cropped sprites from the custom renderer's record list.
+  The older index-3-first approximation changes the visible first-eight result on 2183
+  of 109536 recovered state/scanline combinations.
+
+State maximum hardware-selected occupancy histogram:
+  2 sprites: 1 states
+  6 sprites: 5 states
+  7 sprites: 79 states
+  8 sprites: 404 states
+
+State maximum emitted-record occupancy histogram:
+  0 records: 1 states
+  1 records: 2 states
+  5 records: 2 states
+  6 records: 74 states
+  7 records: 55 states
+  8 records: 355 states
+
+Proposed raster budget:
+  CPU: 28636360 Hz
+  Full line: 1820 clocks (63.556 us)
+  Visible: 240 pixels * 6 clocks = 1440 clocks
+  Sync/porch/non-visible remainder: 380 clocks
+  Conservative SPI launch-to-read spacing: 20 clocks/byte
+
+Sequential one-line-lookahead SPI budget:
+  Max final line bytes: 1 control + 8 * 4-byte records = 33
+  Serial transfer time at conservative cadence: 660 clocks
+  Serial capacity inside one visible interval: 72 bytes
+  Worst-case serial utilization: 45.8%
+  Double-buffer storage: 2 * 33 = 66 SRAM bytes
+
+Interpretation:
+  Correct inclusion of the MMC2 latch sprites does not break the bandwidth bound;
+  it can only displace later visible sprites from the NES first-eight set.  The custom
+  mode should reproduce that selection exactly, then emit at most eight four-byte rows.
+
+  Keep ring/HUD rendering local and sequentially stream dynamic sprite rows from SPI.
+  The companion structural compiler measures the complete 489-state stream footprint
+  without embedding CHR graphics: tools/compile_spi_fight_scanlines.py.

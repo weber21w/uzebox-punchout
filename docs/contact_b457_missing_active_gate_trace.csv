@@ -1,0 +1,8 @@
+case,pending,queued_contact,queued_hit_kind,queued_control_reason,03C3,D5,D7,03C4,05D2,36,v87_result,v87_03C3_after,v87_state_still_armed,v88_result,v88_03C3_after,v88_state_still_armed,v88_drop_contact,v88_drop_hit_kind,v88_drop_control_reason,v88_CF
+queued_gate_loss_at_completion,01,20,00,02,01,00,00,01,01,00,01,02,1,1B,00,0,20,00,02,00
+queued_gate_loss_hidden_by_selector,01,10,01,03,01,00,00,01,01,08,15,01,1,1B,00,0,10,01,03,00
+queued_gate_loss_mid_countdown,01,60,02,04,03,00,00,01,01,00,01,04,1,1B,00,0,60,02,04,00
+ram_only_b4fb_side_path,00,00,FF,00,02,00,00,01,01,00,01,03,1,01,03,1,00,FF,00,01
+valid_d5_active_gate,01,30,03,05,01,80,00,01,01,00,02,01,1,02,01,1,00,FF,00,01
+valid_d7_active_gate,01,20,00,02,01,00,80,01,01,00,02,01,1,02,01,1,00,FF,00,01
+sound_only_high_countdown,01,20,00,02,81,00,00,01,01,00,03,01,1,03,01,1,00,FF,00,01

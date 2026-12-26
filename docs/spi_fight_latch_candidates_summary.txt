@@ -1,0 +1,67 @@
+Punch-Out MMC2 latch-aware SPI candidate compiler (v105)
+=========================================================
+
+OAM states compiled: 489
+Visible scanlines/state: 224
+Encoded fetch/control records: 199627
+Visible records: 195226
+Invisible latch-control records retained: 4401
+Compressed candidate stream bytes: 1237596
+POSC file bytes including directory: 1245444
+
+Record semantics:
+  6 bytes now: X, flags, FD-bank, FE-bank, tile, row
+  6 bytes final: X, flags, FD-p0, FD-p1, FE-p0, FE-p1
+  The ROM-backed finalizer therefore changes payload meaning, not size.
+
+MMC2 correctness represented in flags:
+  all-64 first-eight evaluation happens before filtering
+  invisible trigger fetches are retained
+  triggering read uses the old latch bank; latch changes afterward
+  low table triggers only at $0FD8/$0FE8
+  high table triggers at $1FD8-$1FDF/$1FE8-$1FEF
+
+Maximum encoded records on one line: 8
+Worst candidate line: 1 + 8*6 = 49 bytes
+At 20 clocks/SPI byte: 980 clocks
+240 pixels * 6 clocks/pixel: 1440 visible clocks
+Serial utilization of visible interval: 68.1%
+Two worst-case line buffers: 98 SRAM bytes
+
+Encoded-record occupancy across all state/lines:
+  0: 71738
+  1: 5135
+  2: 1487
+  3: 2429
+  4: 2023
+  5: 7532
+  6: 5409
+  7: 4239
+  8: 9544
+
+Latch-trigger records:
+  none: 193278
+  FD:   3929
+  FE:   2420
+
+Per-bout working sets (load only the selected opponent instead of all 489 states):
+  Mike Tyson: 68 states, 255923 stream bytes
+  Piston Honda 2: 64 states, 216953 stream bytes
+  Piston Honda 1: 62 states, 207787 stream bytes
+  Soda Popinski: 52 states, 188291 stream bytes
+  Super Macho Man: 52 states, 167770 stream bytes
+  Bald Bull 1: 45 states, 136779 stream bytes
+  Mr. Sandman: 44 states, 129334 stream bytes
+  Bald Bull 2: 42 states, 124082 stream bytes
+  Bald Bull demo/attract: 40 states, 115628 stream bytes
+  King Hippo: 45 states, 34839 stream bytes
+  Glass Joe: 43 states, 34498 stream bytes
+  Great Tiger: 41 states, 32552 stream bytes
+  Don Flamenco 1: 37 states, 30086 stream bytes
+  Don Flamenco 2: 37 states, 30086 stream bytes
+  Von Kaiser: 33 states, 25467 stream bytes
+
+This 6-byte representation is the correctness/fallback format, not necessarily
+the final production format.  Once original fight-background latch effects are
+resolved, each record can collapse back to one chosen 2-bpp row (4 bytes total),
+recovering the v104 33-byte worst-line target.

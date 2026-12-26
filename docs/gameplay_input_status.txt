@@ -1,0 +1,51 @@
+Gameplay input translation (2026-10-09)
+
+Implemented src/PunchOutInput.c/.h:
+- PO_Input_Poll: fixed-bank $AFC4-$B020 controller statuses and histories.
+  The Uzebox supplies a stable sample; NES DMC-conflict hardware polling is
+  intentionally outside this interface. RAM $D0 and $D2-$DB use NES semantics.
+- PO_Input_SelectFight: bank $0B:$8121-$81F8 human fight action selection.
+  Attract/demo playback ($8207) is not part of this entry point.
+- No additional global/static RAM or asset storage.
+
+Confirmed behavior:
+- A has priority over B, then Start, then directional actions.
+- Right has priority over Left, then Down (block); Up modifies punches.
+- Changed button samples clear bit 7; a repeated nonzero sample can arm it.
+  Direction changes without release do not behave like independent edges.
+- Blocking clears pending A/B/Start/Select bit-7 requests.
+- No-stars Start requests are not consumed by the star-punch branch.
+- Can-punch rejection and star requests preserve the original RAM writes.
+
+Validation:
+  python tools/test_mac_input_rom.py --cc <native gcc>
+  or make gameplay-input-test PYTHON=<python> HOST_CC=<gcc>
+16,640 deterministic cases compare C output against actual ROM instructions
+executed by tools/mini6502.py. Tests cover all button masks, holds/releases,
+blocking, pending-action combinations, locks, randomized RAM, and sustained
+poll/select sequences. All RAM below $349 is compared except hardware stack
+$100-$1FF. This is functional routine parity, not cycle-accurate NES emulation.
+
+Integration boundary:
+The routines are included in the logic build's source list but are NOT called
+by PunchOutCore or PunchOutMacActionVM yet. The latter uses provisional action
+IDs, durations, hit windows and contact bridges. Do not mix its action IDs with
+native $50 status codes or have both implementations consume $D5/$D7 histories.
+The next step is bank $0B:$8319 animation-command processing and the native
+$50-$5B state, followed by connecting input and validating complete Glass Joe
+frame sequences. Polling must continue during action/hit-stop gates while
+selection follows the original scheduler. Keep presentation updates separate
+from logic ticks for slower special-scene rendering.
+
+Known source revision boundary:
+The supplied disassembly's original PRG bank $0B differs from assets/punchout.nes
+at 653 byte positions (first offset $182E); all other PRG banks and CHR agree.
+These translated input routines precede that difference, and tests execute
+assets/punchout.nes directly. Validate later command tables against that ROM.
+
+The animation demo default/PUNCHOUT.UZE is unchanged. No claim of a playable,
+frame-accurate fight, correct block collision, or final timing is made yet.
+
+Follow-up: the $8319 command sequencer is now implemented and ROM-tested.
+See docs/mac_sequence_status.txt. The live-core integration boundary remains
+open pending native contact/reward/scheduler work.

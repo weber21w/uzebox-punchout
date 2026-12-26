@@ -1,0 +1,4 @@
+case,accepted,result,ram36,ram39,ram90,note
+non_owned_low_request_busy,0,22,08,00,00,preserved_existing_low_selector_request
+locked_selector_not_busy,1,5,02,01,01,allowed_after_selector_vm_locked_old_request
+idle_selector,1,5,08,01,01,normal_opponent_whiff_bridge

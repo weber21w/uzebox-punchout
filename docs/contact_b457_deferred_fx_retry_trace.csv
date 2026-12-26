@@ -1,0 +1,11 @@
+case,phase,result,60,61,70,03C3,deferred_fx,busy_drop_fx,consumed_fx,36
+idle_latch_v89,complete,02,81,48,48,00,00,00,00,02
+idle_latch_v89,consume_new,00,00,00,00,00,00,00,01,02
+busy_latch_v88,complete_drop,02,81,49,49,00,00,01,00,02
+busy_latch_v88,consume_old,00,00,00,00,00,00,01,02,02
+busy_latch_v88,no_retry,00,00,00,00,00,00,01,00,02
+busy_latch_v89,complete_defer,02,81,49,49,80,48,00,00,02
+busy_latch_v89,freeze_service_busy,1C,81,49,49,80,48,00,00,02
+busy_latch_v89,consume_old,00,00,00,00,80,48,00,02,02
+busy_latch_v89,freeze_service_emit,1D,81,48,48,00,00,00,00,02
+busy_latch_v89,consume_deferred,00,00,00,00,00,00,00,01,02

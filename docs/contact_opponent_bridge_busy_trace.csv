@@ -1,0 +1,5 @@
+case,first_control,second_control,bridge_state_before_second,v77_second_result,v77_36,v77_39,v77_90,v77_bridge_owned,v77_bridge_flags36,v78_second_result,v78_36,v78_39,v78_90,v78_bridge_owned,v78_bridge_flags36,v78_drop_reason,v78_drop_control,v78_drop_hit_kind,v78_drop_contact
+pending_whiff_then_hit,06,07,pending,05,02,01,01,01,02,14,08,01,01,01,08,07,07,FF,00
+pending_hit_then_whiff,07,06,pending,05,08,01,01,01,08,14,02,01,01,01,02,06,06,FF,00
+locked_old_bridge_allows_new_hit,06,07,locked,05,02,01,01,01,02,05,02,01,01,01,02,00,00,FF,00
+replaced_old_bridge_allows_new_whiff,07,06,replaced,05,08,01,01,01,08,05,08,01,01,01,08,00,00,FF,00

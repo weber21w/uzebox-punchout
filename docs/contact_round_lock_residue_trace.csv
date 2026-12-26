@@ -1,0 +1,6 @@
+case,v70_result,v70_mask,v71_result,v71_mask
+true_pending_vm,0A,01,0A,01
+true_pending_countdown,0A,01,0A,01
+residue_cf_c1_03c1,0A,01,0F,10
+residue_timer_reload,0A,01,0F,10
+idle,00,00,00,00

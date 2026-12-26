@@ -1,0 +1,64 @@
+{
+  "match": 1,
+  "opponent": "Von Kaiser",
+  "old_poses": 32,
+  "new_poses": 38,
+  "include_guard": true,
+  "added": [
+    {
+      "kind": "combat",
+      "selector": 26,
+      "pose_id": 32,
+      "code": 23,
+      "step": 11,
+      "outcome": 2
+    },
+    {
+      "kind": "combat",
+      "selector": 20,
+      "pose_id": 33,
+      "code": 31,
+      "step": 2,
+      "outcome": 3
+    },
+    {
+      "kind": "combat",
+      "selector": 200,
+      "pose_id": 34,
+      "code": 31,
+      "step": 4,
+      "outcome": 3
+    },
+    {
+      "kind": "low_guard",
+      "selector": 192,
+      "pose_id": 35,
+      "high_pose_id": 23
+    },
+    {
+      "kind": "low_guard",
+      "selector": 194,
+      "pose_id": 36,
+      "high_pose_id": 24
+    },
+    {
+      "kind": "low_guard",
+      "selector": 196,
+      "pose_id": 37,
+      "high_pose_id": 22
+    }
+  ],
+  "atlas_free_bytes": 25832,
+  "seeded_free_bytes": 25832,
+  "movie_free_bytes": {
+    "1": 23693,
+    "2": 22206,
+    "3": 22206
+  },
+  "fight_sha256": "5741e92f63fe98aa5ba6ca12a8092cfdba87f541f7efdc2fe3e19c857cd017da",
+  "movie_sha256": {
+    "1": "61253da36192671789e724c54d20b06c86ba0d6fde6e8b5dc91f0d7fb1090a25",
+    "2": "18139030e952763788efc85e96ecf64849537b8bc99281515e9a4bf3224e682d",
+    "3": "45cd437eab1e88895f3719b05055876f246cbb94b067bbe870f38fdfebb0f832"
+  }
+}

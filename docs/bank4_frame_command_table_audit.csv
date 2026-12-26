@@ -1,0 +1,257 @@
+opponent,frame_code,table_index,ptr,status
+Soda Popinski,00,00,0000,invalid_ptr
+Soda Popinski,01,01,9053,proven
+Soda Popinski,02,02,9440,proven
+Soda Popinski,03,03,932A,plausible_unproven
+Soda Popinski,04,04,932A,plausible_unproven
+Soda Popinski,05,05,92D0,plausible_unproven
+Soda Popinski,06,06,92D0,plausible_unproven
+Soda Popinski,07,07,92F9,plausible_unproven
+Soda Popinski,08,08,92F9,plausible_unproven
+Soda Popinski,09,09,9305,plausible_unproven
+Soda Popinski,0A,0A,9305,plausible_unproven
+Soda Popinski,0B,0B,931E,plausible_unproven
+Soda Popinski,0C,0C,931E,plausible_unproven
+Soda Popinski,0D,0D,9458,plausible_unproven
+Soda Popinski,0E,0E,9509,plausible_unproven
+Soda Popinski,0F,0F,93AF,plausible_unproven
+Soda Popinski,10,10,93F0,proven
+Soda Popinski,11,11,9338,plausible_unproven
+Soda Popinski,12,12,939A,plausible_unproven
+Soda Popinski,13,13,9338,plausible_unproven
+Soda Popinski,14,14,939A,plausible_unproven
+Soda Popinski,15,15,91F8,proven
+Soda Popinski,16,16,9116,proven
+Soda Popinski,17,17,90C8,proven
+Soda Popinski,18,18,9265,proven
+Soda Popinski,19,19,9028,proven
+Soda Popinski,1A,1A,9000,proven
+Soda Popinski,1B,1B,959E,plausible_unproven
+Soda Popinski,1C,1C,972E,plausible_unproven
+Soda Popinski,1D,1D,F7F9,invalid_ptr
+Soda Popinski,1E,1E,2020,invalid_ptr
+Soda Popinski,1F,1F,2020,invalid_ptr
+Soda Popinski,20,20,FA00,invalid_ptr
+Soda Popinski,21,21,0468,invalid_ptr
+Soda Popinski,22,22,11E7,invalid_ptr
+Soda Popinski,23,23,830A,plausible_unproven
+Soda Popinski,24,24,F2B6,invalid_ptr
+Soda Popinski,25,25,0106,invalid_ptr
+Soda Popinski,26,26,809C,plausible_unproven
+Soda Popinski,27,27,F201,invalid_ptr
+Soda Popinski,28,28,0206,invalid_ptr
+Soda Popinski,29,29,F5A2,invalid_ptr
+Soda Popinski,2A,2A,0206,invalid_ptr
+Soda Popinski,2B,2B,7CC4,invalid_ptr
+Soda Popinski,2C,2C,02EE,invalid_ptr
+Soda Popinski,2D,2D,7C80,invalid_ptr
+Soda Popinski,2E,2E,ECEF,invalid_ptr
+Soda Popinski,2F,2F,0151,invalid_ptr
+Soda Popinski,30,30,E952,invalid_ptr
+Soda Popinski,31,31,8000,plausible_unproven
+Soda Popinski,32,32,FA18,invalid_ptr
+Soda Popinski,33,33,839C,plausible_unproven
+Soda Popinski,34,34,0780,invalid_ptr
+Soda Popinski,35,35,7821,invalid_ptr
+Soda Popinski,36,36,E7B0,invalid_ptr
+Soda Popinski,37,37,5205,invalid_ptr
+Soda Popinski,38,38,49EC,invalid_ptr
+Soda Popinski,39,39,15E6,invalid_ptr
+Soda Popinski,3A,3A,7C54,invalid_ptr
+Soda Popinski,3B,3B,12C0,invalid_ptr
+Soda Popinski,3C,3C,8056,plausible_unproven
+Soda Popinski,3D,3D,F6C0,invalid_ptr
+Soda Popinski,3E,3E,6100,invalid_ptr
+Soda Popinski,3F,3F,F000,invalid_ptr
+Soda Popinski,40,00,959E,proven
+Soda Popinski,41,01,972E,proven
+Soda Popinski,42,02,F7F9,invalid_ptr
+Soda Popinski,43,03,2020,invalid_ptr
+Soda Popinski,44,04,2020,invalid_ptr
+Soda Popinski,45,05,FA00,invalid_ptr
+Soda Popinski,46,06,0468,invalid_ptr
+Soda Popinski,47,07,11E7,invalid_ptr
+Soda Popinski,48,08,830A,plausible_unproven
+Soda Popinski,49,09,F2B6,invalid_ptr
+Soda Popinski,4A,0A,0106,invalid_ptr
+Soda Popinski,4B,0B,809C,plausible_unproven
+Soda Popinski,4C,0C,F201,invalid_ptr
+Soda Popinski,4D,0D,0206,invalid_ptr
+Soda Popinski,4E,0E,F5A2,invalid_ptr
+Soda Popinski,4F,0F,0206,invalid_ptr
+Soda Popinski,50,10,7CC4,invalid_ptr
+Soda Popinski,51,11,02EE,invalid_ptr
+Soda Popinski,52,12,7C80,invalid_ptr
+Soda Popinski,53,13,ECEF,invalid_ptr
+Soda Popinski,54,14,0151,invalid_ptr
+Soda Popinski,55,15,E952,invalid_ptr
+Soda Popinski,56,16,8000,plausible_unproven
+Soda Popinski,57,17,FA18,invalid_ptr
+Soda Popinski,58,18,839C,plausible_unproven
+Soda Popinski,59,19,0780,invalid_ptr
+Soda Popinski,5A,1A,7821,invalid_ptr
+Soda Popinski,5B,1B,E7B0,invalid_ptr
+Soda Popinski,5C,1C,5205,invalid_ptr
+Soda Popinski,5D,1D,49EC,invalid_ptr
+Soda Popinski,5E,1E,15E6,invalid_ptr
+Soda Popinski,5F,1F,7C54,invalid_ptr
+Soda Popinski,60,20,12C0,invalid_ptr
+Soda Popinski,61,21,8056,plausible_unproven
+Soda Popinski,62,22,F6C0,invalid_ptr
+Soda Popinski,63,23,6100,invalid_ptr
+Soda Popinski,64,24,F000,invalid_ptr
+Soda Popinski,65,25,5F5E,invalid_ptr
+Soda Popinski,66,26,EC5F,invalid_ptr
+Soda Popinski,67,27,8005,plausible_unproven
+Soda Popinski,68,28,E702,invalid_ptr
+Soda Popinski,69,29,5801,invalid_ptr
+Soda Popinski,6A,2A,2F74,invalid_ptr
+Soda Popinski,6B,2B,01E6,invalid_ptr
+Soda Popinski,6C,2C,745A,invalid_ptr
+Soda Popinski,6D,2D,801E,plausible_unproven
+Soda Popinski,6E,2E,EC08,invalid_ptr
+Soda Popinski,6F,2F,8081,plausible_unproven
+Soda Popinski,70,30,FF08,invalid_ptr
+Soda Popinski,71,31,F2FF,invalid_ptr
+Soda Popinski,72,32,FF96,invalid_ptr
+Soda Popinski,73,33,E07F,invalid_ptr
+Soda Popinski,74,34,981A,plausible_unproven
+Soda Popinski,75,35,0280,invalid_ptr
+Soda Popinski,76,36,02E7,invalid_ptr
+Soda Popinski,77,37,7458,invalid_ptr
+Soda Popinski,78,38,E62F,invalid_ptr
+Soda Popinski,79,39,5A02,invalid_ptr
+Soda Popinski,7A,3A,1E75,invalid_ptr
+Soda Popinski,7B,3B,0280,invalid_ptr
+Soda Popinski,7C,3C,33F3,invalid_ptr
+Soda Popinski,7D,3D,01F5,invalid_ptr
+Soda Popinski,7E,3E,333B,invalid_ptr
+Soda Popinski,7F,3F,96FA,plausible_unproven
+Super Macho Man,00,00,0000,invalid_ptr
+Super Macho Man,01,01,902D,proven
+Super Macho Man,02,02,9440,proven
+Super Macho Man,03,03,932A,plausible_unproven
+Super Macho Man,04,04,932A,plausible_unproven
+Super Macho Man,05,05,92B3,plausible_unproven
+Super Macho Man,06,06,92B3,plausible_unproven
+Super Macho Man,07,07,92ED,plausible_unproven
+Super Macho Man,08,08,92ED,plausible_unproven
+Super Macho Man,09,09,9305,plausible_unproven
+Super Macho Man,0A,0A,9305,plausible_unproven
+Super Macho Man,0B,0B,931E,plausible_unproven
+Super Macho Man,0C,0C,931E,plausible_unproven
+Super Macho Man,0D,0D,9458,plausible_unproven
+Super Macho Man,0E,0E,9509,plausible_unproven
+Super Macho Man,0F,0F,93AF,plausible_unproven
+Super Macho Man,10,10,93F0,proven
+Super Macho Man,11,11,9338,plausible_unproven
+Super Macho Man,12,12,939A,plausible_unproven
+Super Macho Man,13,13,9338,plausible_unproven
+Super Macho Man,14,14,939A,plausible_unproven
+Super Macho Man,15,15,91A4,proven
+Super Macho Man,16,16,0000,invalid_ptr
+Super Macho Man,17,17,90AF,proven
+Super Macho Man,18,18,924C,proven
+Super Macho Man,19,19,8F88,proven
+Super Macho Man,1A,1A,8EE0,proven
+Super Macho Man,1B,1B,9079,proven
+Super Macho Man,1C,1C,9631,plausible_unproven
+Super Macho Man,1D,1D,972E,plausible_unproven
+Super Macho Man,1E,1E,0000,invalid_ptr
+Super Macho Man,1F,1F,9053,plausible_unproven
+Super Macho Man,20,20,9440,plausible_unproven
+Super Macho Man,21,21,932A,plausible_unproven
+Super Macho Man,22,22,932A,plausible_unproven
+Super Macho Man,23,23,92D0,plausible_unproven
+Super Macho Man,24,24,92D0,plausible_unproven
+Super Macho Man,25,25,92F9,plausible_unproven
+Super Macho Man,26,26,92F9,plausible_unproven
+Super Macho Man,27,27,9305,plausible_unproven
+Super Macho Man,28,28,9305,plausible_unproven
+Super Macho Man,29,29,931E,plausible_unproven
+Super Macho Man,2A,2A,931E,plausible_unproven
+Super Macho Man,2B,2B,9458,plausible_unproven
+Super Macho Man,2C,2C,9509,plausible_unproven
+Super Macho Man,2D,2D,93AF,plausible_unproven
+Super Macho Man,2E,2E,93F0,plausible_unproven
+Super Macho Man,2F,2F,9338,plausible_unproven
+Super Macho Man,30,30,939A,plausible_unproven
+Super Macho Man,31,31,9338,plausible_unproven
+Super Macho Man,32,32,939A,plausible_unproven
+Super Macho Man,33,33,91F8,plausible_unproven
+Super Macho Man,34,34,9116,plausible_unproven
+Super Macho Man,35,35,90C8,plausible_unproven
+Super Macho Man,36,36,9265,plausible_unproven
+Super Macho Man,37,37,9028,plausible_unproven
+Super Macho Man,38,38,9000,plausible_unproven
+Super Macho Man,39,39,959E,plausible_unproven
+Super Macho Man,3A,3A,972E,plausible_unproven
+Super Macho Man,3B,3B,F7F9,invalid_ptr
+Super Macho Man,3C,3C,2020,invalid_ptr
+Super Macho Man,3D,3D,2020,invalid_ptr
+Super Macho Man,3E,3E,FA00,invalid_ptr
+Super Macho Man,3F,3F,0468,invalid_ptr
+Super Macho Man,40,00,9631,proven
+Super Macho Man,41,01,972E,proven
+Super Macho Man,42,02,0000,invalid_ptr
+Super Macho Man,43,03,9053,plausible_unproven
+Super Macho Man,44,04,9440,plausible_unproven
+Super Macho Man,45,05,932A,plausible_unproven
+Super Macho Man,46,06,932A,plausible_unproven
+Super Macho Man,47,07,92D0,plausible_unproven
+Super Macho Man,48,08,92D0,plausible_unproven
+Super Macho Man,49,09,92F9,plausible_unproven
+Super Macho Man,4A,0A,92F9,plausible_unproven
+Super Macho Man,4B,0B,9305,plausible_unproven
+Super Macho Man,4C,0C,9305,plausible_unproven
+Super Macho Man,4D,0D,931E,plausible_unproven
+Super Macho Man,4E,0E,931E,plausible_unproven
+Super Macho Man,4F,0F,9458,plausible_unproven
+Super Macho Man,50,10,9509,plausible_unproven
+Super Macho Man,51,11,93AF,plausible_unproven
+Super Macho Man,52,12,93F0,plausible_unproven
+Super Macho Man,53,13,9338,plausible_unproven
+Super Macho Man,54,14,939A,plausible_unproven
+Super Macho Man,55,15,9338,plausible_unproven
+Super Macho Man,56,16,939A,plausible_unproven
+Super Macho Man,57,17,91F8,plausible_unproven
+Super Macho Man,58,18,9116,plausible_unproven
+Super Macho Man,59,19,90C8,plausible_unproven
+Super Macho Man,5A,1A,9265,plausible_unproven
+Super Macho Man,5B,1B,9028,plausible_unproven
+Super Macho Man,5C,1C,9000,plausible_unproven
+Super Macho Man,5D,1D,959E,plausible_unproven
+Super Macho Man,5E,1E,972E,plausible_unproven
+Super Macho Man,5F,1F,F7F9,invalid_ptr
+Super Macho Man,60,20,2020,invalid_ptr
+Super Macho Man,61,21,2020,invalid_ptr
+Super Macho Man,62,22,FA00,invalid_ptr
+Super Macho Man,63,23,0468,invalid_ptr
+Super Macho Man,64,24,11E7,invalid_ptr
+Super Macho Man,65,25,830A,plausible_unproven
+Super Macho Man,66,26,F2B6,invalid_ptr
+Super Macho Man,67,27,0106,invalid_ptr
+Super Macho Man,68,28,809C,plausible_unproven
+Super Macho Man,69,29,F201,invalid_ptr
+Super Macho Man,6A,2A,0206,invalid_ptr
+Super Macho Man,6B,2B,F5A2,invalid_ptr
+Super Macho Man,6C,2C,0206,invalid_ptr
+Super Macho Man,6D,2D,7CC4,invalid_ptr
+Super Macho Man,6E,2E,02EE,invalid_ptr
+Super Macho Man,6F,2F,7C80,invalid_ptr
+Super Macho Man,70,30,ECEF,invalid_ptr
+Super Macho Man,71,31,0151,invalid_ptr
+Super Macho Man,72,32,E952,invalid_ptr
+Super Macho Man,73,33,8000,plausible_unproven
+Super Macho Man,74,34,FA18,invalid_ptr
+Super Macho Man,75,35,839C,plausible_unproven
+Super Macho Man,76,36,0780,invalid_ptr
+Super Macho Man,77,37,7821,invalid_ptr
+Super Macho Man,78,38,E7B0,invalid_ptr
+Super Macho Man,79,39,5205,invalid_ptr
+Super Macho Man,7A,3A,49EC,invalid_ptr
+Super Macho Man,7B,3B,15E6,invalid_ptr
+Super Macho Man,7C,3C,7C54,invalid_ptr
+Super Macho Man,7D,3D,12C0,invalid_ptr
+Super Macho Man,7E,3E,8056,plausible_unproven
+Super Macho Man,7F,3F,F6C0,invalid_ptr

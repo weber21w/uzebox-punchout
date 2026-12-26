@@ -1,0 +1,151 @@
+matchup,name,stream,offset,family,op,raw_code,c550_code
+00,Glass Joe,9473,0A,0N,04,95,15
+00,Glass Joe,9473,0D,0N,04,96,16
+00,Glass Joe,9473,10,0N,04,95,15
+00,Glass Joe,9473,14,0N,04,95,15
+00,Glass Joe,9473,17,0N,04,95,15
+00,Glass Joe,9473,1A,0N,04,95,15
+00,Glass Joe,9473,23,0N,01,99,19
+00,Glass Joe,9473,25,0N,01,95,15
+00,Glass Joe,9473,2D,0N,04,95,15
+00,Glass Joe,9473,30,0N,04,95,15
+00,Glass Joe,9473,33,0N,04,96,16
+00,Glass Joe,9473,37,0N,04,95,15
+00,Glass Joe,9473,3A,0N,04,96,16
+00,Glass Joe,9473,3D,0N,04,95,15
+00,Glass Joe,9473,48,0N,0C,95,15
+00,Glass Joe,9473,4A,0N,08,95,15
+00,Glass Joe,9473,4C,0N,08,95,15
+00,Glass Joe,9496,00,0N,01,99,19
+00,Glass Joe,9496,02,0N,01,95,15
+00,Glass Joe,9496,0A,0N,04,95,15
+00,Glass Joe,9496,0D,0N,04,95,15
+00,Glass Joe,9496,10,0N,04,96,16
+00,Glass Joe,9496,14,0N,04,95,15
+00,Glass Joe,9496,17,0N,04,96,16
+00,Glass Joe,9496,1A,0N,04,95,15
+00,Glass Joe,9496,25,0N,0C,95,15
+00,Glass Joe,9496,27,0N,08,95,15
+00,Glass Joe,9496,29,0N,08,95,15
+00,Glass Joe,949A,06,0N,04,95,15
+00,Glass Joe,949A,09,0N,04,95,15
+00,Glass Joe,949A,0C,0N,04,96,16
+00,Glass Joe,949A,10,0N,04,95,15
+00,Glass Joe,949A,13,0N,04,96,16
+00,Glass Joe,949A,16,0N,04,95,15
+00,Glass Joe,949A,21,0N,0C,95,15
+00,Glass Joe,949A,23,0N,08,95,15
+00,Glass Joe,949A,25,0N,08,95,15
+00,Glass Joe,94B9,02,0N,0C,95,15
+00,Glass Joe,94B9,04,0N,08,95,15
+00,Glass Joe,94B9,06,0N,08,95,15
+10,Don Flamenco 1,9782,03,0N,01,98,18
+10,Don Flamenco 1,9782,0E,0N,01,95,15
+10,Don Flamenco 1,9782,10,0N,01,95,15
+10,Don Flamenco 1,9782,12,0N,01,95,15
+10,Don Flamenco 1,9782,17,0N,01,99,19
+10,Don Flamenco 1,9782,19,0N,02,97,17
+10,Don Flamenco 1,9782,25,0N,01,96,16
+10,Don Flamenco 1,9782,2C,0N,01,95,15
+10,Don Flamenco 1,9782,3D,0N,01,99,19
+10,Don Flamenco 1,9782,3F,0N,02,97,17
+10,Don Flamenco 1,9782,4A,0N,01,98,18
+10,Don Flamenco 1,9782,4C,0N,04,98,18
+10,Don Flamenco 1,9782,52,0N,01,98,18
+10,Don Flamenco 1,9782,5E,0N,02,96,16
+10,Don Flamenco 1,978F,01,0N,01,95,15
+10,Don Flamenco 1,978F,03,0N,01,95,15
+10,Don Flamenco 1,978F,05,0N,01,95,15
+10,Don Flamenco 1,978F,0A,0N,01,99,19
+10,Don Flamenco 1,978F,0C,0N,02,97,17
+10,Don Flamenco 1,978F,18,0N,01,96,16
+10,Don Flamenco 1,978F,1F,0N,01,95,15
+10,Don Flamenco 1,978F,30,0N,01,99,19
+10,Don Flamenco 1,978F,32,0N,02,97,17
+10,Don Flamenco 1,978F,3D,0N,01,98,18
+10,Don Flamenco 1,978F,3F,0N,04,98,18
+10,Don Flamenco 1,978F,45,0N,01,98,18
+10,Don Flamenco 1,978F,51,0N,02,96,16
+10,Don Flamenco 1,978F,56,0N,01,96,16
+10,Don Flamenco 1,978F,58,0N,01,95,15
+10,Don Flamenco 1,978F,5A,0N,01,95,15
+10,Don Flamenco 1,978F,5C,0N,01,96,16
+10,Don Flamenco 1,9798,01,0N,01,99,19
+10,Don Flamenco 1,9798,03,0N,02,97,17
+10,Don Flamenco 1,9798,0F,0N,01,96,16
+10,Don Flamenco 1,9798,16,0N,01,95,15
+10,Don Flamenco 1,9798,27,0N,01,99,19
+10,Don Flamenco 1,9798,29,0N,02,97,17
+10,Don Flamenco 1,9798,34,0N,01,98,18
+10,Don Flamenco 1,9798,36,0N,04,98,18
+10,Don Flamenco 1,9798,3C,0N,01,98,18
+10,Don Flamenco 1,9798,48,0N,02,96,16
+10,Don Flamenco 1,9798,4D,0N,01,96,16
+10,Don Flamenco 1,9798,4F,0N,01,95,15
+10,Don Flamenco 1,9798,51,0N,01,95,15
+10,Don Flamenco 1,9798,53,0N,01,96,16
+10,Don Flamenco 1,949A,06,0N,04,95,15
+10,Don Flamenco 1,949A,09,0N,04,95,15
+10,Don Flamenco 1,949A,0C,0N,04,96,16
+10,Don Flamenco 1,949A,10,0N,04,95,15
+10,Don Flamenco 1,949A,13,0N,04,96,16
+10,Don Flamenco 1,949A,16,0N,04,95,15
+10,Don Flamenco 1,949A,21,0N,0C,95,15
+10,Don Flamenco 1,949A,23,0N,08,95,15
+10,Don Flamenco 1,949A,25,0N,08,95,15
+20,Don Flamenco 2,97A2,05,0N,01,96,16
+20,Don Flamenco 2,97A2,0C,0N,01,95,15
+20,Don Flamenco 2,97A2,1D,0N,01,99,19
+20,Don Flamenco 2,97A2,1F,0N,02,97,17
+20,Don Flamenco 2,97A2,2A,0N,01,98,18
+20,Don Flamenco 2,97A2,2C,0N,04,98,18
+20,Don Flamenco 2,97A2,32,0N,01,98,18
+20,Don Flamenco 2,97A2,3E,0N,02,96,16
+20,Don Flamenco 2,97A2,43,0N,01,96,16
+20,Don Flamenco 2,97A2,45,0N,01,95,15
+20,Don Flamenco 2,97A2,47,0N,01,95,15
+20,Don Flamenco 2,97A2,49,0N,01,96,16
+20,Don Flamenco 2,97BC,03,0N,01,99,19
+20,Don Flamenco 2,97BC,05,0N,02,97,17
+20,Don Flamenco 2,97BC,10,0N,01,98,18
+20,Don Flamenco 2,97BC,12,0N,04,98,18
+20,Don Flamenco 2,97BC,18,0N,01,98,18
+20,Don Flamenco 2,97BC,24,0N,02,96,16
+20,Don Flamenco 2,97BC,29,0N,01,96,16
+20,Don Flamenco 2,97BC,2B,0N,01,95,15
+20,Don Flamenco 2,97BC,2D,0N,01,95,15
+20,Don Flamenco 2,97BC,2F,0N,01,96,16
+20,Don Flamenco 2,97CB,01,0N,01,98,18
+20,Don Flamenco 2,97CB,03,0N,04,98,18
+20,Don Flamenco 2,97CB,09,0N,01,98,18
+20,Don Flamenco 2,97CB,15,0N,02,96,16
+20,Don Flamenco 2,97CB,1A,0N,01,96,16
+20,Don Flamenco 2,97CB,1C,0N,01,95,15
+20,Don Flamenco 2,97CB,1E,0N,01,95,15
+20,Don Flamenco 2,97CB,20,0N,01,96,16
+20,Don Flamenco 2,978F,01,0N,01,95,15
+20,Don Flamenco 2,978F,03,0N,01,95,15
+20,Don Flamenco 2,978F,05,0N,01,95,15
+20,Don Flamenco 2,978F,0A,0N,01,99,19
+20,Don Flamenco 2,978F,0C,0N,02,97,17
+20,Don Flamenco 2,978F,18,0N,01,96,16
+20,Don Flamenco 2,978F,1F,0N,01,95,15
+20,Don Flamenco 2,978F,30,0N,01,99,19
+20,Don Flamenco 2,978F,32,0N,02,97,17
+20,Don Flamenco 2,978F,3D,0N,01,98,18
+20,Don Flamenco 2,978F,3F,0N,04,98,18
+20,Don Flamenco 2,978F,45,0N,01,98,18
+20,Don Flamenco 2,978F,51,0N,02,96,16
+20,Don Flamenco 2,978F,56,0N,01,96,16
+20,Don Flamenco 2,978F,58,0N,01,95,15
+20,Don Flamenco 2,978F,5A,0N,01,95,15
+20,Don Flamenco 2,978F,5C,0N,01,96,16
+20,Don Flamenco 2,949A,06,0N,04,95,15
+20,Don Flamenco 2,949A,09,0N,04,95,15
+20,Don Flamenco 2,949A,0C,0N,04,96,16
+20,Don Flamenco 2,949A,10,0N,04,95,15
+20,Don Flamenco 2,949A,13,0N,04,96,16
+20,Don Flamenco 2,949A,16,0N,04,95,15
+20,Don Flamenco 2,949A,21,0N,0C,95,15
+20,Don Flamenco 2,949A,23,0N,08,95,15
+20,Don Flamenco 2,949A,25,0N,08,95,15

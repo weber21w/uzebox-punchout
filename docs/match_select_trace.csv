@@ -1,0 +1,25 @@
+raw,name,body_bank,matchup,password_used,another_world,kind
+00,Glass Joe,00,00,00,0,standard
+01,Von Kaiser,02,00,00,0,standard
+02,Piston Honda 1,05,30,00,0,standard
+03,Don Flamenco 1,00,10,01,0,standard
+04,King Hippo,01,00,01,0,standard
+05,Great Tiger,02,10,01,0,standard
+06,Bald Bull 1,03,30,01,0,standard
+07,Piston Honda 2,05,20,02,0,standard
+08,Soda Popinski,04,10,02,0,standard
+09,Bald Bull 2,03,20,02,0,standard
+0A,Don Flamenco 2,00,20,02,0,standard
+0B,Mr. Sandman,03,10,02,0,standard
+0C,Super Macho Man,04,30,03,0,standard
+0D,Mike Tyson/Mr. Dream,05,40,05,0,standard
+13,Bald Bull demo/attract,03,00,00,0,demo
+14,King Hippo AWC,01,00,04,1,another-world
+15,Great Tiger AWC,02,10,04,1,another-world
+16,Piston Honda AWC,05,20,04,1,another-world
+17,Soda Popinski AWC,04,10,04,1,another-world
+18,Bald Bull AWC,03,20,04,1,another-world
+19,Don Flamenco AWC,00,20,04,1,another-world
+1A,Mr. Sandman AWC,03,10,04,1,another-world
+1B,Super Macho Man AWC,04,30,04,1,another-world
+1C,Mike Tyson/Mr. Dream AWC,05,40,04,1,another-world

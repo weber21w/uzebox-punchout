@@ -1,0 +1,9 @@
+frame,event_c291,event_c4e7,90,92,04fd,04fe,04ff,a0,a1
+0,arm_contact,none,01,01,00,00,80,00,00
+1,c291_idle,c4e7_trigger,01,01,00,00,00,81,82
+2,c291_idle,c4e7_trigger,01,01,00,00,00,81,82
+3,c291_idle,c4e7_trigger,01,01,00,00,00,81,82
+4,c291_idle,c4e7_trigger,01,01,00,00,00,81,82
+5,c291_idle,c4e7_trigger,01,01,00,00,00,81,82
+6,c291_idle,c4e7_trigger,01,01,00,00,00,81,82
+7,c291_idle,c4e7_trigger,01,01,00,00,00,81,82

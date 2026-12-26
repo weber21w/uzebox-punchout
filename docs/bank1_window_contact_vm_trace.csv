@@ -1,0 +1,13 @@
+code,norm,belly_timer,window,action,flags
+95,15,0,guarded,idle,hippo_rule|provisional
+96,16,0,recover,idle,hippo_rule|provisional
+97,17,0,attack,hook_left,can_hit_mac|hippo_rule|provisional
+98,18,0,recover,idle,hippo_rule|provisional
+99,19,0,mouth_open,tell,can_be_hit|major_tell|head_open|counter_star|hippo_rule|provisional
+9A,1A,0,attack,special,can_hit_mac|hippo_rule|provisional
+95,15,45,belly_open,idle,can_be_hit|body_open|hippo_rule|provisional
+96,16,45,belly_open,idle,can_be_hit|body_open|hippo_rule|provisional
+97,17,45,belly_open,idle,can_be_hit|body_open|hippo_rule|provisional
+98,18,45,belly_open,idle,can_be_hit|body_open|hippo_rule|provisional
+99,19,45,belly_open,idle,can_be_hit|body_open|hippo_rule|provisional
+9A,1A,45,belly_open,idle,can_be_hit|body_open|hippo_rule|provisional

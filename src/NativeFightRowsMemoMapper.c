@@ -1,0 +1,2 @@
+#define PO_NativeFightRows_MemoBuild PO_NativeFightRows_MemoMapperBuild
+#include "NativeFightRowsMemoMapperBase.inc"

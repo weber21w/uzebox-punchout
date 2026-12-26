@@ -1,0 +1,24 @@
+Punch-Out!! Rev-A live-fight graphics state bridge
+fight profiles: 15
+proven frame-code bindings examined: 167
+first-dispatch graphics states resolved: 90
+first-dispatch no-write states: 77
+emulation errors: 0
+unique bank-local pose record pointers: 44
+representative reset-baseline OAM snapshots: 15
+
+Resolved $C890 families:
+  family0_full: 75
+  family2_relative: 15
+
+Exact bridge:
+  proven frame code -> opponent frame-command pointer -> original $C550
+  $C550 -> $A0/$A1/$B0/$B1 -> original $C890
+  $C890 -> profile root + family table + byte selector -> pose record
+
+Critical reconstruction note:
+  family0 records perform the full position/attribute/tile expansion path.
+  family1/family2 records are relative transformations/overlays and require persistent OAM.
+  Even family0 records can reference the common latch/base sprites installed by fight setup.
+  Therefore reset-baseline PNGs are diagnostic write footprints, not finished boxer metasprites.
+  A correct live composite must execute the common Mac/referee/OAM layers in original frame order.

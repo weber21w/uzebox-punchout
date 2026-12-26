@@ -1,0 +1,79 @@
+Historical design notes. Punch-Out has removed this save implementation.
+The current screen preview opens all 14 bouts without reading saved progress.
+
+EEPROM progress and Continue selector (2026-10-09)
+
+Run default/SCREENS.UZE. Up/Down selects New/Continue on the title;
+Start/A confirms. Continue opens the regular 14-bout list. Only reached
+matches are selectable. Up/Down chooses, Start/A selects, B goes back,
+and Select returns to the title. Left/Right on the title/result screens
+still browses the separate art gallery.
+
+New Game selects Glass Joe and DOES NOT erase persistent unlocks. A new,
+missing, unsupported-version, or corrupt save starts with Glass Joe available.
+Rematches are distinct entries in the normal campaign order. Password entry
+is removed from the plan; secret password-only circuits are not menu entries.
+
+Implementation:
+- src/PunchOutProgress.c/.h: Load, CanStart, Reach.
+- src/ScreenDemo.c: title selection, reached-match menu, selection handoff.
+- tools/build_screen_assets.py: original NES font plus a small cursor glyph.
+- tools/test_progress.py: host fault-injection tests.
+- tools/test_progress_emulator.py: actual AVR EEPROM writes and UI reload test.
+
+Storage uses two kernel-managed 32-byte blocks, IDs 0x504F and 0x5050 (64 bytes
+of EEPROM). Each contains a version, highest reached regular match (0..13),
+complement, and CRC16. The greatest valid checkpoint wins. Writes alternate
+between blocks, leaving the previous checkpoint intact. No sequence counter
+or periodic writes are needed for this monotonic value. The module never
+formats EEPROM or erases other game blocks.
+
+PO_Progress_Load() reads without writing. PO_Progress_Reach() only writes when
+highest reached progress exceeds the persisted checkpoint. Returning to an
+older fight does not reduce progress or write EEPROM. Write/full/verification
+errors are returned and stored in progress.error; the new unlock remains
+available in RAM and the caller may explicitly retry. The title preview does
+not manufacture unlocks from its static result illustrations.
+
+Integration boundary:
+The oversized fight scaffold and screen preview are still separate programs.
+The selector sets screen_requested_match to the chosen raw regular match ID
+(0..13); New Game sets 0. It displays MATCH SELECTED at that boundary. It does
+NOT yet launch a playable bout. When the real fight shell is connected, consume
+that request through PO_StartMatch(), and call PO_Progress_Reach() when actual
+campaign progression reaches a new regular bout. Do not call it from debug
+opponent selection, the art gallery, or merely highlighting a locked entry.
+The save writer is tested in dedicated firmware; it is not called by the
+screen preview and is garbage-collected from that preview's linked binary.
+
+Validation completed:
+- All 14 regular entries, 242 invalid IDs, load/replay without writes.
+- 32 interrupted writes with recovery/retry, full storage, 256 single-bit
+  corrupt-record cases, fresh/invalid records falling back to Glass Joe.
+- Actual AVR EEPROM writes to both journal blocks; persisted values 3 and 9
+  survive ROM reloads; replaying match 2 makes no EEPROM changes.
+- Continue loads checkpoint 9, refuses match 10, selects reached match 8.
+- New Game requests Glass Joe without erasing checkpoint 9.
+- Visiting all six gallery views does not change EEPROM.
+- Existing six screen maps and 1,820-cycle scanlines still pass regression.
+The hardware test used an isolated emulator and restored its original EEPROM.
+No physical-console test has been performed.
+
+Current SCREENS.UZE budget:
+  Flash:                         34,806 bytes (previously 30,860; +3,946)
+  Static RAM:                     1,853 bytes (previously 1,845; +8)
+  Graphics/maps/font lookup:     26,438 bytes
+  Kernel/UI/save-loading code:    8,368 bytes
+  Preview-only remaining flash:  26,634 bytes
+This does not include the fight engine, sound content, or the currently unused
+save-writer path. It is not a full-game remaining-space figure. The existing
+fight scaffold budget problem remains. The 14,798-byte packed export still
+covers the six art views only; the new menu font is presently in the flash atlas.
+
+Build/test from default/:
+  make screens
+  make progress-test HOST_CC=<native-gcc>
+  make screens-test
+For the hardware save test, run tools/test_progress_emulator.py only against
+an isolated CUzeBox API instance. It backs up/restores that instance's EEPROM.
+Reports are in default/progress-tests/validation.json and default/screens/.

@@ -1,0 +1,1198 @@
+{
+  "poses": [
+    {
+      "pose": 0,
+      "start": 3414,
+      "origin": 154,
+      "height": 61
+    },
+    {
+      "pose": 16,
+      "start": 436,
+      "origin": 138,
+      "height": 69
+    },
+    {
+      "pose": 21,
+      "start": 3039,
+      "origin": 136,
+      "height": 72
+    },
+    {
+      "pose": 25,
+      "start": 505,
+      "origin": 111,
+      "height": 81
+    },
+    {
+      "pose": 31,
+      "start": 586,
+      "origin": 111,
+      "height": 81
+    },
+    {
+      "pose": 10,
+      "start": 1,
+      "origin": 154,
+      "height": 61
+    },
+    {
+      "pose": 12,
+      "start": 62,
+      "origin": 154,
+      "height": 61
+    },
+    {
+      "pose": 6,
+      "start": 123,
+      "origin": 170,
+      "height": 45
+    },
+    {
+      "pose": 43,
+      "start": 2903,
+      "origin": 123,
+      "height": 61
+    },
+    {
+      "pose": 44,
+      "start": 2903,
+      "origin": 131,
+      "height": 61
+    },
+    {
+      "pose": 60,
+      "start": 168,
+      "origin": 192,
+      "height": 32
+    },
+    {
+      "pose": 64,
+      "start": 3356,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": 14,
+      "start": 200,
+      "origin": 154,
+      "height": 61
+    },
+    {
+      "pose": 23,
+      "start": 375,
+      "origin": 142,
+      "height": 61
+    },
+    {
+      "pose": 47,
+      "start": 261,
+      "origin": 153,
+      "height": 60
+    },
+    {
+      "pose": 48,
+      "start": 261,
+      "origin": 161,
+      "height": 60
+    },
+    {
+      "pose": 51,
+      "start": 321,
+      "origin": 170,
+      "height": 54
+    },
+    {
+      "pose": 59,
+      "start": 321,
+      "origin": 178,
+      "height": 46
+    },
+    {
+      "pose": 61,
+      "start": 168,
+      "origin": 200,
+      "height": 24
+    },
+    {
+      "pose": 62,
+      "start": 168,
+      "origin": 208,
+      "height": 16
+    },
+    {
+      "pose": 63,
+      "start": 168,
+      "origin": 216,
+      "height": 8
+    },
+    {
+      "pose": 2,
+      "start": 2782,
+      "origin": 154,
+      "height": 61
+    },
+    {
+      "pose": 4,
+      "start": 2725,
+      "origin": 158,
+      "height": 57
+    },
+    {
+      "pose": 15,
+      "start": 375,
+      "origin": 150,
+      "height": 61
+    },
+    {
+      "pose": 20,
+      "start": 2544,
+      "origin": 150,
+      "height": 61
+    },
+    {
+      "pose": 18,
+      "start": 2605,
+      "origin": 150,
+      "height": 61
+    },
+    {
+      "pose": 24,
+      "start": 436,
+      "origin": 130,
+      "height": 69
+    },
+    {
+      "pose": 29,
+      "start": 2544,
+      "origin": 142,
+      "height": 61
+    },
+    {
+      "pose": 30,
+      "start": 3039,
+      "origin": 128,
+      "height": 72
+    },
+    {
+      "pose": 17,
+      "start": 436,
+      "origin": 146,
+      "height": 69
+    },
+    {
+      "pose": 22,
+      "start": 3039,
+      "origin": 144,
+      "height": 72
+    },
+    {
+      "pose": 26,
+      "start": 505,
+      "origin": 119,
+      "height": 81
+    },
+    {
+      "pose": 32,
+      "start": 586,
+      "origin": 119,
+      "height": 81
+    },
+    {
+      "pose": [
+        72
+      ],
+      "start": 3414,
+      "origin": 202,
+      "height": 22
+    },
+    {
+      "pose": [
+        73
+      ],
+      "start": 2605,
+      "origin": 198,
+      "height": 26
+    },
+    {
+      "pose": [
+        74
+      ],
+      "start": 3414,
+      "origin": 194,
+      "height": 30
+    },
+    {
+      "pose": [
+        75
+      ],
+      "start": 2605,
+      "origin": 190,
+      "height": 34
+    },
+    {
+      "pose": [
+        76
+      ],
+      "start": 3414,
+      "origin": 186,
+      "height": 38
+    },
+    {
+      "pose": [
+        77
+      ],
+      "start": 2605,
+      "origin": 182,
+      "height": 42
+    },
+    {
+      "pose": [
+        78
+      ],
+      "start": 3414,
+      "origin": 178,
+      "height": 46
+    },
+    {
+      "pose": [
+        79
+      ],
+      "start": 2605,
+      "origin": 174,
+      "height": 50
+    },
+    {
+      "pose": [
+        80
+      ],
+      "start": 3414,
+      "origin": 170,
+      "height": 54
+    },
+    {
+      "pose": [
+        81
+      ],
+      "start": 2605,
+      "origin": 166,
+      "height": 58
+    },
+    {
+      "pose": [
+        82
+      ],
+      "start": 3414,
+      "origin": 162,
+      "height": 61
+    },
+    {
+      "pose": [
+        83
+      ],
+      "start": 2605,
+      "origin": 158,
+      "height": 61
+    },
+    {
+      "pose": [
+        84
+      ],
+      "start": 3414,
+      "origin": 154,
+      "height": 61
+    },
+    {
+      "pose": [
+        72,
+        129
+      ],
+      "start": 3414,
+      "origin": 202,
+      "height": 22
+    },
+    {
+      "pose": [
+        72,
+        130
+      ],
+      "start": 3414,
+      "origin": 202,
+      "height": 22
+    },
+    {
+      "pose": [
+        72,
+        131
+      ],
+      "start": 3414,
+      "origin": 202,
+      "height": 22
+    },
+    {
+      "pose": [
+        72,
+        132
+      ],
+      "start": 3414,
+      "origin": 202,
+      "height": 22
+    },
+    {
+      "pose": [
+        72,
+        133
+      ],
+      "start": 3414,
+      "origin": 202,
+      "height": 22
+    },
+    {
+      "pose": [
+        72,
+        134
+      ],
+      "start": 3414,
+      "origin": 202,
+      "height": 22
+    },
+    {
+      "pose": [
+        72,
+        135
+      ],
+      "start": 3414,
+      "origin": 202,
+      "height": 22
+    },
+    {
+      "pose": [
+        72,
+        136
+      ],
+      "start": 3414,
+      "origin": 202,
+      "height": 22
+    },
+    {
+      "pose": [
+        72,
+        137
+      ],
+      "start": 3354,
+      "origin": 142,
+      "height": 82
+    },
+    {
+      "pose": [
+        72,
+        138
+      ],
+      "start": 667,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        139
+      ],
+      "start": 733,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        140
+      ],
+      "start": 799,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        141
+      ],
+      "start": 865,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        142
+      ],
+      "start": 931,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        143
+      ],
+      "start": 997,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        144
+      ],
+      "start": 1063,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        145
+      ],
+      "start": 1129,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        146
+      ],
+      "start": 1195,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        147
+      ],
+      "start": 1261,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        148
+      ],
+      "start": 1327,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149
+      ],
+      "start": 1393,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149,
+        150
+      ],
+      "start": 1393,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149,
+        150,
+        148,
+        152
+      ],
+      "start": 1459,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149,
+        150,
+        148,
+        152,
+        153,
+        154
+      ],
+      "start": 1525,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149,
+        150,
+        148,
+        152,
+        153,
+        155
+      ],
+      "start": 1591,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149,
+        150,
+        148,
+        152,
+        153,
+        156
+      ],
+      "start": 1657,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149,
+        150,
+        148,
+        152,
+        153,
+        157
+      ],
+      "start": 1723,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149,
+        150,
+        148,
+        152,
+        153,
+        158
+      ],
+      "start": 1789,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149,
+        150,
+        148,
+        152,
+        153,
+        159
+      ],
+      "start": 1855,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149,
+        150,
+        148,
+        152,
+        153,
+        160
+      ],
+      "start": 1921,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149,
+        150,
+        148,
+        152,
+        153,
+        161
+      ],
+      "start": 1987,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149,
+        150,
+        148,
+        152,
+        153,
+        162
+      ],
+      "start": 2053,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        72,
+        149,
+        150,
+        148,
+        152,
+        153,
+        163
+      ],
+      "start": 2119,
+      "origin": 136,
+      "height": 66
+    },
+    {
+      "pose": [
+        85
+      ],
+      "start": 2185,
+      "origin": 161,
+      "height": 63
+    },
+    {
+      "pose": [
+        86
+      ],
+      "start": 2185,
+      "origin": 153,
+      "height": 63
+    },
+    {
+      "pose": [
+        87
+      ],
+      "start": 2248,
+      "origin": 145,
+      "height": 71
+    },
+    {
+      "pose": 11,
+      "start": 2843,
+      "origin": 155,
+      "height": 60
+    },
+    {
+      "pose": 95,
+      "start": 2319,
+      "origin": 159,
+      "height": 56
+    },
+    {
+      "pose": 94,
+      "start": 2375,
+      "origin": 156,
+      "height": 59
+    },
+    {
+      "pose": 35,
+      "start": 2434,
+      "origin": 162,
+      "height": 51
+    },
+    {
+      "pose": 36,
+      "start": 2485,
+      "origin": 154,
+      "height": 59
+    },
+    {
+      "pose": 37,
+      "start": 2485,
+      "origin": 146,
+      "height": 59
+    },
+    {
+      "pose": 38,
+      "start": 2485,
+      "origin": 138,
+      "height": 59
+    },
+    {
+      "pose": 39,
+      "start": 2485,
+      "origin": 130,
+      "height": 59
+    },
+    {
+      "pose": 40,
+      "start": 2544,
+      "origin": 126,
+      "height": 61
+    },
+    {
+      "pose": 41,
+      "start": 3039,
+      "origin": 112,
+      "height": 72
+    },
+    {
+      "pose": 42,
+      "start": 2964,
+      "origin": 101,
+      "height": 75
+    },
+    {
+      "pose": 45,
+      "start": 2903,
+      "origin": 139,
+      "height": 61
+    },
+    {
+      "pose": 46,
+      "start": 2903,
+      "origin": 147,
+      "height": 61
+    },
+    {
+      "pose": 19,
+      "start": 3414,
+      "origin": 154,
+      "height": 61
+    },
+    {
+      "pose": 28,
+      "start": 2605,
+      "origin": 142,
+      "height": 61
+    },
+    {
+      "pose": 88,
+      "start": 3414,
+      "origin": 154,
+      "height": 61
+    },
+    {
+      "pose": [
+        94,
+        5
+      ],
+      "start": 2666,
+      "origin": 156,
+      "height": 59
+    },
+    {
+      "pose": [
+        "uppercut-miss-unique",
+        0
+      ],
+      "start": 2725,
+      "origin": 158,
+      "height": 57
+    },
+    {
+      "pose": [
+        "uppercut-miss-unique",
+        1
+      ],
+      "start": 2782,
+      "origin": 154,
+      "height": 61
+    },
+    {
+      "pose": [
+        "uppercut-miss-unique",
+        2
+      ],
+      "start": 2843,
+      "origin": 155,
+      "height": 60
+    },
+    {
+      "pose": [
+        "uppercut-miss-unique",
+        3
+      ],
+      "start": 2903,
+      "origin": 147,
+      "height": 61
+    },
+    {
+      "pose": [
+        "uppercut-miss-unique",
+        4
+      ],
+      "start": 2903,
+      "origin": 139,
+      "height": 61
+    },
+    {
+      "pose": [
+        "uppercut-miss-unique",
+        5
+      ],
+      "start": 2903,
+      "origin": 131,
+      "height": 61
+    },
+    {
+      "pose": [
+        "uppercut-miss-unique",
+        6
+      ],
+      "start": 2903,
+      "origin": 123,
+      "height": 61
+    },
+    {
+      "pose": [
+        "uppercut-miss-unique",
+        7
+      ],
+      "start": 2964,
+      "origin": 101,
+      "height": 75
+    },
+    {
+      "pose": [
+        "uppercut-miss-unique",
+        8
+      ],
+      "start": 3039,
+      "origin": 112,
+      "height": 72
+    },
+    {
+      "pose": [
+        "dodge-left-mid",
+        9
+      ],
+      "start": 3111,
+      "origin": 154,
+      "height": 61
+    },
+    {
+      "pose": [
+        "dodge-left-peak",
+        10,
+        96
+      ],
+      "start": 3172,
+      "origin": 154,
+      "height": 61
+    },
+    {
+      "pose": [
+        "dodge-right-peak",
+        12,
+        97
+      ],
+      "start": 3233,
+      "origin": 154,
+      "height": 61
+    },
+    {
+      "pose": [
+        "dodge-right-recover",
+        13
+      ],
+      "start": 3294,
+      "origin": 155,
+      "height": 60
+    },
+    {
+      "pose": [
+        "unused",
+        112
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        113
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        114
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        115
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        116
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        117
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        118
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        119
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        120
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        121
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        122
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        123
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        124
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        125
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        126
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        127
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        128
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        129
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        130
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        131
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        132
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        133
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        134
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        135
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    },
+    {
+      "pose": [
+        "unused",
+        136
+      ],
+      "start": 0,
+      "origin": 232,
+      "height": 1
+    }
+  ],
+  "star_miss_lut": [
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    99,
+    100,
+    100,
+    100,
+    100,
+    101,
+    102,
+    103,
+    104,
+    104,
+    105,
+    105,
+    105,
+    106,
+    106,
+    106,
+    106,
+    106,
+    106,
+    106,
+    106,
+    106,
+    106,
+    106,
+    106,
+    106,
+    106,
+    106,
+    106,
+    107
+  ],
+  "plane_size": 3738,
+  "used_rows": 3475,
+  "spare_rows": 263,
+  "unique_rows": 1170,
+  "added_rows": 37,
+  "dodge_slots": {
+    "dodge-left-mid": 108,
+    "dodge-left-peak": 109,
+    "dodge-right-peak": 110,
+    "dodge-right-recover": 111
+  },
+  "rows": 1170,
+  "row_cycles": 77,
+  "original_bytes": 21104,
+  "original_bytes_saved": 1760,
+  "pixels_exact": true,
+  "write_guards_verified": true,
+  "tail_calls_folded": 2,
+  "victory_fixed": true,
+  "drawing_bytes": 19344,
+  "nop_pair_bytes_saved": 54,
+  "removed_nops": 45,
+  "flash_bytes_saved": 90,
+  "highest_referenced_delays": {
+    "0": 71,
+    "1": 69,
+    "2": 55
+  }
+}

@@ -1,0 +1,5 @@
+case,control_reason,v76_result,v76_36,v76_39,v76_90,v76_bridge_owned,v77_result,v77_36,v77_39,v77_90,v77_bridge_owned,v77_drop_control,v77_drop_hit_kind,v77_drop_contact
+valid_whiff,06,05,08,01,01,01,05,08,01,01,01,00,FF,00
+valid_hit,07,05,02,01,01,01,05,02,01,01,01,00,FF,00
+bad_none,00,04,00,00,00,00,13,00,00,00,00,00,FF,00
+bad_ff,FF,04,00,00,00,00,13,00,00,00,00,FF,FF,00

@@ -1,0 +1,31 @@
+{
+  "source_cartridge_sha256": "fa2d83f69b6ab05a23ad569054bdb5a2f073e0934dba4040033298bc6e62c2e1",
+  "scope": "First-round deterministic entrance deadlines observed on normal and SLOW SD; rows remain lossless and all other frames are replayed and retested.",
+  "round_1": {
+    "6": [
+      224
+    ],
+    "8": [
+      416,
+      576,
+      580,
+      584
+    ],
+    "9": [
+      140,
+      144,
+      396,
+      452
+    ],
+    "11": [
+      648
+    ],
+    "12": [
+      822,
+      823,
+      824
+    ]
+  },
+  "round_2": {"4": [404], "6": [412], "9": [412]},
+  "round_3": {"4": [404], "6": [412], "9": [412]}
+}

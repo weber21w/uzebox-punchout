@@ -1,0 +1,9 @@
+case,before_60,before_61,before_70,v61_after_60,v61_after_61,v61_after_70,v61_changed,v62_after_60,v62_after_61,v62_after_70,v62_changed
+idle,00,00,00,00,00,00,0,00,00,00,0
+valid_mac,81,48,48,00,00,00,1,00,00,00,1
+valid_opponent,81,49,49,00,00,00,1,00,00,00,1
+orphan_latch_only,01,00,00,01,00,00,0,00,00,00,1
+orphan_code_only,00,48,00,00,48,00,0,00,00,00,1
+orphan_known_70,00,00,49,00,00,00,1,00,00,00,1
+debug_70_wait,00,00,3A,00,00,00,1,00,00,3A,0
+debug_70_countdown,00,00,47,00,00,00,1,00,00,47,0

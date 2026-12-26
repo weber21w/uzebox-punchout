@@ -1,0 +1,52 @@
+Compact fight core â€” 2026-10-09
+
+Added PO_DIAGNOSTICS (default 1). Setting it to 0 omits 120 bytes of
+copied core diagnostics and 150 bytes of render diagnostics, including their
+per-frame copy code. Window state consumed by gameplay remains present.
+The diagnostic renderer requires the default configuration. All translation
+units sharing PunchOutCore.h must use the same PO_DIAGNOSTICS value.
+No original fight data or timing constants were removed or approximated.
+
+AVR-GCC 7.3.0 / ATmega644 / -Os / -mcall-prologues:
+                                  flash       static SRAM
+Diagnostic core                   68,508          2,783
+Compact core                      65,242          2,513
+Compact core with -flto            52,658          2,513
+
+Comparable diagnostic-to-compact/LTO savings: 15,850 flash / 270 SRAM.
+The probe accepts a volatile match request, retaining all 14 regular starts,
+and observes the entire render state through a compiler memory barrier.
+The previous 67,766-byte probe only started Glass Joe and did not explicitly
+observe render output. Use the measurements above for current comparisons.
+
+These ELF files are SIZE PROBES, not playable firmware. No video kernel,
+audio kernel/assets, screen graphics, SPI loader, menu, EEPROM save writer,
+or stack allowance is included. The compact core leaves 8,782 bytes below
+the 61,440-byte application limit, and 1,583 bytes of the 4 KiB SRAM before
+renderer/kernel/stack allocations. Final capacity and frame timing remain
+unproven. A SPI-backed display and further RAM reductions are still needed.
+
+Reproduce from default/:
+  make fight-budget
+  make fight-budget-compact
+  make fight-compact-test HOST_CC=C:/mingw32/bin/gcc.exe
+Optional no-LTO compact measurement:
+  python ../tools/measure_fight_budget.py --compact
+
+Regression: 229,376 frames, 14 matches, 4 input/state scenarios per match.
+Diagnostic and compact configurations produce identical serialized gameplay,
+VM, NES RAM, and non-diagnostic render state. Stream pointers are compared by
+presence, content, and VM source address, not process-specific host addresses.
+Structure padding is excluded. Includes idle, alternating punches, held/random
+inputs, and forced low stamina/stars/near-expired clock conditions.
+This proves equivalence for the tested traces; it does not establish NES
+accuracy, AVR execution timing, or completeness of the provisional fight logic.
+Results: default/logic-budget-compact/validation.json.
+
+PUNCHOUT.UZE and SCREENS.UZE are unchanged. Continue still stops at MATCH
+SELECTED. Next work is the compact display/game-shell integration and faithful
+Mac action sequencing; live fights must not be claimed before those are wired.
+
+Runtime follow-up: default/CORETEST.UZE now runs the core with a 240x224
+mode-3 HUD. See docs/fight_core_runtime.txt for the complete runtime budget
+and emulator results. This does not integrate final original graphics.

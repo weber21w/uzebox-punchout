@@ -1,0 +1,6 @@
+case,pending,queued_contact,queued_hit_kind,queued_control_reason,v84_result,v84_freeze,v84_flags36,v84_fx,v84_last_hit_kind,v84_last_control_reason,v85_result,v85_freeze,v85_flags36,v85_fx,v85_drop_contact,v85_drop_hit_kind,v85_drop_control_reason
+valid_body,01,20,00,02,02,06,02,48,00,02,02,06,02,48,00,FF,00
+contact_kind_mismatch,01,10,00,02,02,03,02,48,00,02,18,00,00,00,10,00,02
+control_reason_mismatch,01,20,00,03,02,06,02,48,00,03,18,00,00,00,20,00,03
+missing_pending_owner,00,20,00,02,02,06,02,48,00,02,18,00,00,00,20,00,02
+bad_hit_kind_sidecar,01,20,FF,02,02,06,02,48,FF,02,18,00,00,00,20,FF,02

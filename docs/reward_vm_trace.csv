@@ -1,0 +1,8 @@
+step,name,event,result,damage,score_add,flags,hearts,stars,landed,threshold,mac_energy,opp_health,score
+0,normal_punch_start,1,1,0,0,02,19,0,19,14,96,96,0
+1,body_hit,3,1,1,100,00,19,0,20,14,96,95,100
+2,normal_punch_start,1,1,0,0,02,18,0,20,14,96,95,100
+3,counter_hit_threshold,5,4,2,200,01,18,1,21,14,96,93,300
+4,star_punch_start,2,1,0,0,04,18,0,21,14,96,93,300
+5,star_hit,6,1,8,500,00,18,0,22,14,96,85,800
+6,opponent_hit_mac,7,1,4,0,00,18,0,22,14,92,85,800

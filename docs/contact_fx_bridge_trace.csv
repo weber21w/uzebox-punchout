@@ -1,0 +1,7 @@
+kind,contact_byte,write36,freeze_0322,before_60,before_61,before_70,fx,after_60,after_61,after_70
+body,20,02,06,81,48,48,01,00,00,00
+head,10,02,03,81,48,48,01,00,00,00
+counter,60,02,06,81,48,48,01,00,00,00
+star,30,02,09,81,48,48,01,00,00,00
+opponent_whiff,00,08,00,00,00,00,00,00,00,00
+opponent_hit,00,02,00,81,49,49,02,00,00,00

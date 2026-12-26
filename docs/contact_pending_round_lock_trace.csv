@@ -1,0 +1,11 @@
+case,frame,round_phase,normal_logic_allowed,fight_active,before_pending,before_cf,before_d5,before_d7,before_c1,before_03c3,before_03c4,before_05d2,before_36,after_pending,after_cf,after_d5,after_d7,after_c1,after_03c3,after_03c4,after_05d2,after_36,event
+v49_stale_pending_on_round_lock,0,opponent_count,0,0,01,01,80,80,99,01,01,01,00,01,01,80,80,99,01,01,01,00,stale
+v49_stale_pending_on_round_lock,1,opponent_count,0,0,01,01,80,80,99,01,01,01,00,01,01,80,80,99,01,01,01,00,stale
+v49_stale_pending_on_round_lock,2,opponent_count,0,0,01,01,80,80,99,01,01,01,00,01,01,80,80,99,01,01,01,00,stale
+v49_stale_pending_on_round_lock,3,opponent_count,0,0,01,01,80,80,99,01,01,01,00,01,01,80,80,99,01,01,01,00,stale
+v49_stale_pending_on_round_lock,4,fight,1,1,01,01,80,80,99,01,01,01,00,00,01,00,00,99,00,01,01,02,stale_b457_completed
+v50_clear_pending_on_round_lock,0,opponent_count,0,0,01,01,80,80,99,01,01,01,00,00,00,00,00,00,00,00,00,00,cleared
+v50_clear_pending_on_round_lock,1,opponent_count,0,0,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,idle
+v50_clear_pending_on_round_lock,2,opponent_count,0,0,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,idle
+v50_clear_pending_on_round_lock,3,opponent_count,0,0,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,idle
+v50_clear_pending_on_round_lock,4,fight,1,1,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,00,idle

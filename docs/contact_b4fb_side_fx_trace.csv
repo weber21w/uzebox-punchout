@@ -1,0 +1,15 @@
+case,phase,result,D4,D6,03C3,03C4,05D2,60,61,70,deferred_fx,consumed_fx
+direct_B454_entry,emit_47,03,00,00,01,02,02,81,47,47,00,00
+direct_B454_entry,consume_47,00,00,00,01,02,02,00,00,00,00,03
+B457_side_progress,timer_wait,01,00,00,01,01,03,00,00,00,00,00
+B457_side_progress,emit_46,03,00,00,02,03,03,81,46,46,00,00
+zero_timer_wrap,dec_to_FF,01,00,00,02,FF,04,00,00,00,00,00
+final_43_gates,D4_busy,01,01,00,05,07,07,00,00,3A,00,00
+final_43_gates,D6_busy,01,00,01,05,07,07,00,00,3A,00,00
+final_43_gates,70_not_3A,01,00,00,05,07,07,00,00,39,00,00
+final_43_gates,emit_43,03,00,00,05,07,07,81,43,43,00,00
+busy_latch_stage,defer_46,1C,00,00,82,02,02,81,49,49,46,00
+busy_latch_stage,retry_busy,1C,00,00,82,02,02,81,49,49,46,00
+busy_latch_stage,consume_old_49,00,00,00,82,02,02,00,00,00,46,02
+busy_latch_stage,emit_deferred_46,1D,00,00,02,02,02,81,46,46,00,00
+busy_latch_stage,consume_46,00,00,00,02,02,02,00,00,00,00,03

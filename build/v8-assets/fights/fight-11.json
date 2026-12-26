@@ -1,0 +1,60 @@
+{
+  "match": 11,
+  "opponent": "Mr. Sandman",
+  "old_poses": 41,
+  "new_poses": 44,
+  "include_guard": true,
+  "added": [
+    {
+      "kind": "combat_swap",
+      "selector": 26,
+      "pose_id": 16,
+      "replaced_selector": 24,
+      "remapped_to_selector": 22,
+      "code": 21,
+      "step": 12,
+      "outcome": 3
+    },
+    {
+      "kind": "combat_swap",
+      "selector": 62,
+      "pose_id": 25,
+      "replaced_selector": 60,
+      "remapped_to_selector": 64,
+      "code": 28,
+      "step": 12,
+      "outcome": 3
+    },
+    {
+      "kind": "low_guard",
+      "selector": 192,
+      "pose_id": 41,
+      "high_pose_id": 34
+    },
+    {
+      "kind": "low_guard",
+      "selector": 194,
+      "pose_id": 42,
+      "high_pose_id": 35
+    },
+    {
+      "kind": "low_guard",
+      "selector": 196,
+      "pose_id": 43,
+      "high_pose_id": 33
+    }
+  ],
+  "atlas_free_bytes": 3007,
+  "seeded_free_bytes": 1399,
+  "movie_free_bytes": {
+    "1": 1537,
+    "2": 805,
+    "3": 1321
+  },
+  "fight_sha256": "1d5b9e75c70c108a3e94706d08f395a3600817d944c8e9ef505a1d58828fde2c",
+  "movie_sha256": {
+    "1": "a2d812f83463d0431a4224239bd8d001160549a2df4f7d4d6cc7ee37aaed53aa",
+    "2": "d0d92466460ecdf6b69f0984573438626fea65871492260c95cce4d1b03f00fe",
+    "3": "2d5d4bb6b282aa08b461b91dc71d7dc7e4fb1f35b7a1e6288b3a80b3ee8e352c"
+  }
+}

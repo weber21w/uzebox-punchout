@@ -1,0 +1,4 @@
+dropped_request,code,dbg_fx,dbg_fx_drop,state
+mac_hit,48,04,01,drop_kind_recorded
+opponent_hit,49,04,02,drop_kind_recorded
+other_fx,55,04,03,drop_kind_recorded

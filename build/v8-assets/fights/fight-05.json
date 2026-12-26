@@ -1,0 +1,40 @@
+{
+  "match": 5,
+  "opponent": "Great Tiger",
+  "old_poses": 41,
+  "new_poses": 44,
+  "include_guard": true,
+  "added": [
+    {
+      "kind": "low_guard",
+      "selector": 192,
+      "pose_id": 41,
+      "high_pose_id": 32
+    },
+    {
+      "kind": "low_guard",
+      "selector": 194,
+      "pose_id": 42,
+      "high_pose_id": 33
+    },
+    {
+      "kind": "low_guard",
+      "selector": 196,
+      "pose_id": 43,
+      "high_pose_id": 31
+    }
+  ],
+  "atlas_free_bytes": 19934,
+  "seeded_free_bytes": 19934,
+  "movie_free_bytes": {
+    "1": 16699,
+    "2": 16684,
+    "3": 16850
+  },
+  "fight_sha256": "a890c718794ebb57961156e0b514afa45c0300d043416fd0a3fb63162d68731b",
+  "movie_sha256": {
+    "1": "06d712884c0b04a883ce22ecb99425905d642e46c69be03ce3095271c6b17cdd",
+    "2": "c09f05f32e23a6012d5bc127f4186be50855c2f537611f63358ab0cb0213feb5",
+    "3": "fd1f3c0efd55d0f68b7128637756c6e81968377356e3aedab4e2bbe699fa2e91"
+  }
+}
