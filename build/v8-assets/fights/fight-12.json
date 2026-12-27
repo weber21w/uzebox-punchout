@@ -2,7 +2,7 @@
   "match": 12,
   "opponent": "Super Macho Man",
   "old_poses": 39,
-  "new_poses": 45,
+  "new_poses": 47,
   "include_guard": true,
   "added": [
     {
@@ -46,19 +46,33 @@
       "selector": 197,
       "pose_id": 44,
       "low_pose_id": 32
+    },
+    {
+      "kind": "victory",
+      "selector": 58,
+      "pose_id": 45,
+      "code": 65,
+      "step": 1
+    },
+    {
+      "kind": "victory",
+      "selector": 204,
+      "pose_id": 46,
+      "code": 65,
+      "step": 2
     }
   ],
-  "atlas_free_bytes": 3253,
-  "seeded_free_bytes": 1282,
+  "atlas_free_bytes": 810,
+  "seeded_free_bytes": 810,
   "movie_free_bytes": {
-    "1": 1027,
+    "1": 1025,
     "2": 1536,
     "3": 1536
   },
-  "fight_sha256": "abdbf8c6fd887e0fc0f7cb734a0cc0d35d3a553a84a38934c96086a4ef7fa559",
+  "fight_sha256": "b50a65dc0354886149a5ed103ea1e4d9926bcb8d7d448d062e7f897f1be61458",
   "movie_sha256": {
-    "1": "df39ef8bdaf7ce9881fafa3f5683a21d5b4ab457a7934789160f749b432ad92a",
-    "2": "c0fe9385634a8c9f05d5ab58e0a55ada7e92ec6e8da0c5fd9bfd01420b692efe",
-    "3": "1bc3d41a336938d2c6cea3fb54004f1d43a423dc12e0d57864b5f0d9f5f832ff"
+    "1": "9a852be306a69fd2faa7bbf648bbe87ab7466035900f16c761a6e9f5d1189c99",
+    "2": "60713965283c6fb204f2f4b495261a239bd473658ec08a8d78591f46c927b327",
+    "3": "5fd958af8f69dda027d17df396aefb2e6a415e2384c48ab2e7733546094c039c"
   }
 }

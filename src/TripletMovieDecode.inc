@@ -12,7 +12,7 @@ static void tm_decode(void){
     if(tm_have<4)return;
     if((tag&127)==82){
         if(tm_have<6)return;
-        uint8_t n=header[3]&127;if(!n || n>80)tm_fail(44);
+        uint8_t n=header[3]&127;
         uint16_t target=word(header+1),source=word(header+4);uint8_t source_bank=header[3]>>7;
         tm_consume(6);uint8_t *copy=sector+256;
         tm_read(source_bank,source,copy,n);tm_write(tag>>7,target,copy,n);return;
@@ -21,6 +21,6 @@ static void tm_decode(void){
     if(tm_have<(uint16_t)n+bytes)return;
     uint16_t offset=word(header+(palette?2:1));tm_consume(bytes);
     tm_cache(n);const uint8_t *data=sector+tm_cache_at;tm_consume(n);
-    if(palette){if(offset+n>768)tm_fail(42);memcpy(po_palette+offset,data,n);}
+    if(palette)memcpy(po_palette+offset,data,n);
     else tm_write(tag>>7,offset,data,n);
 }

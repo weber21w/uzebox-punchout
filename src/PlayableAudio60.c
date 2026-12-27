@@ -8,10 +8,13 @@
 #include <string.h>
 volatile uint8_t ApuLastSample=128;
 /* More than two video fields at the 1/8-HSYNC crowd sample rate. */
-volatile uint8_t po_pcm[76],po_pcm_read,po_pcm_div=8;
+volatile uint8_t po_pcm[76],po_pcm_read,po_pcm_div=8,po_pcm_reload=8;
 static uint16_t crowd_position;
 static uint8_t crowd_write,crowd_active;
+static uint16_t pcm_base __attribute__((section(".triplet_ui"))),pcm_len __attribute__((section(".triplet_ui")));
+static uint8_t dmc_id __attribute__((section(".triplet_ui"))),dmc_timer __attribute__((section(".triplet_ui")));
 volatile uint8_t po_audio_crowd;
+volatile uint8_t po_audio_dmc __attribute__((section(".triplet_ui")));
 volatile uint8_t ApuPulse1PhaseLo,ApuPulse1PhaseHi,ApuPulse2PhaseLo,ApuPulse2PhaseHi;
 volatile uint8_t ApuTriPhaseLo,ApuTriPhaseHi;
 volatile uint16_t ApuNoiseLfsr=1;
@@ -28,7 +31,9 @@ static uint16_t fx_position[2];
 static volatile uint8_t pending,consumed,busy,enabled;
 volatile uint8_t po_audio_request=255;
 volatile uint8_t po_audio_track=255;
+#if !defined(PO_AUDIO_DIAGNOSTICS) || PO_AUDIO_DIAGNOSTICS
 volatile uint16_t po_audio_fields,po_audio_deferred;
+#endif
 static void publish(void){
     /* Choose the sources before CLI. The short VSYNC half-lines leave at
      * least 399 clocks after this timer window; only the bounded copy is
@@ -50,7 +55,7 @@ static void publish(void){
         "movw r30,%[tri]\n\t"
         ".rept 3\n\tld r0,Z+\n\tst X+,r0\n\t.endr\n\t"
         "movw r30,%[noise]\n\t"
-        "st X+,%[mode]\n\tadiw r30,1\n\tld r0,Z\n\tst X,r0\n\t"
+        "ld r0,Z+\n\tst X+,r0\n\tst X+,%[mode]\n\tadiw r30,1\n\tld r0,Z\n\tst X,r0\n\t"
         "out __SREG__,%[saved]\n\t"
         ".global po_controls_publish_end\npo_controls_publish_end:"
         : [src] "+&z"(p1),[dst] "+&x"(out),[saved] "=&r"(saved)
@@ -73,11 +78,12 @@ void PO_AudioRelocate(uint32_t address){
     ram_mode=0;base=address;position=position?position-start+10:0;start=10;
     po_audio_request=po_audio_track=0;enabled=1;
 }
-void PO_AudioStop(void){ram_mode=enabled=0;crowd_active=0;fx_mask[0]=fx_mask[1]=fx_left[0]=fx_left[1]=0;memset(state,0,14);publish();}
+void PO_AudioStop(void){ram_mode=enabled=0;crowd_active=dmc_id=po_audio_dmc=0;fx_mask[0]=fx_mask[1]=fx_left[0]=fx_left[1]=0;memset(state,0,14);publish();}
 void PO_AudioInit(uint32_t address){
-    ram_mode=fx_mask[0]=fx_mask[1]=fx_left[0]=fx_left[1]=fx_request[0]=fx_request[1]=crowd_active=po_audio_crowd=0;
+    PO_AudioStop();
+    fx_request[0]=fx_request[1]=po_audio_crowd=0;
     base=address;position=start=remaining=pending=consumed=busy=0;po_audio_request=po_audio_track=255;
-    memset(state,0,14);enabled=1;
+    enabled=1;
 }
 void PO_AudioBuffer(void){
     PO_AudioService();
@@ -88,7 +94,10 @@ void PO_AudioBuffer(void){
     ram_mode=1;
 }
 void PO_AudioTrack(uint8_t track){po_audio_request=track;}
-void PO_AudioEffect(uint8_t channel,uint8_t effect){if(effect && effect<=(channel?21:24))fx_request[channel]=effect;}
+__attribute__((noinline)) void PO_AudioEffect(uint8_t channel,uint8_t effect){
+    if(effect==128){fx_request[channel]=fx_left[channel]=fx_mask[channel]=0;}
+    else if(effect && effect<=(channel?21:24))fx_request[channel]=effect;
+}
 #ifdef PO_SHARED_SCENE_READ
 /* Reuse the crowd build's interrupt-safe SPI transfer, including zero length. */
 extern void scene_read(uint32_t a,void *out,uint16_t n);
@@ -131,6 +140,14 @@ static void read_audio(uint16_t offset,uint8_t *out,uint8_t n){
     }
     read_spi(base+offset,out,n);
 }
+static void __attribute__((noinline)) dmc_load(uint8_t *d){
+    if(dmc_id){
+        read_spi(4240+(uint8_t)((dmc_id-2)<<2),d,3);
+        pcm_base=d[0]|((uint16_t)d[1]<<8);pcm_len=(uint16_t)d[2]<<1;
+        po_pcm_reload=6;
+    }else{pcm_base=23024;pcm_len=1472;po_pcm_reload=8;}
+    crowd_position=0;
+}
 void PO_AudioService(void){
     if(!enabled || pending==consumed || busy)return;
     if(!(PORTA&_BV(PA4)) || !(PORTD&_BV(PD6))){
@@ -172,17 +189,33 @@ remaining=0;memset(state,0,14);position=0;
             }else fx_mask[ch]=0;
         }
 
-        if(po_audio_crowd){
-            uint8_t head=po_pcm_read;uint8_t n=head>=crowd_write?head-crowd_write:head+76-crowd_write;
-            if(!crowd_active){n=76;crowd_write=po_pcm_read=0;crowd_position=0;po_pcm_div=8;}
+        uint8_t req=po_audio_dmc;
+        if(req){
+            po_audio_dmc=0;
+            if(req==128){dmc_id=0;crowd_active=0;}
+            else if((uint8_t)(req-2)<6){dmc_id=req;dmc_timer=14;crowd_active=0;}
+        }
+        if(dmc_id || po_audio_crowd){
+            uint8_t head=po_pcm_read,n=head>=crowd_write?head-crowd_write:head+76-crowd_write;
+            if(!crowd_active){n=76;crowd_write=po_pcm_read=0;dmc_load(record);po_pcm_div=po_pcm_reload;}
             while(n){
                 uint8_t take=n>30?30:n,odd=crowd_position&1;
-                if(crowd_position+take>1472)take=1472-crowd_position;
-                read_spi(23024+(crowd_position>>1),record,(take+1+odd)>>1);
+                uint16_t src=4222;
+                if(crowd_position<pcm_len){
+                    if(crowd_position+take>pcm_len)take=pcm_len-crowd_position;
+                    src=pcm_base+(crowd_position>>1);
+                    crowd_position+=take;
+                    if(!dmc_id && crowd_position==1472)crowd_position=0;
+                }else odd=0;
+                read_spi(src,record,(take+1+odd)>>1);
                 crowd_write=PO_UnpackPcm(record,take,odd,crowd_write);
-                crowd_position+=take;if(crowd_position==1472)crowd_position=0;n-=take;
+                n-=take;
             }
             crowd_active=1;
+            if(dmc_id && !--dmc_timer){
+                if(dmc_id<6){++dmc_id;dmc_timer=14;dmc_load(record);}
+                else{dmc_id=0;crowd_active=0;}
+            }
         }else crowd_active=0;
         if(!position)continue;
         if(remaining){--remaining;continue;}

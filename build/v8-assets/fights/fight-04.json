@@ -2,20 +2,35 @@
   "match": 4,
   "opponent": "King Hippo",
   "old_poses": 26,
-  "new_poses": 26,
+  "new_poses": 28,
   "include_guard": true,
-  "added": [],
-  "atlas_free_bytes": 41542,
-  "seeded_free_bytes": 41542,
+  "added": [
+    {
+      "kind": "victory",
+      "selector": 32,
+      "pose_id": 26,
+      "code": 65,
+      "step": 49
+    },
+    {
+      "kind": "victory",
+      "selector": 34,
+      "pose_id": 27,
+      "code": 65,
+      "step": 53
+    }
+  ],
+  "atlas_free_bytes": 40422,
+  "seeded_free_bytes": 40422,
   "movie_free_bytes": {
-    "1": 38231,
-    "2": 1536,
-    "3": 1536
+    "1": 38105,
+    "2": 2384,
+    "3": 1884
   },
-  "fight_sha256": "1642565313ea1a73ebfc45325455d80cd84f7d5dcf1aab5fbb810291084d4818",
+  "fight_sha256": "1aaa25a6a98431e0bf6526d96a198b561b5a6378aa2ed17c1414ab088db6e537",
   "movie_sha256": {
-    "1": "710efd626200410b75cd90194c67cf1d0c42b31af857496dc883de6b6fc71323",
-    "2": "34506b985f3088b5a25ec0bbb4226a67f42040ab8860101fd74106fa8aafe9d9",
-    "3": "e6ae89ea9fd8c0f1c6433fb09954c7020267619bd4876f020681b79e87859899"
+    "1": "e26c6a9c0ecaddfb81c8c937b10a11d62d910e7820405ba6a22d2f0fae8049fe",
+    "2": "8b5a01cf9df01201b4630616c545fc109d6e39826fc1ff977670cf1bc956f7fa",
+    "3": "85a17c11c8b5445eab91156efe7c72f955e8f14d1f87f569bffebc85b5e11b0a"
   }
 }

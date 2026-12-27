@@ -6,11 +6,16 @@ input/output registers. Independent Python references check every ring offset,
 nibble order, sample level and every 16-bit sparse-control mask.
 """
 from pathlib import Path
-import hashlib,json,random
+import argparse,hashlib,json,random
 from pose_avr_test_cpu import load,run
 
-R=Path(__file__).resolve().parents[1];O=R/'default/playable'
-program,symbols=load(O/'Playable.elf')
+R=Path(__file__).resolve().parents[1]
+ap=argparse.ArgumentParser()
+ap.add_argument('--elf',type=Path,default=R/'default/playable/Playable.elf')
+args=ap.parse_args()
+elf_path=args.elf.resolve()
+O=elf_path.parent
+program,symbols=load(elf_path)
 def reg(v):return int(v[1:])
 def block(begin,end):
     start=symbols[begin];stop=symbols[end]
@@ -63,5 +68,34 @@ for mask in range(65536):
     assert mem[dest-1]==mem[dest+14]==0xa5 and mem[source:source+17]==data
     music_cycles+=ticks
 
-report=dict(passed=True,pcm_cases=len(cases),music_masks=65536,pcm_ring_offsets=76,pcm_counts=[1,30],packed_byte_values=256,nibble_orders=2,pcm_block_cycles=cycles,music_block_cycles=music_cycles,registers_preserved=True,pcm_cursor_preserved_outside_written_region=True,linked_elf_sha256=hashlib.sha256((O/'Playable.elf').read_bytes()).hexdigest(),cycle_scope='Linked inline blocks only; excludes C pointer setup and surrounding SPI/audio service code. No whole-frame speedup percentage claimed.')
+publish_cases=0
+if 'po_controls_publish_begin' in symbols and 'po_controls_publish_end' in symbols:
+    pstart,pstop,pops=block('po_controls_publish_begin','po_controls_publish_end')
+    # Verify po_controls_publish copies all 14 control bytes: p1[0..3], p2[0..3], tri[0..2], noise[0], mode, noise[2]
+    movws=[reg(a[1]) for op,a,_,_ in pops if op=='movw']
+    assert len(movws)==3,movws
+    p2_lo,tri_lo,noise_lo=movws
+    # Mode register is the st X+,rN that is NOT r0
+    mode_reg=next(reg(a[1]) for op,a,_,_ in pops if op=='st' and a[1]!='r0')
+    out_addr=0x780;p1_addr=0x640;p2_addr=0x650;tri_addr=0x660;noise_addr=0x670
+    for mode_val in (0,1,128):
+        mem=bytearray([0xa5])*65536
+        p1_b=bytes((0x10+i) for i in range(4))
+        p2_b=bytes((0x20+i) for i in range(4))
+        tri_b=bytes((0x30+i) for i in range(3))
+        noise_b=bytes((0x40,0x00,0x42))
+        mem[p1_addr:p1_addr+4]=p1_b;mem[p2_addr:p2_addr+4]=p2_b
+        mem[tri_addr:tri_addr+3]=tri_b;mem[noise_addr:noise_addr+3]=noise_b
+        regs={26:out_addr&255,27:out_addr>>8,30:p1_addr&255,31:p1_addr>>8,
+              p2_lo:p2_addr&255,p2_lo+1:p2_addr>>8,
+              tri_lo:tri_addr&255,tri_lo+1:tri_addr>>8,
+              noise_lo:noise_addr&255,noise_lo+1:noise_addr>>8,
+              mode_reg:mode_val}
+        run(program,pstart,mem,0,0,0,0,registers=regs,stop_pc=pstop)
+        exp=p1_b+p2_b+tri_b+bytes((noise_b[0],mode_val,noise_b[2]))
+        assert mem[out_addr:out_addr+14]==exp,('publish',mode_val,list(mem[out_addr:out_addr+14]),list(exp))
+        assert mem[out_addr-1]==mem[out_addr+14]==0xa5
+        publish_cases+=1
+
+report=dict(passed=True,pcm_cases=len(cases),music_masks=65536,publish_cases=publish_cases,pcm_ring_offsets=76,pcm_counts=[1,30],packed_byte_values=256,nibble_orders=2,pcm_block_cycles=cycles,music_block_cycles=music_cycles,registers_preserved=True,pcm_cursor_preserved_outside_written_region=True,linked_elf_sha256=hashlib.sha256(elf_path.read_bytes()).hexdigest(),cycle_scope='Linked inline blocks only; excludes C pointer setup and surrounding SPI/audio service code. No whole-frame speedup percentage claimed.')
 (O/'audio-assembly-validation.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))

@@ -214,6 +214,8 @@ def build_one(task):
     m[0x11] = 30
 
     rendered = {}
+    extra_frames = []
+    prev_a1 = None
     max_tick = first_tick + max(wanted_dues)
     for tick in range(max_tick + 1):
         m.frame = tick
@@ -232,8 +234,28 @@ def build_one(task):
         else:
             raise RuntimeError((match, round_no, tick, hex(c.pc)))
         due = tick - first_tick
+        cur_a1 = m[0xa1]
+        # M12 Super Macho Man R1 entrance: capture exact 60 FPS rapid pec-vibration
+        # toggles (58 <-> 204, ~92 B/flip) at end of Ride of the Valkyries (t=214..302,
+        # dt=2..3) and fanfare finale (t=670..758, dt=5) so 15 Hz sampling does not
+        # alias 12 Hz -> 3 Hz!
+        m12_flex = (
+            match == 12 and round_no == 1 and due > 0 and due < handoff
+            and ((214 <= tick <= 302) or (670 <= tick <= 758))
+            and cur_a1 in (58, 204) and prev_a1 in (58, 204)
+            and cur_a1 != prev_a1 and due not in wanted_dues
+        )
+        prev_a1 = cur_a1
         if due in wanted_dues:
             rendered[due] = render_layers_fast(m)
+        elif m12_flex:
+            bg, oam, vis, comb = render_layers_fast(m)
+            base_hud = np.frombuffer(compact_hud.crop_rgb(bg)[:16 * 240], dtype=np.uint8).copy()
+            o_slice = np.frombuffer(oam, dtype=np.uint8)[32 * 240:48 * 240]
+            v_slice = np.frombuffer(vis, dtype=np.uint8)[32 * 240:48 * 240]
+            if np.any(v_slice):
+                base_hud[v_slice != 0] = o_slice[v_slice != 0]
+            extra_frames.append((due, base_hud.tobytes() + comb[48 * 240:224 * 240]))
 
     hud_strips = []
     rgb_frames = []
@@ -268,12 +290,15 @@ def build_one(task):
         hud_strips.append((due, hud_bytes))
         rgb_frames.append((due, hud_bytes + orig_rgb[16 * 240:]))
 
+    if extra_frames:
+        rgb_frames = sorted(rgb_frames + extra_frames, key=lambda x: x[0])
     _, peak_pair = encode_rgb_frames(rgb_frames)
     payload = dict(
         match=match,
         round=round_no,
         handoff=handoff,
         frames=hud_strips,
+        extra_frames=extra_frames,
         frames_with_oam_in_hud=frames_with_oam_in_hud,
         peak_pair_triplets=peak_pair,
     )
@@ -292,8 +317,28 @@ def build_one(task):
     )
 
 
+def _clean_entrance_frame(raw_rgb: bytes) -> bytes:
+    frame = bytearray(raw_rgb)
+    # Strip bottom 5 rows of turnbuckle posts (y_uze=48..52, x=0..7 & 232..239)
+    # using the frame's live ring-floor shade (y_uze=53, x=4) so fades stay exact
+    # and nothing disappears at the entrance-to-fight handoff.
+    floor_shade = frame[53 * 240 + 4]
+    for y in range(48, 53):
+        row_off = y * 240
+        frame[row_off:row_off + 8] = bytes([floor_shade]) * 8
+        frame[row_off + 232:row_off + 240] = bytes([floor_shade]) * 8
+    # Match hud()'s 7px health-bar height (row 4 black border) without touching OAM heads.
+    bar_col = frame[5 * 240 + 82]
+    if bar_col:
+        for x0, x1 in ((80, 128), (136, 184)):
+            for x in range(x0, x1):
+                if frame[4 * 240 + x] == bar_col and frame[3 * 240 + x] == 0:
+                    frame[4 * 240 + x] = 0
+    return bytes(frame)
+
+
 def apply_hud_fix(orig_decoded, hud_path: Path):
-    """Apply cached 16-row continuous-head HUD strips to decoded movie frames."""
+    """Apply cached 16-row continuous-head HUD strips and align entrance visuals to live fight."""
     orig_frames, handoff = orig_decoded
     data = pickle.loads(zlib.decompress(hud_path.read_bytes()))
     assert data['handoff'] == handoff and len(data['frames']) == len(orig_frames)
@@ -301,7 +346,10 @@ def apply_hud_fix(orig_decoded, hud_path: Path):
     for (due, pix, pal), (hdue, hud_bytes) in zip(orig_frames, data['frames']):
         assert due == hdue and len(hud_bytes) == 16 * 240
         orig_rgb = decode_frame_rgb(pix, pal)
-        rgb_frames.append((due, hud_bytes + orig_rgb[16 * 240:]))
+        rgb_frames.append((due, _clean_entrance_frame(hud_bytes + orig_rgb[16 * 240:])))
+    for edue, eraw in data.get('extra_frames', []):
+        rgb_frames.append((edue, _clean_entrance_frame(eraw)))
+    rgb_frames.sort(key=lambda x: x[0])
     encoded, _ = encode_rgb_frames(rgb_frames)
     return encoded, handoff
 

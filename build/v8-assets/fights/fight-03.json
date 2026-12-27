@@ -2,7 +2,7 @@
   "match": 3,
   "opponent": "Don Flamenco 1",
   "old_poses": 39,
-  "new_poses": 44,
+  "new_poses": 45,
   "include_guard": true,
   "added": [
     {
@@ -38,19 +38,26 @@
       "selector": 196,
       "pose_id": 43,
       "high_pose_id": 29
+    },
+    {
+      "kind": "victory",
+      "selector": 58,
+      "pose_id": 44,
+      "code": 65,
+      "step": 12
     }
   ],
-  "atlas_free_bytes": 21082,
-  "seeded_free_bytes": 20951,
+  "atlas_free_bytes": 24047,
+  "seeded_free_bytes": 23916,
   "movie_free_bytes": {
-    "1": 15722,
-    "2": 16779,
-    "3": 17365
+    "1": 20239,
+    "2": 20956,
+    "3": 21542
   },
-  "fight_sha256": "da5409e1b24393ba14b2441d5cfe262266d07864fa29cce5d1a77f3e3051975b",
+  "fight_sha256": "55a39092f27807cd636196e17597d0cac509eff4b710d7d0f51d2ca37f0bb0a7",
   "movie_sha256": {
-    "1": "6055be16f8071914bdf2b1ebcdca69292cfaa176fbeb1d2336774c5748119e6f",
-    "2": "a4b13e1fa0268e1c7319c498bbd369324defca401f11416cc878e33e2b541d95",
-    "3": "0bdc8141cce959ab686c4355f2c15cfda7bc3b2cd61c48ae7f8f45997a8adc8c"
+    "1": "b8e7489debc82caacece47ee18a99449aa62e6c56453b0c96d55db3bc8ec31b5",
+    "2": "b9dd879e877766eb8fe17f25ba4ff095537762cb9a7fc5bb871c7874246e9ff9",
+    "3": "a0a5f96d94a610bf1246170dd918d1fa68142ec1e17faaf9c9b0143651a441cd"
   }
 }

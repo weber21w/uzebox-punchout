@@ -53,20 +53,18 @@ static void resource_open(uint8_t index){
     sd_skip(121);sd_read();
     if(dword(sector)!=0x31424650UL)fail(8);
     uint16_t skip=word(sector+8+(uint16_t)index*4);
-    if(skip<122)fail(8);
     sd_skip(skip-121);sd_read();
 }
-static void resource_load(uint32_t bytes,uint32_t offset){
-    /* All resource sizes/destinations are sector-aligned; headers limit
-     * each transfer to 128 KiB. The caller has already read its first sector. */
-    uint16_t to=offset,left=(uint16_t)(bytes>>8)>>1;
-    uint8_t bank=offset>>16;
-    while(left){
+static void resource_load(uint16_t sectors){
+    /* All resource sizes/destinations are sector-aligned starting at SPI 0.
+     * The caller has already read its first sector. */
+    uint16_t to=0;uint8_t bank=0;
+    while(sectors){
         if(po_buffered==1 && bank==1){movie_preserve(to,0,1280);movie_preserve(to,0xe000,6272);movie_preserve(to,0xfc80,448);}
         SpiRamWriteFrom(bank,to,sector,512);
         PO_AudioService();
         to+=512;if(!to)++bank;
-        if(!--left)break;
+        if(!--sectors)break;
         sd_next();sd_read();
     }
 }
@@ -89,17 +87,13 @@ volatile uint8_t po_buffered UI_STORAGE;
 extern uint16_t PO_RingLayout(uint8_t x);
 extern void PO_RingGlyph(uint8_t *pixels,uint16_t glyph,uint8_t shift);
 extern void PO_MenuInput(uint8_t *groups,uint8_t held);
-static void ring_tile(uint16_t cell,uint8_t tile){
+static void ring_tile(uint8_t col,uint8_t tile){
     uint8_t slot=ring_cursor++;
     if(ring_last[slot]==tile)return;
-    uint8_t x=(cell%32-1)*8;
-    uint16_t layout=PO_RingLayout(x);
+    uint16_t layout=PO_RingLayout((uint8_t)((col-1)<<3));
     uint8_t column=layout,shift=layout>>8,count=3+(shift==2);
-    uint16_t address=po_ring_base+(cell/32)*640+column;
-#ifdef PO_COMPACT_HUD
-    /* The compact framebuffer starts at original HUD pixel row 20. */
-    address-=20*80;
-#endif
+    /* Compact 16-row HUD writes only tile row 3: 3*640 - 20*80 = 320. */
+    uint16_t address=po_ring_base+320+column;
     uint16_t glyph=po_ring_base+6400+(uint16_t)tile*16;
     for(uint8_t row=0;row<8;++row,address+=80,glyph+=2){
         uint8_t pixels[4],colors[2];ring_read(address,pixels,count);ring_read(glyph,colors,2);
@@ -108,37 +102,31 @@ static void ring_tile(uint16_t cell,uint8_t tile){
     }
     ring_last[slot]=tile;
 }
-static void ring_digit(uint16_t cell,uint8_t value){
+static void ring_digit(uint8_t col,uint8_t value){
     /* Hearts/stars precede the panel-colored timer in the tile map. */
-    uint8_t t=value==255?(cell>=122?45:20):(value%10+(cell>=122?10:0));
-    ring_tile(cell,t);
+    uint8_t t=value==255?(col>=26?45:20):(value%10+(col>=26?10:0));
+    ring_tile(col,t);
 }
 static void hud(void){
     ring_cursor=0;
-    ring_digit(3*32+4,core.mac_stars);
-    ring_digit(3*32+7,core.mac_hearts<10?255:core.mac_hearts/10);
-    ring_digit(3*32+8,core.mac_hearts);
+    ring_digit(4,core.mac_stars);
+    ring_digit(7,core.mac_hearts<10?255:core.mac_hearts/10);
+    ring_digit(8,core.mac_hearts);
     for(uint8_t i=0;i<6;++i){
-        int16_t mac=(core.mac_stamina+1)/2-i*8;
-        int16_t opp=(core.opponent_stamina+1)/2-i*8;
-        ring_tile(3*32+11+i,20+(mac<0?0:mac>8?8:mac));
-        ring_tile(3*32+18+i,20+(opp<0?0:opp>8?8:opp));
-#if !defined(PO_HUD_ROWS) || PO_HUD_ROWS!=16
-        ring_digit(4*32+18+i,core.score_digits[i]);
-#endif
+        int8_t mac=(int8_t)((core.mac_stamina+1)>>1)-(int8_t)(i<<3);
+        int8_t opp=(int8_t)((core.opponent_stamina+1)>>1)-(int8_t)(i<<3);
+        ring_tile(11+i,20+(mac<0?0:mac>8?8:mac));
+        ring_tile(18+i,20+(opp<0?0:opp>8?8:opp));
     }
     uint8_t cs=core.clock_sec,hide=core.round_flow.phase==PO_ROUND_FLOW_PHASE_BETWEEN_ROUNDS && (core.round_flow.timer&8);
     uint8_t seconds=cs?60-cs:0,minutes=3-core.clock_min-(cs!=0);
-    ring_digit(3*32+26,hide?255:minutes);
-    ring_tile(3*32+27,hide?45:46);
-    ring_digit(3*32+28,hide?255:seconds/10);ring_digit(3*32+29,hide?255:seconds);
-#if !defined(PO_HUD_ROWS) || PO_HUD_ROWS!=16
-    ring_tile(4*32+29,pgm_read_byte(po_ring_rounds+(core.round>0&&core.round<=3?core.round-1:0)));
-#endif
+    ring_digit(26,hide?255:minutes);
+    ring_tile(27,hide?45:46);
+    ring_digit(28,hide?255:seconds/10);ring_digit(29,hide?255:seconds);
 }
 static void pause_draw(void){
     ring_cursor=0;
-    for(uint8_t i=0;i<12;++i)ring_tile(107+i+(i>=6),i==(po_pause-1)*6?44:32+i);
+    for(uint8_t i=0;i<12;++i)ring_tile(11+i+(i>=6),i==(po_pause-1)*6?44:32+i);
 }
 static int8_t clamp(int16_t v,int16_t lo,int16_t hi){return v<lo?lo:v>hi?hi:v;}
 /* Fatal-hit frame preserves the last displayed pose. Following frames match
@@ -183,7 +171,7 @@ static void position(void){
     else if(a1==8 || a1==128)hi=1;
     else if((a1&253)==0 || a1==10 || a1==130)hi=0;
     po_opp_hi_guard=hi;
-    if(hi && (uint8_t)(a1-192)<5)a1|=1;
+    if(hi && ((uint8_t)(a1-192)<5 || a1==202))a1|=1;
     for(;;){
         do{epoch=po_epoch;next=SpiRamReadU8(0,32768+64+a1);}while(epoch!=po_epoch);
         if(next<poses || !(a1&1))break;
@@ -195,7 +183,8 @@ static void position(void){
     /* Keep ROM motion; prepare clips rows above the drawable ring. */
     uint8_t tired=!core.mac_hearts && rf_p==PO_ROUND_FLOW_PHASE_FIGHT;
     po_mac_color=tired?134:0;
-    po_mac_x=0;po_mac_y=0;po_mac=tired?(po_ticks%23<8?21:22):0;
+    po_mac_y=0;
+    int8_t mx=0;uint8_t mac=tired?((uint8_t)po_ticks%23<8?21:22):0;
     uint8_t ma=core.mac_action,mt=core.mac_action_timer;
     uint8_t rf_h=core.round_flow.hold_frames,rf_t=core.round_flow.timer,rf_c=core.round_flow.count;
     switch(ma){
@@ -217,46 +206,46 @@ static void position(void){
         uint8_t pidx=d>>5;
         if(!pidx && tired)pidx=6;
         if(right)pidx+=7;
-        po_mac=pgm_read_byte(po_dodge_pose+pidx);
+        mac=pgm_read_byte(po_dodge_pose+pidx);
         int8_t dx=(int8_t)(d&31);
-        po_mac_x=right?dx:-dx;
+        mx=right?dx:-dx;
         break;
     }
-    case PO_MAC_DUCK:po_mac=7;break;
-    case PO_MAC_BLOCK:po_mac=mt>18?84:mt>14?82:83;break;
+    case PO_MAC_DUCK:mac=7;break;
+    case PO_MAC_BLOCK:mac=mt>18?84:mt>14?82:83;break;
     /* ROM $0B:$8319 lead-ins: body 14/15/16 vs 0/20/21;
      * head 18/23/24/25 vs 18/29/30/31. Timer counts down. */
-    case PO_MAC_LEFT_BODY:po_mac=mt>18?12:mt>15?23:mt<3?29:1;break;
-    case PO_MAC_RIGHT_BODY:po_mac=mt>20?0:mt>14?24:mt<3?30:2;break;
-    case PO_MAC_LEFT_HEAD:po_mac=mt>19?25:mt>16?13:mt>14?26:mt<3?31:3;break;
-    case PO_MAC_RIGHT_HEAD:po_mac=mt>19?25:mt>16?27:mt>14?28:mt<3?32:4;break;
+    case PO_MAC_LEFT_BODY:mac=mt>18?12:mt>15?23:mt<3?29:1;break;
+    case PO_MAC_RIGHT_BODY:mac=mt>20?0:mt>14?24:mt<3?30:2;break;
+    case PO_MAC_LEFT_HEAD:mac=mt>19?25:mt>16?13:mt>14?26:mt<3?31:3;break;
+    case PO_MAC_RIGHT_HEAD:mac=mt>19?25:mt>16?27:mt>14?28:mt<3?32:4;break;
     case PO_MAC_STAR_PUNCH:
 #ifdef PO_MAC_STAR_MISS_BASE
         if(core.mac_vm.punch_connected==2){
             uint8_t sm=pgm_read_byte(po_mac_star_miss+mt);
-            po_mac=99+(sm>>4);
-            po_mac_x=(int8_t)(sm&15)-2;
+            mac=99+(sm>>4);
+            mx=(int8_t)(sm&15)-2;
         }else
 #endif
         {
             uint8_t age=77-mt;
             const uint8_t *frame=po_mac_star;
             while(age>=pgm_read_byte(frame))frame+=2;
-            po_mac=pgm_read_byte(frame+1);
+            mac=pgm_read_byte(frame+1);
         }
         break;
     case PO_MAC_HITSTUN:
         if((core.ram[0x50]&127)==8){
-            if(core.ram[0x50]&128)po_mac=previous_mac;
+            if(core.ram[0x50]&128)mac=previous_mac;
 #ifdef PO_MAC_BLOCK_RETURN
-            else po_mac=mt>4?84:PO_MAC_BLOCK_RETURN;
+            else mac=mt>4?84:PO_MAC_BLOCK_RETURN;
 #else
-            else po_mac=mt>4?84:83;
+            else mac=mt>4?84:83;
 #endif
-        }else po_mac=mt>12?8:9;
+        }else mac=mt>12?8:9;
         break;
     case PO_MAC_KNOCKDOWN:
-        po_mac=rf_h<252?(rf_h?pgm_read_byte(po_mac_fall+rf_h):previous_mac):45-(rf_t==2);
+        mac=rf_h<252?(rf_h?pgm_read_byte(po_mac_fall+rf_h):previous_mac):45-(rf_t==2);
         break;
     }
     /* Landed-punch branches of the original $0B scripts. The recovery
@@ -264,62 +253,67 @@ static void position(void){
     if(core.mac_vm.punch_connected &&
        ma>=PO_MAC_LEFT_BODY && ma<=PO_MAC_RIGHT_HEAD){
         uint8_t combo=!(core.ram[0x51]&1);
-        if(ma==PO_MAC_LEFT_BODY)po_mac=mt>(combo?5:6)?1:mt>2?25:95;
-        else if(ma==PO_MAC_RIGHT_BODY)po_mac=mt>(combo?4:8)?2:mt>(combo?2:4)?25:45;
-        else po_mac=mt>(combo?9:10)?(ma==PO_MAC_LEFT_HEAD?3:4):
+        if(ma==PO_MAC_LEFT_BODY)mac=mt>(combo?5:6)?1:mt>2?25:95;
+        else if(ma==PO_MAC_RIGHT_BODY)mac=mt>(combo?4:8)?2:mt>(combo?2:4)?25:45;
+        else mac=mt>(combo?9:10)?(ma==PO_MAC_LEFT_HEAD?3:4):
             mt>6?(ma==PO_MAC_LEFT_HEAD?26:28):mt>4?96:mt>2?25:
             ma==PO_MAC_LEFT_HEAD?95:45;
     }
     if(rf_p==PO_ROUND_FLOW_PHASE_OPPONENT_COUNT){
         if(ma==PO_MAC_STAR_PUNCH){
-            po_mac=mt==33?91:mt>=14?92:mt>=11?8:mt>=9?9:mt==8?93:mt==7?94:82;
+            mac=mt==33?91:mt>=14?92:mt>=11?8:mt>=9?9:mt==8?93:mt==7?94:82;
         }
-        po_mac_x=0;
+        mx=0;
         if(ma>=PO_MAC_LEFT_BODY && ma<=PO_MAC_STAR_PUNCH){}
-        else if(core.ram[0x50]==0xC1)po_mac=previous_mac;
-        else if(rf_h==253)po_mac=core.ram[0xBB]==3?68+rf_c:67;
+        else if(core.ram[0x50]==0xC1)mac=previous_mac;
+        else if(rf_h==253)mac=core.ram[0xBB]==3?68+rf_c:67;
         else if(rf_h<254){
             uint8_t gh=core.round_flow.referee_vm.getup_health;
             if((gh && !rf_c && rf_t>112) || (!gh && rf_h<193)){
                 uint8_t retreat=rf_h-core.ram[0x53];
-                po_mac=retreat<7?97:retreat<31?45-((uint8_t)(retreat-7)>>1):33;
+                mac=retreat<7?97:retreat<31?45-((uint8_t)(retreat-7)>>1):33;
             }else if(gh){
-                po_mac=(!rf_c && rf_t>70)?46+((uint8_t)(112-rf_t)>>1):rf_t<=15?69+rf_c:67;
+                mac=(!rf_c && rf_t>70)?46+((uint8_t)(112-rf_t)>>1):rf_t<=15?69+rf_c:67;
             }else if(core.round_flow.referee_vm.last_rule==PO_REFEREE_RULE_OPP_COUNT_OUT){
                 if(!rf_c){
                     uint16_t age=287-rf_t;
-                    po_mac=age<233?46+((uint8_t)(age-193)>>1):age<273?66:age<286?67:68;
-                }else if(rf_c==10)po_mac=rf_t>=2?78:67;
-                else po_mac=rf_t>=15?68+rf_c:rf_t>=2?67:68;
-            }else po_mac=rf_h<235?46+((uint8_t)(rf_h-193)>>1):67;
+                    mac=age<233?46+((uint8_t)(age-193)>>1):age<273?66:age<286?67:68;
+                }else if(rf_c==10)mac=rf_t>=2?78:67;
+                else mac=rf_t>=15?68+rf_c:rf_t>=2?67:68;
+            }else mac=rf_h<235?46+((uint8_t)(rf_h-193)>>1):67;
         }
     }
     if(rf_p==PO_ROUND_FLOW_PHASE_MAC_COUNT){
         uint8_t dsh=core.round_flow.referee_vm.decision_score_hi;
         uint8_t ggt=core.round_flow.referee_vm.getup_gesture_timer;
         if(rf_h==44){
-            if(dsh)po_mac=ggt<=19?68+dsh:67;
-            else if(ggt<=82)po_mac=ggt>40?46+((uint8_t)(82-ggt)>>1):67;
-        }else if(rf_h==253)po_mac=(rf_t>34 && rf_t<=53 && dsh)?68+dsh:67;
+            if(dsh)mac=ggt<=19?68+dsh:67;
+            else if(ggt<=82)mac=ggt>40?46+((uint8_t)(82-ggt)>>1):67;
+        }else if(rf_h==253)mac=(rf_t>34 && rf_t<=53 && dsh)?68+dsh:67;
     }
     if((rf_p==PO_ROUND_FLOW_PHASE_OPPONENT_COUNT || rf_p==PO_ROUND_FLOW_PHASE_MAC_COUNT) && rf_h>=254){
-        po_mac=rf_h==254?(rf_t>6?68:67):(rf_t?33+(rf_t<6?11:((uint8_t)(49-rf_t)>>2)):45);
+        mac=rf_h==254?(rf_t>6?68:67):(rf_t?33+(rf_t<6?11:((uint8_t)(49-rf_t)>>2)):45);
     }
     if(rf_p==PO_ROUND_FLOW_PHASE_VICTORY){
         uint16_t age=((uint16_t)rf_t<<8)|rf_h;
-        uint8_t ko=rf_c==10;
-        /* ROM $9F3B (F5 05) resets the loop counter at age 295; the
-         * one-update counter reset holds pose 87 before the next loop. */
-        if(age<(ko?70:39))po_mac=(ko?(age&15)<6:(age<6 || age>=23))?66:67;
-        else{
-            uint16_t a=age-(ko?26:0);
-            po_mac=a<70?33:a<88?34+((uint8_t)(a-70)>>1):a<92?79:a>=342?81:
-                80+(a>=117 && !(((a-117-(ko && age>=295))>>3)&1));
+        if(core.round_flow.winner==PO_ROUND_FLOW_WIN_OPPONENT){
+            mac=age<20?78:age<45?67:112;
+        }else{
+            uint8_t ko=rf_c==10;
+            /* ROM $9F3B (F5 05) resets the loop counter at age 295; the
+             * one-update counter reset holds pose 87 before the next loop. */
+            if(age<(ko?70:39))mac=(ko?(age&15)<6:(age<6 || age>=23))?66:67;
+            else{
+                uint16_t a=age-(ko?26:0);
+                mac=a<70?33:a<88?34+((uint8_t)(a-70)>>1):a<92?79:a>=342?81:
+                    80+(a>=117 && !(((a-117-(ko && age>=295))>>3)&1));
+            }
         }
     }
+    po_mac=mac;
     /* ROM windup poses lead into contact; lag compensation skips early fields.
      * Authentic NES dodge glide reaches +/-23 px (verified inside po_lines[0..223]). */
-    po_mac_x=clamp(po_mac_x,-23,23);
+    po_mac_x=clamp(mx,-23,23);
 }
 extern uint8_t PO_DecodePose(uint8_t height,uint8_t epoch);
 extern void PO_PublishOpponent(int16_t top,uint8_t height,int8_t x,uint32_t dummy);
@@ -329,14 +323,17 @@ extern void PO_PublishMac(int16_t top,uint8_t height,int8_t x,uint8_t hide);
 /* Screen resources replace SPI contents only while the fight is paused. */
 volatile uint8_t po_scene,po_scene_palette,po_scene_bank;
 static uint8_t po_spi_banks UI_STORAGE;
-volatile uint16_t po_scene_offset;
+extern volatile uint16_t po_scene_offset;
+extern volatile uint8_t po_scene_split;
 volatile uint8_t po_mac_fade[4];
 static uint8_t po_scrolling UI_STORAGE,po_transition_clock UI_STORAGE;
+uint8_t po_corner_loop UI_STORAGE;
 static uint8_t po_buffer_ready UI_STORAGE;
 static uint32_t scene_base(void){return (uint32_t)po_scene_bank<<16;}
 static uint8_t po_resume UI_STORAGE,po_next UI_STORAGE,po_losses UI_STORAGE,po_duration UI_STORAGE,po_wins UI_STORAGE,po_kos UI_STORAGE,po_rematch UI_STORAGE;
 /* NES $A10D demotion table: bits 0..3=demote target (14=Game Over), bit 6=champion, bit 7=circuit floor. */
 static const uint8_t po_demote[14] PROGMEM={0x80,0x00,0x41,0x83,0x03,0x04,0x45,0x87,0x07,0x08,0x09,0x0A,0x4A,0x4E};
+static const uint8_t po_mac_fx[10] PROGMEM={0,17,17,23,0,6,6,6,6,22};
 static void load_opponent(void);
 __uint24 po_anim UI_STORAGE;
 static uint16_t po_anim_due UI_STORAGE;uint16_t po_anim_start UI_STORAGE;
@@ -368,10 +365,10 @@ static uint16_t anim_word(void){uint16_t v=anim_byte();return v|((uint16_t)anim_
 /* Copy a prepacked name strip; no font/palette work during scanout. */
 static void title_choice(uint8_t line){
     uint16_t from=19968+(uint16_t)(line?14+po_lag_comp:po_opponent)*640;
-    uint16_t to=1280+(uint16_t)(line?168:152)*80;
-    for(uint16_t n=0;n<640;n+=128){
-        scene_read(from+n,sector,128);
-        CrowdWrite(0,to+n,sector,128);
+    uint16_t to=line?14720:13440;
+    for(uint8_t i=5;i--;from+=128,to+=128){
+        scene_read(from,sector,128);
+        CrowdWrite(0,to,sector,128);
     }
 }
 /* Six prepacked digits update the current run's W-L/KO record. */
@@ -386,7 +383,7 @@ static void scene_record(void){
     }
 }
 /* Result patches contain original-ROM pixels, including sprite overlap. */
-static void result_patch(uint8_t slot){
+static void __attribute__((noinline)) result_patch(uint8_t slot){
     uint8_t command[5];scene_read(272+(uint16_t)slot*2,command,2);
     uint16_t at=word(command);
     for(;;){
@@ -528,26 +525,27 @@ static void show_scene(uint8_t index){
     uint8_t ps=po_scene,is_res=(uint8_t)(index-15)<4;
     uint8_t next_profile=(uint8_t)(ps-15)<4 && (uint8_t)(index-39)<14;
     uint8_t result_music=!ps && is_res;
-    uint8_t keep_music=result_music || ((uint8_t)(ps-27)<12 && index==ps+1 && index<=38);
+    uint8_t keep_music=result_music || ((uint8_t)(ps-27)<11 && index==ps+1);
     load_begin();
     if((uint8_t)(index-82)<14 || po_buffered==2){movie_load(index);return;}
     if(keep_music)PO_AudioBuffer();else PO_AudioStop();
     movie_fs_init();PO_AudioService();resource_open(index);
-    if(dword(sector)!=0x32435350UL)fail(6);
     po_buffered=0;
 #ifdef PO_SHARED_SCENE_READ
     CW->pad=po_buffered;
 #endif
-    uint32_t bytes=dword(sector+4);if(sector[10]==8 && word(sector+288))bytes=(uint32_t)word(sector+288)*512;
-    if(bytes<19968 || bytes>262144UL || (bytes&511))fail(7);
+    uint16_t sectors=word(sector+5)>>1;if(sector[10]==8 && word(sector+288))sectors=word(sector+288);
     uint16_t scene_audio=word(sector+8);po_next=sector[10];po_duration=is_res?sector[464+po_opponent]:sector[12];
-    if(scene_audio && (scene_audio<19840 || scene_audio+32>=bytes))fail(7);
     po_anim_start=word(sector+256);
     po_scene_bank=0;anim_rewind();
-    resource_load(bytes,scene_base());
+    resource_load(sectors);
     if(index==14){po_losses=po_wins=po_kos=po_rematch=0;title_choice(0);title_choice(1);}
     scene_record();
     if(is_res)result_record(index);
+    if(po_next==8){
+        if(core.mac_knockdowns)result_patch(0);
+        if(core.opponent_knockdowns>=2)result_patch(1);
+    }
     /* Detach SRAM music buffer before reloading scene palette into po_palette. */
     if(result_music)PO_AudioRelocate(scene_audio);
     else if(keep_music)PO_AudioResume();
@@ -555,8 +553,8 @@ static void show_scene(uint8_t index){
     PO_AudioService();
     /* Three scene palette pages reuse the fight palette and first two command pages. */
     uint16_t palette=(uint16_t)po_palette;
-    SpiRamReadInto(po_scene_bank,512,(uint8_t*)palette,768);po_scene_palette=palette>>8;
-    po_scene=index;po_scene_offset=1280;po_scrolling=0;
+    SpiRamReadInto(0,512,(uint8_t*)palette,768);po_scene_palette=palette>>8;
+    po_scene=index;po_scene_offset=1280;po_scene_split=0;po_scrolling=0;po_corner_loop=0;
     if(po_anim)po_anim_due=anim_word();
     if(is_res)po_anim_due=(uint16_t)po_duration<<6;
     if(next_profile)scene_wait(2);
@@ -574,30 +572,31 @@ static void scene_start(void){
         fade_out();
     }else if((uint8_t)(ps-15)<12 || (uint8_t)(ps-110)<3)fade_out();
     if(po_next==8){po_buffered=2;show_scene(ps);return;}
-    uint8_t next=po_next,rematch=po_rematch;
+    uint8_t next=po_next,rematch=po_rematch,opp=po_opponent;
     po_rematch=0;
     if(next<2){load_opponent();return;}
     if(next==2){
-        if(po_opponent==2)next=19;
-        else if(po_opponent==6)next=20;
-        else if(po_opponent==12)next=21;
-        else if(po_opponent==13)next=27;
-        else {++po_opponent;next=39+po_opponent;}
+        if(opp==2)next=19;
+        else if(opp==6)next=20;
+        else if(opp==12)next=21;
+        else if(opp==13)next=27;
+        else {++opp;next=39+opp;}
     }else if(next==3){
-        uint8_t d=pgm_read_byte(po_demote+po_opponent);
+        uint8_t d=pgm_read_byte(po_demote+opp);
         if((d&15)==14 || po_losses>=3)next=26;
         else{
-            if((d&0x40) || (rematch && !(d&0x80)))po_opponent=d&15;
+            if((d&0x40) || (rematch && !(d&0x80)))opp=d&15;
             else po_rematch=1;
-            next=39+po_opponent;
+            next=39+opp;
         }
     }
-    else if(next==4)next=39+po_opponent;
-    else if(next==5){++po_opponent;next=39+po_opponent;}
-    else if(next==6)next=82+po_opponent;
+    else if(next==4)next=39+opp;
+    else if(next==5){++opp;next=39+opp;}
+    else if(next==6)next=82+opp;
     /* Title cards have command 7 so their profile successor is not routed back. */
-    if(next==7)next=39+po_opponent;
-    else if(next==41 || next==45 || next==51)next=110+(po_opponent==2?0:po_opponent==6?1:2);
+    if(next==7)next=39+opp;
+    else if(next==41 || next==45 || next==51)next=110+(opp==2?0:opp==6?1:2);
+    po_opponent=opp;
     show_scene(next);
 }
 
@@ -618,7 +617,7 @@ static uint8_t scene_animate(uint16_t last){
             }
             continue;
         }
-        if(to==65529){po_anim_start=anim_word();po_age=0;continue;}
+        if(to==65529){po_anim_start=anim_word();po_age=0;po_corner_loop=1;continue;}
         if(to==65532){po_anim=0;return tr;}
         if(to==65534){scene_start();return 0;}
         if(to==65533){anim_rewind();po_age=0;po_anim_due=anim_word();return 0;}
@@ -631,7 +630,7 @@ static uint8_t scene_animate(uint16_t last){
 
 #include "TripletMovieFightLoad.inc"
 #include "TripletMovieUi.inc"
-static uint8_t buttons(uint16_t joy){
+static uint8_t __attribute__((noinline)) buttons(uint16_t joy){
     uint8_t r=0;
     if(joy&BTN_A)r|=PO_INPUT_A;if(joy&BTN_B)r|=PO_INPUT_B;
     if(joy&BTN_UP)r|=PO_INPUT_UP;if(joy&BTN_DOWN)r|=PO_INPUT_DOWN;
@@ -666,9 +665,10 @@ int main(void){
         uint8_t ps=po_scene;
         if(ps){
             if(ps==14 && (pressed&(BTN_LEFT|BTN_RIGHT|BTN_UP|BTN_DOWN))){
-                if(pressed&(BTN_UP|BTN_DOWN))po_lag_comp=(po_lag_comp+(pressed&BTN_UP?1:4))%5;
-                else po_opponent=(po_opponent+(pressed&BTN_RIGHT?1:13))%14;
-                title_choice((pressed&(BTN_UP|BTN_DOWN))!=0);
+                uint8_t ud=(pressed&(BTN_UP|BTN_DOWN))!=0;
+                if(ud){uint8_t v=po_lag_comp+(pressed&BTN_UP?1:4);po_lag_comp=v>=5?v-5:v;}
+                else{uint8_t v=po_opponent+(pressed&BTN_RIGHT?1:13);po_opponent=v>=14?v-14:v;}
+                title_choice(ud);
                 goto sync_last;
             }
             uint8_t corner=(uint8_t)(ps-53)<28;
@@ -679,17 +679,18 @@ int main(void){
                 }else show_scene(14);
                 goto sync_last;
             }
-            po_age+=elapsed;
-            if(corner && core.ram[0x3D8-0x200]==0x81)po_age+=elapsed<<1;
+            uint16_t age=po_age+elapsed;
+            if(corner && po_corner_loop && core.ram[0x3D8-0x200]==0x81)age+=elapsed<<1;
+            po_age=age;
             po_transition_clock+=elapsed;
             if(po_scrolling){
-                po_scene_offset=1280+(uint16_t)(po_age<55?po_age+1:56)*320;
-                if(po_age>=120){scene_start();goto sync_last;}
+                po_scene_offset=1280+(uint16_t)(age<55?age+1:56)*320;
+                if(age>=120){scene_start();goto sync_last;}
                 continue;
             }
-            if(po_anim){skip=scene_animate(last);if(!po_scene)goto sync_last;}
+            if(po_anim){skip=scene_animate(last);if(!po_scene)goto sync_last;age=po_age;}
             uint8_t result=(uint8_t)(ps-15)<4;
-            if(!po_buffered && (((pressed&BTN_START) && (!result || po_age>=((uint16_t)po_duration<<6))) || (!result && po_duration && po_age>=(uint16_t)po_duration*60))){scene_start();goto sync_last;}
+            if(!po_buffered && (((pressed&BTN_START) && (!result || age>=((uint16_t)po_duration<<6))) || (!result && po_duration && age>=(uint16_t)po_duration*60))){scene_start();goto sync_last;}
             continue;
         }
         if(po_pause){
@@ -714,13 +715,15 @@ int main(void){
             PO_SetInput(&core,buttons(held));PO_Frame(&core,0);++po_ticks;
             __asm__ __volatile__(".global po_round_update_complete\npo_round_update_complete:":::"memory");
             rp=core.round_flow.phase;
-            uint8_t ma=core.mac_action;
-            if(core.sound_id)PO_AudioEffect(0,core.sound_id==0x48?3:19);
-            if(ma!=action){
-                if(ma==PO_MAC_DODGE_LEFT || ma==PO_MAC_DODGE_RIGHT)PO_AudioEffect(0,17);
-                if(ma==PO_MAC_STAR_PUNCH)PO_AudioEffect(0,22);
-            }
+            uint8_t ma=core.mac_action,fx=0;
+            if(ma<10 && (ma!=action || (rp==PO_ROUND_FLOW_PHASE_FIGHT && core.mac_vm.last_result==PO_MACACTION_RESULT_STARTED)))
+                fx=pgm_read_byte(po_mac_fx+ma);
+            if(ma==PO_MAC_STAR_PUNCH && core.mac_action_timer==44)fx=5;
+            if(core.sound_id)fx=core.sound_id==0x48?128:3;
+            if(fx)core.ram[0xF0]=fx;
             for(uint8_t ch=0;ch<2;++ch){PO_AudioEffect(ch,core.ram[0xF0+ch]);core.ram[0xF0+ch]=0;}
+            extern volatile uint8_t po_audio_dmc;
+            if(core.ram[0xF3]){po_audio_dmc=core.ram[0xF3];core.ram[0xF3]=0;}
             po_action=ma;
         }
         po_phase=rp;po_health=core.mac_stamina;po_opp_health=core.opponent_stamina;
@@ -745,7 +748,11 @@ int main(void){
         uint8_t rf_h=core.round_flow.hold_frames,rf_t=core.round_flow.timer;
         uint8_t track=0,crowd=0;
         if(rp==PO_ROUND_FLOW_PHASE_VICTORY){
-            track=1;crowd=(((uint16_t)rf_t<<8)|rf_h)<460;
+            uint16_t age=((uint16_t)rf_t<<8)|rf_h;
+            if(core.round_flow.winner==PO_ROUND_FLOW_WIN_OPPONENT){track=2;crowd=(age<21 || age>=47);}
+            else{track=1;crowd=age<460;}
+        }else if(rp==PO_ROUND_FLOW_PHASE_BETWEEN_ROUNDS){
+            track=255;
         }else if(rp==PO_ROUND_FLOW_PHASE_OPPONENT_COUNT){
             if(rf_h>=56 && rf_h<=253){track=1;crowd=1;}
             else if(rf_h==254 && rf_t>6)crowd=1;

@@ -13,8 +13,9 @@ static void __attribute__((noinline)) movie_next_read(void){
     sd_next();sd_read();
 }
 static void movie_clock(void){
-    uint8_t *clock=core.ram+0x100;
-    clock[2]=tm_clock[0];clock[4]=tm_clock[1]/10;clock[5]=tm_clock[1]%10;
+    uint8_t *clock=core.ram+0x100,s=tm_clock[1],t=0;
+    while(s>=10){s-=10;++t;}
+    clock[2]=tm_clock[0];clock[4]=t;clock[5]=s;
     clock[6]=tm_clock[2];clock[7]=tm_clock[3];
     core.clock_min=tm_clock[0];core.clock_sec=tm_clock[1];core.clock_frame=tm_clock[2];
 }
@@ -31,10 +32,8 @@ static void movie_fs_init(void){
 static void movie_open(uint8_t index,uint8_t later){
     movie_fs_init();resource_open(index);
     if(later){
-        uint16_t skip=word(sector+288);if(!skip)fail(7);
-        sd_skip(skip);sd_read();
+        sd_skip(word(sector+288));sd_read();
     }
-    if(dword(sector)!=TMI_MAGIC)fail(6);
     memcpy(po_palette,sector+256,256);
     movie_next_read();
     memcpy(po_palette+256,sector,512);
@@ -47,7 +46,7 @@ static void movie_preserve(uint16_t block,uint16_t first,uint16_t bytes){
 }
 static void movie_reload(void){
     movie_next_read();
-    po_buffered=1;resource_load(131072UL,0);
+    po_buffered=1;resource_load(256);
 }
 static void movie_prime(void){
     triplet_fight_assets();
@@ -56,7 +55,8 @@ static void movie_prime(void){
     /* The FIFO is not needed until the second movie load. This preserves
      * the live campaign state instead of compiling a captured entry. */
     tm_write(tm_fifo_bank,tm_fifo,&core,sizeof(core));
-    if(po_resume){PO_Frame(&core,0);movie_clock();}
+    if(po_resume)PO_Frame(&core,0);
+    movie_clock();
     po_command_front=(uint16_t)PO_T3_COMMAND_BACK;triplet_fight_picture();
     tm_read(tm_fifo_bank,tm_fifo,&core,sizeof(core));PO_TableReset();
     tm_core_ready=!po_resume;po_resume=0;
@@ -65,8 +65,8 @@ static void movie_load(uint8_t index){
     uint8_t later=(uint8_t)(index-82)>=14;
     PO_AudioStop();load_begin();
     movie_open(index,later);
-    movie_next_read();resource_load(131072UL,0);
-    tm_read(0,11764,sector,40);if(dword(sector)!=TMI_MAGIC)fail(6);
+    movie_next_read();resource_load(256);
+    tm_read(0,11764,sector,40);
     tm_maps=word(sector+8);tm_maps_bank=sector[10];uint32_t audio=dword(sector+12);
     tm_fifo=word(sector+16);tm_fifo_bank=sector[18];
     tm_size=word(sector+20);uint32_t stream=dword(sector+22);memcpy(tm_clock,sector+28,4);
@@ -76,7 +76,6 @@ static void movie_load(uint8_t index){
 #else
     tm_batch=sector[35]?32:16;
 #endif
-    if((tm_size!=2048 && tm_size!=4096) || stream<tm_size)fail(7);
     /* Payloads are sector padded. Padding after tag 255 is never decoded. */
     tm_have=tm_size;tm_left=(stream-tm_size+511)>>9;
     tm_head=tm_cache_at=tm_cache_left=0;tm_state=tm_next_ready=0;

@@ -35,45 +35,16 @@ static u8 IsBank0ControlActive(PunchOutCore *po)
 	return po->bank0_control_vm.enabled != 0 ? 1 : 0;
 }
 
-static void DecayVisualFxTimers(PunchOutCore *po)
-{
-	if(po->screen_flash != 0)
-	{
-		po->screen_flash--;
-	}
-
-	if(po->camera_shake != 0)
-	{
-		po->camera_shake--;
-	}
-}
-
-static void ApplyMacHitVisualFx(PunchOutCore *po)
-{
-	if(po->screen_flash < 3)
-	{
-		po->screen_flash = 3;
-	}
-}
-
-static void ApplyOpponentHitVisualFx(PunchOutCore *po)
-{
-	if(po->camera_shake < 5)
-	{
-		po->camera_shake = 5;
-	}
-}
+static void DecayVisualFxTimers(PunchOutCore *po){(void)po;}
 
 static void ApplyMacHitFx(PunchOutCore *po)
 {
 	po->sound_id = PO_CONTACT_FX_CODE_MAC_HIT;
-	ApplyMacHitVisualFx(po);
 }
 
 static void ApplyOpponentHitFx(PunchOutCore *po)
 {
 	po->sound_id = PO_CONTACT_FX_CODE_OPPONENT_HIT;
-	ApplyOpponentHitVisualFx(po);
 }
 
 static void DefenseRequestFrame(PunchOutCore *po);
@@ -278,7 +249,6 @@ static __attribute__((noinline)) void SyncGameplayFieldsFromRam(PunchOutCore *po
     po->mac_knockdowns=page[0xD0];
     po->opponent_stamina=page[0x99];
     po->opponent_knockdowns=page[0xD1];
-    memcpy(po->score_digits,page+0xE8,6);
 }
 
 static __attribute__((noinline)) void SyncMacMirrors(PunchOutCore *po)
@@ -523,7 +493,7 @@ static __attribute__((noinline)) void StarAwardFrame(PunchOutCore *po)
         --pending;
         page[0x43]=pending;
         if(pending==16)zero[0xF1]=3;
-        if(!pending){page[0x44]=0;page[0x41]=1;}
+        if(!pending){page[0x44]=0;page[0x41]=1;PO_GameplayRam_AddScore(po->ram,PO_RAM_SIZE,100);}
     }
 }
 
@@ -560,7 +530,7 @@ static void ApplyMacPunchHit(PunchOutCore *po, u8 hit_kind, u8 control_reason)
         page[0x91]=page[0x92]=page[0x93]=hp;
     }
     opponent_health = PO_RewardVM_ApplyMacHitCustom(&po->reward_vm, po->ram, PO_RAM_SIZE,
-        hit_kind, damage, hit_kind == PO_REWARD_HIT_STAR ? 500 : 100);
+        hit_kind, damage, hit_kind == PO_REWARD_HIT_STAR ? 500 : 10);
     /* NES $836B/$8521: $03CB==9 (Bald Bull 2) prevents normal punches from knocking down. */
     u8 opp_ko = !opponent_health && (star || ba || cb!=9);
     /* $81E0/$8382: a landed punch restores the opponent windup delay. */
@@ -629,6 +599,7 @@ static void ApplyMacPunchHit(PunchOutCore *po, u8 hit_kind, u8 control_reason)
         zero[0x4A]=zero[0x4B]=zero[0x4C]=0; /* $8404 -> $8435. */
         zero[0x51]=0x81;
         zero[0x91]|=1;
+		PO_GameplayRam_AddScore(po->ram, PO_RAM_SIZE, 1000);
 		PO_GameplayRam_RecordOpponentKnockdown(po->ram, PO_RAM_SIZE, 0x30);
 		PO_RoundFlow_StartOpponentKnockdown(&po->round_flow, po->ram, PO_RAM_SIZE);
 		SyncGameplayFieldsFromRam(po);
@@ -742,6 +713,7 @@ static void FightHitRules(PunchOutCore *po)
             health=PO_GameplayRam_DamageMac(po->ram,PO_RAM_SIZE,zero[0xBC]?2:4);
             duration=11;
             if(health)reaction=0x88;
+            else ApplyOpponentHitFx(po);
         } else {
             /* $8131: clean hits shorten subsequent windups, to the profile floor.
              * Preserve the ROM's eight-bit subtraction before its unsigned clamp. */
@@ -778,6 +750,7 @@ static void FightHitRules(PunchOutCore *po)
             PO_RoundFlow_StartMacKnockdown(&po->round_flow,po->ram,PO_RAM_SIZE);
         }
         else if(trade==128 && page[0xCB]!=9){
+            PO_GameplayRam_AddScore(po->ram,PO_RAM_SIZE,1000);
             PO_GameplayRam_RecordOpponentKnockdown(po->ram,PO_RAM_SIZE,0x30);
             PO_RoundFlow_StartOpponentKnockdown(&po->round_flow,po->ram,PO_RAM_SIZE);
         }
@@ -785,7 +758,6 @@ static void FightHitRules(PunchOutCore *po)
 	}
     if(MacPunchIsActive(po) && !po->mac_punch_connected) {
         uint8_t slot=MacPunchSlot(po),defense=zero[0xB6+slot],guard=defense==8;
-        zero[0xF0]=6;
         /* $08 means a glove block; $80+ is an evasion, not a block.
          * Dispatch the original hand/height reaction, holding AI briefly
          * so it cannot overwrite the requested animation. */
@@ -799,7 +771,6 @@ static void FightHitRules(PunchOutCore *po)
             po->opponent_action=PO_OPP_STUN;
             po->opponent_phase=PO_OPP_PHASE_STUN;
             po->opponent_action_timer=12;
-            zero[0xF0]=4;
         }
         /* $8288: insufficient strength against a positive defense below
          * eight is a harmless miss. Only glove blocks/evasions cost a heart. */
@@ -862,7 +833,6 @@ static void ApplyRoundFlowResult(PunchOutCore *po, u8 result)
 		po->opponent_attack_connected = 0;
 		po->opponent_phase = PO_OPP_PHASE_IDLE;
 		po->opponent_event_flags = 0;
-		po->screen_flash = 2;
 		return;
 	}
 
@@ -870,7 +840,6 @@ static void ApplyRoundFlowResult(PunchOutCore *po, u8 result)
 	{
 		zero[0x90]=0x81;
         StartMacAction(po,PO_MAC_NEUTRAL,0);
-		po->camera_shake = 2;
         zero[0x50]=0x81;zero[0x51]=0x80;zero[0x91]=0;
 		return;
 	}
@@ -1045,7 +1014,7 @@ static void CaptureDebugRam(PunchOutCore *po)
 	po->dbg_ram0586 = PO_RamRead8(po, 0x0586);
 	po->dbg_ram0587 = PO_RamRead8(po, 0x0587);
 #endif
-	po->dbg_bank1_belly_timer = po->bank1_contact_vm.belly_open_timer;
+	(void)po;
 }
 
 static void FillRenderState(PunchOutCore *po, PunchOutRenderState *rs)
@@ -1448,16 +1417,13 @@ void PO_Frame(PunchOutCore *po, PunchOutRenderState *rs)
 	NextRng(po);
 
 	po->fight_frame++;
-	po->frame_60++;
-	if(po->frame_60 >= 60)
-	{
-		po->frame_60 = 0;
-	}
 
 	/* Opponent stream precedes the referee/Mac get-up handshake ($BB). */
     if(po->round_flow.phase==PO_ROUND_FLOW_PHASE_OPPONENT_COUNT)
         Bank0FramePathFrame(po,1);
-    else if(po->round_flow.phase==PO_ROUND_FLOW_PHASE_MAC_COUNT)
+    else if(po->round_flow.phase==PO_ROUND_FLOW_PHASE_MAC_COUNT ||
+            (po->round_flow.phase==PO_ROUND_FLOW_PHASE_VICTORY &&
+             po->round_flow.winner==PO_ROUND_FLOW_WIN_OPPONENT))
         Bank0FramePathFrame(po,0);
 	round_result = PO_RoundFlow_Frame(&po->round_flow, po->ram, PO_RAM_SIZE, po->input_now, po->input_pressed);
 	ApplyRoundFlowResult(po, round_result);
@@ -1470,9 +1436,6 @@ void PO_Frame(PunchOutCore *po, PunchOutRenderState *rs)
         u8 *zero=po->ram,*p3=po->ram+0x100;
         if(round_result != PO_ROUND_FLOW_RESULT_OPPONENT_GETUP){
 		/* Original pattern/frame scripts own attack progression and contact branches. */
-		/* Hippo's opening ends with the script, not a renewable timer. */
-        if(po->opponent_body_bank==1 && zero[0x90]==0x81)
-            po->bank1_contact_vm.belly_open_timer=0;
         StarAwardFrame(po);
 		PO_FightProfileFrame(po);
         /* $C291 observes the held direction before Mac dispatches a new punch. */

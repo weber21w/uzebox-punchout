@@ -94,14 +94,20 @@ static void triplet_font(uint16_t back,uint8_t screen_row,uint8_t first,uint8_t 
 static void prepare(void){
     int16_t opp_top=(int16_t)ybase+po_y+ymin;
     uint8_t font_mode=0,rp=core.round_flow.phase,rh=core.round_flow.hold_frames,rc=core.round_flow.count;
-    if(rp==PO_ROUND_FLOW_PHASE_VICTORY &&
+    uint8_t opp_win=rp==PO_ROUND_FLOW_PHASE_VICTORY && core.round_flow.winner==PO_ROUND_FLOW_WIN_OPPONENT;
+    if(rp==PO_ROUND_FLOW_PHASE_VICTORY && !opp_win &&
        (core.round_flow.timer || rh>=(rc==10?70:39)))
         font_mode=(rc==10)?2:1;
-    uint8_t mac_hide=(rp==PO_ROUND_FLOW_PHASE_MAC_COUNT && rh==44)?2:0;
-    if(mac_hide && (core.round_flow.referee_vm.decision_score_hi || core.round_flow.referee_vm.getup_gesture_timer<=4) && (po_ticks&16))
+    uint8_t mac_hide=((rp==PO_ROUND_FLOW_PHASE_MAC_COUNT && rh==44) || opp_win)?2:0;
+    if(rp==PO_ROUND_FLOW_PHASE_MAC_COUNT && mac_hide && (core.round_flow.referee_vm.decision_score_hi || core.round_flow.referee_vm.getup_gesture_timer<=4) && (po_ticks&16))
         font_mode|=4;
 
-    PO_OppBufKey cur_opp={1,po_pose,font_mode,po_x,opp_top};
+    uint8_t pose=po_pose;int8_t px=po_x;
+    crowd_read(0,(uint16_t)PO_T3_CROWD_NATIVE+64+(uint16_t)pose*2,CW_OUT,2);
+    uint8_t pb0=CW_OUT[0],pb1=CW_OUT[1];
+    if(pb0<pb1 && opp_top+pb0<48)opp_top=48-pb0;
+
+    PO_OppBufKey cur_opp={1,pose,font_mode,px,opp_top};
     PO_MacBufKey cur_mac={1,po_mac,mac_hide,po_mac_x,po_mac_y};
 
     uint8_t front_slot=(po_command_front==(uint16_t)PO_T3_COMMAND_FRONT)?0:1;
@@ -114,15 +120,12 @@ static void prepare(void){
     }
     uint16_t back=slot?(uint16_t)PO_T3_COMMAND_BACK:(uint16_t)PO_T3_COMMAND_FRONT;
 
-    /* Hoist crowd overlap & static seed lookup before opponent decode so
-     * decoded pose pointers stay hot in po_lines directly into crowd_build. */
-    crowd_read(0,(uint16_t)PO_T3_CROWD_NATIVE+64+(uint16_t)po_pose*2,CW_OUT,2);
-    int16_t cfirst=opp_top+CW_OUT[0],clast=opp_top+CW_OUT[1];
+    int16_t cfirst=opp_top+pb0,clast=opp_top+pb1;
     uint8_t c_state=0; /* 0=none, 1=same front, 2=miss/dyn, 3=static seed in CW_OUT[16..18] */
     if(cfirst<clast && cfirst<80 && clast>48){
         CW->first=cfirst>48?cfirst:48;
         CW->count=(clast<80?clast:80)-CW->first;
-        if(CW->front!=CW_CLEAN && CW->pose==po_pose && CW->x==po_x && CW->top==opp_top)
+        if(CW->front!=CW_CLEAN && CW->pose==pose && CW->x==px && CW->top==opp_top)
             c_state=1;
         else{
             uint32_t seed=crowd_seed(opp_top);
@@ -138,7 +141,7 @@ static void prepare(void){
         uint8_t epoch;
         do{
             epoch=triplet_pose();
-        }while(!triplet_publish_fast(back,opp_top,height,po_x,dummy,0,epoch));
+        }while(!triplet_publish_fast(back,opp_top,height,px,dummy,0,epoch));
         ptr_epoch=epoch;
         if(font_mode&3){triplet_font(back,136,(font_mode&2)?48:0,48);ptr_epoch=po_epoch-1;}
         if(font_mode&4){triplet_font(back,216,96,8);ptr_epoch=po_epoch-1;}

@@ -2,7 +2,7 @@
   "match": 1,
   "opponent": "Von Kaiser",
   "old_poses": 32,
-  "new_poses": 38,
+  "new_poses": 40,
   "include_guard": true,
   "added": [
     {
@@ -46,19 +46,33 @@
       "selector": 196,
       "pose_id": 37,
       "high_pose_id": 22
+    },
+    {
+      "kind": "victory",
+      "selector": 58,
+      "pose_id": 38,
+      "code": 65,
+      "step": 11
+    },
+    {
+      "kind": "victory",
+      "selector": 60,
+      "pose_id": 39,
+      "code": 65,
+      "step": 12
     }
   ],
-  "atlas_free_bytes": 27241,
-  "seeded_free_bytes": 27241,
+  "atlas_free_bytes": 24209,
+  "seeded_free_bytes": 24209,
   "movie_free_bytes": {
-    "1": 24588,
-    "2": 22955,
-    "3": 22955
+    "1": 22300,
+    "2": 20665,
+    "3": 20665
   },
-  "fight_sha256": "341525654ef8d06bf9bbc8fa8291d2f3b915b5a2511220c4e17071b1b7a22c66",
+  "fight_sha256": "f0d38fd20870b85966f5e974eb8fc47c1ed242408abff1755d8e282dd81ffaaf",
   "movie_sha256": {
-    "1": "d3ca9fb546d747b8ae0a73c947038f55bbac09fb2d79002e834caeba34e6e0d5",
-    "2": "16db7cfe46b308041058900ddb8beabcd935beec65e30b90363e8b54e27263ac",
-    "3": "191ecb381d2445fe456541e556b559ab7226aa1799e2c2c416c962ddacbb6bc4"
+    "1": "f0259dd5c4a802df69bd7d735fae63a4745b691aac6a87a722ac35798a19af7a",
+    "2": "13942ac4311d008c81a43a1ba61f29b1bf00e659daf2692a4db9ed860df5e50f",
+    "3": "227b20b7f668b9aca4c93f2cd9abcb0d9fd89164ba0ae16cff2942d11f97308f"
   }
 }

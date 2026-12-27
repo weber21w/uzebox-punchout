@@ -2,7 +2,7 @@
   "poses": [
     {
       "pose": 0,
-      "start": 3414,
+      "start": 3427,
       "origin": 154,
       "height": 61
     },
@@ -14,7 +14,7 @@
     },
     {
       "pose": 21,
-      "start": 3039,
+      "start": 2973,
       "origin": 136,
       "height": 72
     },
@@ -50,13 +50,13 @@
     },
     {
       "pose": 43,
-      "start": 2903,
+      "start": 2837,
       "origin": 123,
       "height": 61
     },
     {
       "pose": 44,
-      "start": 2903,
+      "start": 2837,
       "origin": 131,
       "height": 61
     },
@@ -68,7 +68,7 @@
     },
     {
       "pose": 64,
-      "start": 3356,
+      "start": 3369,
       "origin": 232,
       "height": 1
     },
@@ -128,13 +128,13 @@
     },
     {
       "pose": 2,
-      "start": 2782,
+      "start": 2716,
       "origin": 154,
       "height": 61
     },
     {
       "pose": 4,
-      "start": 2725,
+      "start": 2659,
       "origin": 158,
       "height": 57
     },
@@ -146,13 +146,13 @@
     },
     {
       "pose": 20,
-      "start": 2544,
+      "start": 2478,
       "origin": 150,
       "height": 61
     },
     {
       "pose": 18,
-      "start": 2605,
+      "start": 2539,
       "origin": 150,
       "height": 61
     },
@@ -164,13 +164,13 @@
     },
     {
       "pose": 29,
-      "start": 2544,
+      "start": 2478,
       "origin": 142,
       "height": 61
     },
     {
       "pose": 30,
-      "start": 3039,
+      "start": 2973,
       "origin": 128,
       "height": 72
     },
@@ -182,7 +182,7 @@
     },
     {
       "pose": 22,
-      "start": 3039,
+      "start": 2973,
       "origin": 144,
       "height": 72
     },
@@ -202,7 +202,7 @@
       "pose": [
         72
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 202,
       "height": 22
     },
@@ -210,7 +210,7 @@
       "pose": [
         73
       ],
-      "start": 2605,
+      "start": 2539,
       "origin": 198,
       "height": 26
     },
@@ -218,7 +218,7 @@
       "pose": [
         74
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 194,
       "height": 30
     },
@@ -226,7 +226,7 @@
       "pose": [
         75
       ],
-      "start": 2605,
+      "start": 2539,
       "origin": 190,
       "height": 34
     },
@@ -234,7 +234,7 @@
       "pose": [
         76
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 186,
       "height": 38
     },
@@ -242,7 +242,7 @@
       "pose": [
         77
       ],
-      "start": 2605,
+      "start": 2539,
       "origin": 182,
       "height": 42
     },
@@ -250,7 +250,7 @@
       "pose": [
         78
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 178,
       "height": 46
     },
@@ -258,7 +258,7 @@
       "pose": [
         79
       ],
-      "start": 2605,
+      "start": 2539,
       "origin": 174,
       "height": 50
     },
@@ -266,7 +266,7 @@
       "pose": [
         80
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 170,
       "height": 54
     },
@@ -274,7 +274,7 @@
       "pose": [
         81
       ],
-      "start": 2605,
+      "start": 2539,
       "origin": 166,
       "height": 58
     },
@@ -282,7 +282,7 @@
       "pose": [
         82
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 162,
       "height": 61
     },
@@ -290,7 +290,7 @@
       "pose": [
         83
       ],
-      "start": 2605,
+      "start": 2539,
       "origin": 158,
       "height": 61
     },
@@ -298,7 +298,7 @@
       "pose": [
         84
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 154,
       "height": 61
     },
@@ -307,7 +307,7 @@
         72,
         129
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 202,
       "height": 22
     },
@@ -316,7 +316,7 @@
         72,
         130
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 202,
       "height": 22
     },
@@ -325,7 +325,7 @@
         72,
         131
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 202,
       "height": 22
     },
@@ -334,7 +334,7 @@
         72,
         132
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 202,
       "height": 22
     },
@@ -343,7 +343,7 @@
         72,
         133
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 202,
       "height": 22
     },
@@ -352,7 +352,7 @@
         72,
         134
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 202,
       "height": 22
     },
@@ -361,7 +361,7 @@
         72,
         135
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 202,
       "height": 22
     },
@@ -370,7 +370,7 @@
         72,
         136
       ],
-      "start": 3414,
+      "start": 3427,
       "origin": 202,
       "height": 22
     },
@@ -379,7 +379,7 @@
         72,
         137
       ],
-      "start": 3354,
+      "start": 3367,
       "origin": 142,
       "height": 82
     },
@@ -509,7 +509,7 @@
         148,
         152
       ],
-      "start": 1459,
+      "start": 3301,
       "origin": 136,
       "height": 66
     },
@@ -523,7 +523,7 @@
         153,
         154
       ],
-      "start": 1525,
+      "start": 1459,
       "origin": 136,
       "height": 66
     },
@@ -537,7 +537,7 @@
         153,
         155
       ],
-      "start": 1591,
+      "start": 1525,
       "origin": 136,
       "height": 66
     },
@@ -551,7 +551,7 @@
         153,
         156
       ],
-      "start": 1657,
+      "start": 1591,
       "origin": 136,
       "height": 66
     },
@@ -565,7 +565,7 @@
         153,
         157
       ],
-      "start": 1723,
+      "start": 1657,
       "origin": 136,
       "height": 66
     },
@@ -579,7 +579,7 @@
         153,
         158
       ],
-      "start": 1789,
+      "start": 1723,
       "origin": 136,
       "height": 66
     },
@@ -593,7 +593,7 @@
         153,
         159
       ],
-      "start": 1855,
+      "start": 1789,
       "origin": 136,
       "height": 66
     },
@@ -607,7 +607,7 @@
         153,
         160
       ],
-      "start": 1921,
+      "start": 1855,
       "origin": 136,
       "height": 66
     },
@@ -621,7 +621,7 @@
         153,
         161
       ],
-      "start": 1987,
+      "start": 1921,
       "origin": 136,
       "height": 66
     },
@@ -635,7 +635,7 @@
         153,
         162
       ],
-      "start": 2053,
+      "start": 1987,
       "origin": 136,
       "height": 66
     },
@@ -649,7 +649,7 @@
         153,
         163
       ],
-      "start": 2119,
+      "start": 2053,
       "origin": 136,
       "height": 66
     },
@@ -657,7 +657,7 @@
       "pose": [
         85
       ],
-      "start": 2185,
+      "start": 2119,
       "origin": 161,
       "height": 63
     },
@@ -665,7 +665,7 @@
       "pose": [
         86
       ],
-      "start": 2185,
+      "start": 2119,
       "origin": 153,
       "height": 63
     },
@@ -673,103 +673,103 @@
       "pose": [
         87
       ],
-      "start": 2248,
+      "start": 2182,
       "origin": 145,
       "height": 71
     },
     {
       "pose": 11,
-      "start": 2843,
+      "start": 2777,
       "origin": 155,
       "height": 60
     },
     {
       "pose": 95,
-      "start": 2319,
+      "start": 2253,
       "origin": 159,
       "height": 56
     },
     {
       "pose": 94,
-      "start": 2375,
+      "start": 2309,
       "origin": 156,
       "height": 59
     },
     {
       "pose": 35,
-      "start": 2434,
+      "start": 2368,
       "origin": 162,
       "height": 51
     },
     {
       "pose": 36,
-      "start": 2485,
+      "start": 2419,
       "origin": 154,
       "height": 59
     },
     {
       "pose": 37,
-      "start": 2485,
+      "start": 2419,
       "origin": 146,
       "height": 59
     },
     {
       "pose": 38,
-      "start": 2485,
+      "start": 2419,
       "origin": 138,
       "height": 59
     },
     {
       "pose": 39,
-      "start": 2485,
+      "start": 2419,
       "origin": 130,
       "height": 59
     },
     {
       "pose": 40,
-      "start": 2544,
+      "start": 2478,
       "origin": 126,
       "height": 61
     },
     {
       "pose": 41,
-      "start": 3039,
+      "start": 2973,
       "origin": 112,
       "height": 72
     },
     {
       "pose": 42,
-      "start": 2964,
+      "start": 2898,
       "origin": 101,
       "height": 75
     },
     {
       "pose": 45,
-      "start": 2903,
+      "start": 2837,
       "origin": 139,
       "height": 61
     },
     {
       "pose": 46,
-      "start": 2903,
+      "start": 2837,
       "origin": 147,
       "height": 61
     },
     {
       "pose": 19,
-      "start": 3414,
+      "start": 3427,
       "origin": 154,
       "height": 61
     },
     {
       "pose": 28,
-      "start": 2605,
+      "start": 2539,
       "origin": 142,
       "height": 61
     },
     {
       "pose": 88,
-      "start": 3414,
+      "start": 3427,
       "origin": 154,
       "height": 61
     },
@@ -778,7 +778,7 @@
         94,
         5
       ],
-      "start": 2666,
+      "start": 2600,
       "origin": 156,
       "height": 59
     },
@@ -787,7 +787,7 @@
         "uppercut-miss-unique",
         0
       ],
-      "start": 2725,
+      "start": 2659,
       "origin": 158,
       "height": 57
     },
@@ -796,7 +796,7 @@
         "uppercut-miss-unique",
         1
       ],
-      "start": 2782,
+      "start": 2716,
       "origin": 154,
       "height": 61
     },
@@ -805,7 +805,7 @@
         "uppercut-miss-unique",
         2
       ],
-      "start": 2843,
+      "start": 2777,
       "origin": 155,
       "height": 60
     },
@@ -814,7 +814,7 @@
         "uppercut-miss-unique",
         3
       ],
-      "start": 2903,
+      "start": 2837,
       "origin": 147,
       "height": 61
     },
@@ -823,7 +823,7 @@
         "uppercut-miss-unique",
         4
       ],
-      "start": 2903,
+      "start": 2837,
       "origin": 139,
       "height": 61
     },
@@ -832,7 +832,7 @@
         "uppercut-miss-unique",
         5
       ],
-      "start": 2903,
+      "start": 2837,
       "origin": 131,
       "height": 61
     },
@@ -841,7 +841,7 @@
         "uppercut-miss-unique",
         6
       ],
-      "start": 2903,
+      "start": 2837,
       "origin": 123,
       "height": 61
     },
@@ -850,7 +850,7 @@
         "uppercut-miss-unique",
         7
       ],
-      "start": 2964,
+      "start": 2898,
       "origin": 101,
       "height": 75
     },
@@ -859,7 +859,7 @@
         "uppercut-miss-unique",
         8
       ],
-      "start": 3039,
+      "start": 2973,
       "origin": 112,
       "height": 72
     },
@@ -868,7 +868,7 @@
         "dodge-left-mid",
         9
       ],
-      "start": 3111,
+      "start": 3045,
       "origin": 154,
       "height": 61
     },
@@ -878,7 +878,7 @@
         10,
         96
       ],
-      "start": 3172,
+      "start": 3106,
       "origin": 154,
       "height": 61
     },
@@ -888,7 +888,7 @@
         12,
         97
       ],
-      "start": 3233,
+      "start": 3167,
       "origin": 154,
       "height": 61
     },
@@ -897,18 +897,18 @@
         "dodge-right-recover",
         13
       ],
-      "start": 3294,
+      "start": 3228,
       "origin": 155,
       "height": 60
     },
     {
       "pose": [
-        "unused",
-        112
+        "mario-ko",
+        68
       ],
-      "start": 0,
-      "origin": 232,
-      "height": 1
+      "start": 3288,
+      "origin": 123,
+      "height": 79
     },
     {
       "pose": [
@@ -1168,31 +1168,31 @@
     107
   ],
   "plane_size": 3738,
-  "used_rows": 3475,
-  "spare_rows": 263,
-  "unique_rows": 1170,
-  "added_rows": 37,
+  "used_rows": 3488,
+  "spare_rows": 250,
+  "unique_rows": 1182,
+  "added_rows": 49,
   "dodge_slots": {
     "dodge-left-mid": 108,
     "dodge-left-peak": 109,
     "dodge-right-peak": 110,
     "dodge-right-recover": 111
   },
-  "rows": 1170,
+  "rows": 1182,
   "row_cycles": 77,
-  "original_bytes": 21104,
-  "original_bytes_saved": 1760,
+  "original_bytes": 21182,
+  "original_bytes_saved": 1696,
   "pixels_exact": true,
   "write_guards_verified": true,
-  "tail_calls_folded": 2,
+  "tail_calls_folded": 1,
   "victory_fixed": true,
-  "drawing_bytes": 19344,
-  "nop_pair_bytes_saved": 54,
-  "removed_nops": 45,
-  "flash_bytes_saved": 90,
+  "drawing_bytes": 19486,
+  "nop_pair_bytes_saved": 60,
+  "removed_nops": 33,
+  "flash_bytes_saved": 66,
   "highest_referenced_delays": {
     "0": 71,
     "1": 69,
-    "2": 55
+    "2": 67
   }
 }

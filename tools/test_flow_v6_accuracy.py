@@ -173,7 +173,18 @@ def main():
             press(4)
             assert get('po_scene') == 59, f'SELECT aborted corner screen to {get("po_scene")}!'
             assert get_at(core_base + 0x1D8) == 0x81, get_at(core_base + 0x1D8)
-            # Verify accelerated animation rate (~3x)
+            # While Doc/Opponent are still typing (before 65529 loop), po_age must stay 1x (synced to typing SFX!)
+            age_t0 = get('po_age', 2)
+            c.run(10)
+            age_t1 = get('po_age', 2)
+            typing_rate = (age_t1 - age_t0) & 65535
+            assert typing_rate <= normal_rate + 2, (normal_rate, typing_rate)
+            # Advance until typing finishes (opcode 65529 sets po_corner_loop=1) and verify 3x portrait loop speed!
+            for _ in range(90):
+                c.run(10)
+                if get('po_corner_loop'):
+                    break
+            assert get('po_corner_loop') == 1, 'Corner scene never reached 65529 portrait loop'
             age2 = get('po_age', 2)
             c.run(10)
             age3 = get('po_age', 2)
@@ -323,7 +334,8 @@ def main():
                 c.run(360)
                 c.cmd(f'SCREENSHOT {out / f"training-{res_idx}-mid.png"}')
                 # Run past 25.6 s (tick 1560) to verify halt + "PUSH START." sky box!
-                c.run(1250)
+                for _ in range(5):
+                    c.run(250)
                 assert get('po_scene') == res_idx and not get('po_error')
                 assert get('po_anim', 3) == 0, f'Training {res_idx} did not halt after 25.6s! po_anim={get("po_anim", 3)}'
                 assert get('po_sd_reads', 2) == sd_start

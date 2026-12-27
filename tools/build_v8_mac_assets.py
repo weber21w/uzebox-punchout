@@ -202,7 +202,37 @@ def build(out: Path = OUT):
             seq.append((stores_to_id[fs], x - 24))
         dodge_poses[slot] = (label, list(tps), top, bottom - top, tuple(seq))
 
-    # Compile all 1,170 rows together through compile_rows (shared tails + subsets)
+    # Slot 112: Mario shouting (po_mac 68) + compact authentic NES "KO!" speech bubble above cap
+    # (y=123..135, 13 rows, max 22 px/row -> fits 77-cycle Mac layer without clipping any opponent!)
+    ko_art = [
+        '....WWW...WWW...WWW...',
+        '..WWWWWWWWWWWWWWWWWW..',
+        '.WWWWWWWWWWWWWWWWWWWW.',
+        '.WW##WWW##W####WWW##W.',
+        'WWW##WW##W##WW##W###WW',
+        'WWW##W##WW##WW##W###WW',
+        'WWW####WWW##WW##WW##WW',
+        'WWW#####WW##WW##WW#WWW',
+        '.WW##W###W##WW##WWWWW.',
+        '.WW##WW###W####WWW#WW.',
+        '..WWWWWWWWWWWWWWWWWW..',
+        '....WWWW..WW..WWWW....',
+        '..........WW..........',
+    ]
+    ko_regs = {'#': 16, 'W': 18}
+    ko_head = []
+    for row in ko_art:
+        st_list = tuple(f' std Y+{cx},r{ko_regs[ch]}' for cx, ch in enumerate(row) if ch != '.')
+        fs = frozenset(s.strip() for s in st_list)
+        if fs not in stores_to_id:
+            rid = len(orig_funcs) + len(added_funcs)
+            stores_to_id[fs] = rid
+            added_funcs.append(st_list)
+        ko_head.append((stores_to_id[fs], 142))
+    p68 = orig_poses[68]
+    ko_seq = tuple(ko_head) + tuple(tuple(orig_desc[i]) for i in range(p68['start'], p68['start'] + 66))
+
+    # Compile all rows together through compile_rows (shared tails + subsets)
     # before pair-compacting with compact_triplet_pairs (exact 77 clocks, victory fixed).
     all_funcs = list(orig_funcs) + list(added_funcs)
     pre_compiled, _ = compile_rows(all_funcs, [0])
@@ -228,13 +258,16 @@ def build(out: Path = OUT):
         assert len(meta_poses) == slot
         pose_seqs.append(seq)
         meta_poses.append(dict(pose=[label, *tps], start=0, origin=orig, height=h))
+    assert len(meta_poses) == 112
+    pose_seqs.append(ko_seq)
+    meta_poses.append(dict(pose=['mario-ko', 68], start=0, origin=123, height=len(ko_seq)))
 
     packed, starts = pack_sequences(pose_seqs)
     used_rows = len(packed)
     assert used_rows <= PLANE_SIZE, f'Mac descriptor overflow: {used_rows} > {PLANE_SIZE}'
     for idx, m in enumerate(meta_poses):
         m['start'] = starts[idx]
-    # Pad unused directory slots 112..136 to keep exact 137-entry directory (548 bytes).
+    # Pad unused directory slots 113..136 to keep exact 137-entry directory (548 bytes).
     while len(meta_poses) < DIR_ENTRIES:
         meta_poses.append(dict(pose=['unused', len(meta_poses)], start=0, origin=232, height=1))
     # Pad descriptor rows to exact 3738 so PO_MAC_PLANE_SIZE & Bank-0 stride stay unchanged.
@@ -265,6 +298,9 @@ def build(out: Path = OUT):
         assert np_['origin'] == orig and np_['height'] == h
         new_seq = tuple(tuple(packed_padded[i]) for i in range(np_['start'], np_['start'] + np_['height']))
         assert new_seq == seq, f'Dodge pose {label} mismatch'
+    np112 = meta_poses[112]
+    assert np112['origin'] == 123 and np112['height'] == len(ko_seq)
+    assert tuple(tuple(packed_padded[i]) for i in range(np112['start'], np112['start'] + np112['height'])) == ko_seq
 
     (out / 'mac_rows.inc').write_bytes(inc_bytes)
     (out / 'mac-descriptors.json').write_text(json.dumps([list(v) for v in packed_padded]))

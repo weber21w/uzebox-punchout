@@ -1,5 +1,5 @@
 """Exercise campaign entrances with controller input and no memory injection."""
-import argparse,hashlib,json,re,shutil,subprocess,time
+import argparse,hashlib,json,re,shutil,struct,subprocess,time
 from pathlib import Path
 from pose_avr_test_cpu import load
 from test_triplet_loader import ControllerClient
@@ -30,6 +30,26 @@ def main():
     flow_offset=int(re.search(r'\.set campaign_flow,(\d+)',layout.read_text())[1])
     cfg=out/'hardware.cfg';cfg.write_text('Version=1\nDisplayGameOnly=1\nSystemMessages=0\nFrameRateLimiter=0\nRenderPath=3\nFrameMerge=1\nSpiRamPagesMode=3\nSdAllowNewFiles=0\nSdTimingPreset='+('1' if args.slow else '2')+'\n')
     frames,handoff=original_frames(resource((ROOT/'default/PUNCHOUT.UZE').read_bytes(),82+args.match))
+    # Parse actual commit deadlines from the packaged movie stream (superset of default when extra 60fps frames are added)
+    rm=resource((base/'PUNCHOUT.UZE').read_bytes(),82+args.match)
+    spi=rm[1024:1024+131072];hdr=spi[11764:11764+40]
+    fifo,fbank,fsize,slen=struct.unpack_from('<HBHI',hdr,16)
+    stream=spi[(fbank<<16)+fifo:(fbank<<16)+fifo+fsize]+rm[1024+131072:]
+    expected_dues=[];sp=0
+    while sp<slen:
+        d=struct.unpack_from('<H',stream,sp)[0];sp+=2
+        while True:
+            tag=stream[sp]
+            if tag in (0,255):
+                sp+=1
+                if tag==0:expected_dues.append(d)
+                else:assert d==handoff,(d,handoff)
+                break
+            elif (tag&127)==82:sp+=6
+            elif tag==128:sp+=4+stream[sp+1]
+            else:sp+=3+(tag&127)
+        if tag==255:break
+    assert set(due for due,_,_ in frames[1:]).issubset(set(expected_dues))
     port=20021 if args.slow else 20020;stages=[]
     with subprocess.Popen(['/home/datastream/dev/cuzebox-ex/cuzebox','--headless','--paused','--unthrottled',
         '--api-port',str(port),'--config',str(cfg),str(sd/'PUNCHOUT.UZE')],cwd=out,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) as process:
@@ -68,7 +88,7 @@ def main():
             until('po_movie_started');c.cmd('CLEAR_INPUT 0');stage('movie')
             assert get('po_scene')==82+args.match and get('po_buffered')==3
             start=get('tm_start',2);commits=[]
-            for due,_,_ in frames[1:]:
+            for due in expected_dues:
                 if args.profile_commits:
                     until('tm_map');print(dict(due=due,stage='map_begin',age=(get('vsync_counter',2)-start)&65535,
                         phase=get('sync_phase'),pulse=get('sync_pulse'),cycle=c.cmd('READ_REGS')['cycle']),flush=True)

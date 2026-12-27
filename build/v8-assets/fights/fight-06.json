@@ -2,7 +2,7 @@
   "match": 6,
   "opponent": "Bald Bull 1",
   "old_poses": 38,
-  "new_poses": 41,
+  "new_poses": 43,
   "include_guard": true,
   "added": [
     {
@@ -22,19 +22,33 @@
       "selector": 196,
       "pose_id": 40,
       "high_pose_id": 30
+    },
+    {
+      "kind": "victory",
+      "selector": 58,
+      "pose_id": 41,
+      "code": 65,
+      "step": 39
+    },
+    {
+      "kind": "victory",
+      "selector": 204,
+      "pose_id": 42,
+      "code": 65,
+      "step": 40
     }
   ],
-  "atlas_free_bytes": 9683,
-  "seeded_free_bytes": 8733,
+  "atlas_free_bytes": 6605,
+  "seeded_free_bytes": 5655,
   "movie_free_bytes": {
     "1": 1536,
     "2": 1537,
     "3": 1537
   },
-  "fight_sha256": "43c33108f8640c4f4ac7fad099a783052a166f0265e1d552db4489d4717b5147",
+  "fight_sha256": "30954fa54489a0549c2cc107fdc83c942339711f948018393039761f054de687",
   "movie_sha256": {
-    "1": "16a0b896d225cfd599e0bdbb4b2d5f3089a35509355e3ae2e4944304c336dca0",
-    "2": "036ca682f20bbc8b379c8aa5aabba36b3ac93939154c60a7e4f7f9b29813ffac",
-    "3": "3d6ea081fa1ae57a5117b89e5140f1da7a385f7684dc060103b6c805064eb642"
+    "1": "baccc828770450fcd555c0446c2f12547a7a910e8d6b54f3c32f6f5c2206121c",
+    "2": "044545434c333671787bf640c4f06737312167328e91ab64fb6dd60c2c24aaf3",
+    "3": "bfc06e27e986c33dc9359a0ef23e1011ca8e6a16290adc39e120a4f42fa2cd27"
   }
 }

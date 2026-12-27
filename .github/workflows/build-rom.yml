@@ -1,0 +1,161 @@
+name: Build and Publish Latest ROM
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-rom-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-rom:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Cache avr-gcc 7.3.0 toolchain
+        id: cache-avr-gcc
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/avr-gcc-7.3
+          key: avr-gcc-7.3.0-atmel3.6.1-arduino7-linux-x64
+
+      - name: Install avr-gcc 7.3.0 toolchain
+        if: steps.cache-avr-gcc.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          URL="https://downloads.arduino.cc/tools/avr-gcc-7.3.0-atmel3.6.1-arduino7-x86_64-pc-linux-gnu.tar.bz2"
+          EXPECTED_SHA="bd8c37f6952a2130ac9ee32c53f6a660feb79bee8353c8e289eb60fdcefed91e"
+          ARCHIVE="$RUNNER_TEMP/avr-gcc-7.3.tar.bz2"
+          curl -fsSL "$URL" -o "$ARCHIVE"
+          echo "$EXPECTED_SHA  $ARCHIVE" | sha256sum -c -
+          mkdir -p "$HOME/.cache/avr-gcc-7.3"
+          tar -xjf "$ARCHIVE" -C "$HOME/.cache/avr-gcc-7.3" --strip-components=1
+          rm -f "$ARCHIVE"
+
+      - name: Verify avr-gcc version and build packrom
+        run: |
+          set -euo pipefail
+          "$HOME/.cache/avr-gcc-7.3/bin/avr-gcc" --version
+          g++ -O2 tools/packrom.cpp -o "$RUNNER_TEMP/packrom"
+
+      - name: Build PUNCHOUT.UZE from source
+        run: |
+          set -euo pipefail
+          AVR_BIN="$HOME/.cache/avr-gcc-7.3/bin" \
+          PACKROM="$RUNNER_TEMP/packrom" \
+          python3 tools/build_triplet_60fps.py --out build/ci
+
+      - name: Verify cartridge and generate release notes
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+
+          out = Path("build/ci")
+          budget = json.loads((out / "budget.json").read_text())
+          pkg = json.loads((out / "package.json").read_text())
+          uze = out / "PUNCHOUT.UZE"
+          data = uze.read_bytes()
+
+          assert budget["flash_fits"] and budget["flash"] <= 61440, budget
+          assert pkg["packaged"] and pkg["spiram_banks"] == 2, pkg
+          sha = hashlib.sha256(data).hexdigest()
+          assert sha == pkg["cartridge_sha256"]
+
+          (out / "PUNCHOUT.UZE.sha256").write_text(f"{sha}  PUNCHOUT.UZE\n")
+
+          dist_path = Path("dist/128k/PUNCHOUT.UZE")
+          if dist_path.exists():
+              dist_sha = hashlib.sha256(dist_path.read_bytes()).hexdigest()
+              dist_note = (
+                  "Bit-identical to `dist/128k/PUNCHOUT.UZE` in repository."
+                  if dist_sha == sha
+                  else f"Fresh CI build from source (`dist/128k/PUNCHOUT.UZE` was `{dist_sha[:12]}`)."
+              )
+          else:
+              dist_note = "Fresh CI build from source."
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          commit = os.environ["GITHUB_SHA"]
+          subject = subprocess.check_output(
+              ["git", "log", "-1", "--pretty=%s"], text=True
+          ).strip()
+
+          notes = "\n".join([
+              "### Permanent Latest ROM Download",
+              "",
+              f"- **Direct ROM link:** https://github.com/{repo}/releases/latest/download/PUNCHOUT.UZE",
+              f"- **SHA-256 file:** https://github.com/{repo}/releases/latest/download/PUNCHOUT.UZE.sha256",
+              "",
+              "Copy `PUNCHOUT.UZE` to the root of your Uzebox SD card (keep the filename `PUNCHOUT.UZE`, requires 128 KiB SPI RAM).",
+              "",
+              "### Build Summary",
+              "",
+              f"- **Commit:** `{commit[:12]}` — {subject}",
+              f"- **Cartridge size:** `{pkg['cartridge_bytes']:,} B` (`spiram={pkg['spiram_banks']}`)",
+              f"- **Flash:** `{budget['flash']:,} / {budget['flash_budget']:,} B` (`{budget['flash_free']} B` free)",
+              f"- **SRAM before stack:** `{budget['ram_before_stack']} B`",
+              f"- **Program SHA-256:** `{budget['program_sha256']}`",
+              f"- **Cartridge SHA-256:** `{sha}`",
+              f"- **Verification:** {dist_note}",
+              "",
+          ])
+          (out / "release-notes.md").write_text(notes)
+          print(notes)
+          PY
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PUNCHOUT-UZE-${{ github.sha }}
+          path: |
+            build/ci/PUNCHOUT.UZE
+            build/ci/PUNCHOUT.UZE.sha256
+            build/ci/budget.json
+            build/ci/package.json
+          retention-days: 30
+
+      - name: Publish rolling latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f latest "$GITHUB_SHA"
+          git push -f origin refs/tags/latest
+
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest \
+              build/ci/PUNCHOUT.UZE \
+              build/ci/PUNCHOUT.UZE.sha256 \
+              build/ci/budget.json \
+              build/ci/package.json \
+              --clobber
+            gh release edit latest \
+              --latest \
+              --target "$GITHUB_SHA" \
+              --title "Latest Build (128K 60 FPS)" \
+              --notes-file build/ci/release-notes.md
+          else
+            gh release create latest \
+              build/ci/PUNCHOUT.UZE \
+              build/ci/PUNCHOUT.UZE.sha256 \
+              build/ci/budget.json \
+              build/ci/package.json \
+              --verify-tag \
+              --latest \
+              --title "Latest Build (128K 60 FPS)" \
+              --notes-file build/ci/release-notes.md
+          fi

@@ -127,6 +127,7 @@
 .extern ApuNoiseLfsr
 .extern ApuNoiseMode
 .extern ApuNoiseDivider8
+.extern po_pcm_reload
 .extern ApuNoiseReload8
 
 .section .bss
@@ -335,7 +336,7 @@ update_sound:
         lds ZH,po_pcm_div
         dec ZH
         brne 9f
-        ldi ZH,8
+        lds ZH,po_pcm_reload
         sts po_pcm_div,ZH
         lds ZH,po_pcm_read
         inc ZH
@@ -347,9 +348,9 @@ update_sound:
         rjmp 10f
 9:
         sts po_pcm_div,ZH
-        APU_WAIT_CYCLES 10
+        APU_WAIT_CYCLES 11
 10:
-        APU_WAIT_CYCLES 8
+        APU_WAIT_CYCLES 7
 11:
 #endif
 
@@ -552,7 +553,7 @@ po_body_sound:
         lds ZH,po_pcm_div
         dec ZH
         brne 9f
-        ldi ZH,8
+        lds ZH,po_pcm_reload
         sts po_pcm_div,ZH
         lds ZH,po_pcm_read
         inc ZH
@@ -564,9 +565,9 @@ po_body_sound:
         rjmp 10f
 9:
         sts po_pcm_div,ZH
-        APU_WAIT_CYCLES 10
+        APU_WAIT_CYCLES 11
 10:
-        APU_WAIT_CYCLES 8
+        APU_WAIT_CYCLES 7
 11:
 #endif
 

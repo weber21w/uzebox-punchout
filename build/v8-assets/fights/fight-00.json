@@ -2,7 +2,7 @@
   "match": 0,
   "opponent": "Glass Joe",
   "old_poses": 38,
-  "new_poses": 42,
+  "new_poses": 43,
   "include_guard": true,
   "added": [
     {
@@ -30,19 +30,26 @@
       "selector": 196,
       "pose_id": 41,
       "high_pose_id": 28
+    },
+    {
+      "kind": "victory",
+      "selector": 58,
+      "pose_id": 42,
+      "code": 65,
+      "step": 12
     }
   ],
-  "atlas_free_bytes": 14523,
-  "seeded_free_bytes": 11930,
+  "atlas_free_bytes": 13557,
+  "seeded_free_bytes": 10964,
   "movie_free_bytes": {
-    "1": 7028,
-    "2": 7058,
-    "3": 8654
+    "1": 7592,
+    "2": 7622,
+    "3": 9218
   },
-  "fight_sha256": "4688603b48b03c6a594d7ae6b3b55baab0d44bb0a7e14fb189b964e756e1ca3f",
+  "fight_sha256": "e61e498e542b80eb293150c265a0560439db0305f42dd77ac626500ef4d95546",
   "movie_sha256": {
-    "1": "874d34329a6f90d45f5c37419e68996a3b31c78839a9d702d1a73838ad022abf",
-    "2": "b2e4917bb155122b101b314bde10f0adc8644fc0bef8e9c317cb7d3fbaf7d9e2",
-    "3": "5437b52509e1380c52d1ca635d57cace3036a0470c111e3c51cb447aa9d042e7"
+    "1": "18a690950c52df9913c1bcaeb2b88275be66e54f00943bd9a2676a8b1cdd4484",
+    "2": "eac4703a2ae3ca1d783e1cbd5cf6adde218b1410d44a3d49c2919e24bea3a063",
+    "3": "5b2bab231b9953d3e0c423fcea135dd7fcdb53cc6badee7265d92bd7a9e57edb"
   }
 }

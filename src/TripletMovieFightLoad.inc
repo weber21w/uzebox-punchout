@@ -3,10 +3,8 @@ extern uint8_t po_triplet_mutable;
 static void triplet_fight_assets(void){
     po_down=po_resume && core.round_flow.phase==PO_ROUND_FLOW_PHASE_OPPONENT_COUNT;
     crowd_read(0,(uint16_t)PO_T3_HEADER,sector,512);
-    if(dword(sector)!=0x33544650UL || dword(sector+4)!=131072UL)fail(6);
     poses=word(sector+10);height=sector[12];ymin=sector[13];ybase=sector[14];
     xmin=sector[16];xmax=sector[17];dummy=dword(sector+24);descriptor_base=dword(sector+32);
-    if(!poses || poses>48 || !height || height>149 || xmin>=xmax)fail(7);
     po_blue=sector[48];memcpy((uint8_t*)&po_storage+588,sector+48,6);
     crowd_read(0,(uint16_t)PO_T3_RGB,po_palette,768);
     po_triplet_mutable=SpiRamReadU8(0,(uint16_t)PO_T3_EXTRA+320);
@@ -24,7 +22,7 @@ static void __attribute__((noinline)) triplet_fight_picture(void){
 }
 static void load_opponent(void){
     PO_AudioStop();load_begin();
-    movie_fs_init();resource_open(po_opponent);resource_load(131072UL,0);
+    movie_fs_init();resource_open(po_opponent);resource_load(256);
     triplet_fight_assets();
     po_resume=0;po_scene=0;po_age=po_ticks=po_missed=0;po_page=1;
     po_command_front=(uint16_t)PO_T3_COMMAND_FRONT;triplet_fight_picture();

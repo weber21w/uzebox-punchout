@@ -85,6 +85,41 @@ SWAP_COMBAT = {
     11: [(24, 22, 26), (60, 64, 62)],
 }
 
+# On M11 Mr. Sandman, selectors 34 (code 17) and 30 (code 18) are 2-frame (33 ms)
+# head-counter-stun recoil poses (~4.6 KiB combined in Bank-1 row_pool); remapping
+# them to normal head-hit poses 36/32 (matching codes 19/20 which already reuse 66/28)
+# unlocks both of Sandman's crouching laugh victory poses [58, 204] while preserving
+# all 5 static crowd seeds and po_missed=0.
+SWAP_VICTORY = {
+    11: [(34, 36, 58), (30, 32, 204)],
+}
+
+# Authentic NES opponent victory animation poses (code 0x41, $BB=255) for all 14 fighters.
+VICTORY_POSES = {
+    0: [58],
+    1: [58, 60],
+    2: [58, 60],
+    3: [58],
+    4: [32, 34],
+    5: [58, 64, 74, 76],
+    6: [58, 204],
+    7: [58, 60],
+    8: [58, 204],
+    9: [58, 204],
+    10: [58],
+    11: [58, 204],
+    12: [58, 204],
+    13: [58, 60, 204],
+}
+
+# Verified unreached legacy pose slots reclaimed so M05 & M13 fit <= 48 poses cleanly:
+# M05 Great Tiger: pose 38 (a1=66) is never reached in any script -> reclaimed for a1=203!
+# M13 Mike Tyson:  pose 36 (a1=128) is never reached in any script -> reclaimed for a1=58!
+RECLAIM_UNUSED_SEL = {
+    5: 66,
+    13: 128,
+}
+
 
 def overlap_pack_while(records):
     """Lossless greedy overlap packer with full chain-extension (shrinking pose_descriptors)."""
@@ -179,6 +214,41 @@ def extract_guard_overlay_image(rom, header, gallery_profile, base_a1, ov_a1):
     return im, bounds
 
 
+def extract_victory_pose_image(rom, header, gallery_profile, target_sel):
+    """Extract an authentic opponent victory pose (full or overlay) from live code 0x41 ($BB=255)."""
+    anchor = gallery_profile['anchor_bounds']
+    mem = make_memory(rom.prg, header)
+    mem[0xA0] = 128
+    mem[0xA1] = 0
+    call_dispatch_routine(mem, 0xC890)
+    tbl = le16(mem, 0x8004 + header.matchup)
+    ptr = le16(mem, tbl + 2)  # code 0x41 = 64 + 1
+    mem[0x90] = 0x41
+    mem[0x94] = ptr & 255
+    mem[0x95] = ptr >> 8
+    mem[0xB0] = 135
+    mem[0xB1] = 182
+    mem[0x91] = 128
+    mem[0x92] = 1
+    mem[0xBB] = 128
+    for _ in range(180):
+        call_dispatch_routine(mem, 0xC550, 30000)
+        if mem[0xA0]:
+            call_dispatch_routine(mem, 0xC890, 300000)
+        if mem[0xBB] == 0:
+            break
+    mem[0xBB] = 255
+    for step in range(300):
+        call_dispatch_routine(mem, 0xC550, 30000)
+        if mem[0xA0]:
+            call_dispatch_routine(mem, 0xC890, 300000)
+        if mem[0xA1] == target_sel:
+            im, bounds = compose(rom, mem, anchor, y_wrap_bias=192)
+            if any(im.tobytes()):
+                return im, bounds, dict(code=0x41, step=step)
+    raise RuntimeError(f'Could not extract victory selector {target_sel} for {header.opponent}')
+
+
 def rasterize_pose_to_pfa4(im, match, orig_fight, gallery_profile, pal_rgb332):
     """Convert 168x216 gallery image to height*(32B nibble rows) + height origins matching orig_fight."""
     height = orig_fight[12]
@@ -207,7 +277,7 @@ def rasterize_pose_to_pfa4(im, match, orig_fight, gallery_profile, pal_rgb332):
 
     color_to_idx = {blue: 0}
     for idx in range(1, ncolors):
-        color_to_idx[pal_bytes[idx]] = idx
+        color_to_idx.setdefault(pal_bytes[idx], idx)
 
     def map_color(v):
         if v == blue:
@@ -775,6 +845,96 @@ def copy_bridged_music(mp: bytes, base_cart: bytes, res_idx: int) -> bytes:
     return bytes(buf)
 
 
+def build_clean_r23_music(mp: bytes, match: int, round_no: int) -> bytes:
+    """Re-capture Round 2/3 entrance audio with Bank 8 audio RAM zeroed so zero leftover
+    Round 1 fight notes play before the opponent's entrance theme, then bridge cleanly
+    into the resident fight track (identical to repair_campaign_assets.continue_music)."""
+    from capture_bout_intros import IntroMemory, CPU, capture_native
+    from extract_playable_audio import encode as encode_audio
+    buf = bytearray(mp)
+    image = 1024
+    audio_off = struct.unpack_from('<I', buf, 12)[0]
+    audio_sz = struct.unpack_from('<H', buf, 6)[0]
+    expected_fields = struct.unpack_from('<H', buf, 26)[0]
+
+    m = IntroMemory()
+    m[0x10] = 16
+    m[1] = match
+    c = CPU(m)
+    c.call(0xAAE5)
+    if match == 0:
+        snap = bytearray((ROOT / f'build/round-return-prototype/r{round_no}-before-setup.ram').read_bytes())
+    else:
+        snap = bytearray(capture_native(match)['handoff_ram'])
+    # Silence any stale Round 1 music/SFX state before $AB58 ring setup!
+    snap[0xF0:0x100] = bytes(16)
+    snap[0x700:0x800] = bytes(256)
+    m[:2048] = snap
+    m[1] = match
+    m[6] = round_no
+    c.call(0xAB58, maxsteps=500000)
+    m[0xA09A:0xA09B] = b'\x60'
+    m[4] = 255
+    m[0x1C] = m[0x1D] = 0
+    m[0x11] = 30
+
+    first_tick = 4
+    total_ticks = first_tick + expected_fields
+    audio_states = []
+    for tick in range(total_ticks):
+        m.frame = tick
+        if tick == 3:
+            m[0x22] = 1
+            m[0x1B] = 129
+        c.push(0x7F)
+        c.push(0)
+        c.push(c.p)
+        c.pc = 0xA008
+        c.depth = 0
+        for _ in range(100000):
+            c.step()
+            if c.pc == 0x7F00:
+                break
+        else:
+            raise RuntimeError(('Clean R2/R3 audio NMI timeout', match, round_no, tick))
+        audio_states.append(m.apu.state())
+        m.apu.finish_field()
+
+    encoded = struct.pack('<5H', 10, 0, 0, 0, 0) + encode_audio(audio_states[first_tick:], None)
+    # Strip trailing 3-byte zero terminator from encode_audio() before appending continue_music bridge
+    end = 10
+    fields = 0
+    while encoded[end]:
+        dur, mask = struct.unpack_from('<BH', encoded, end)
+        fields += dur
+        end += 3 + mask.bit_count()
+    assert fields == expected_fields, (match, round_no, fields, expected_fields)
+    trigger = [t for t, song in m.events if song == 31][-1]
+    age = total_ticks - trigger - 1
+    # Reconstruct canonical fight track state at this age from resident bank-0 audio at 24576
+    at = 10
+    elapsed = 0
+    state = bytearray(14)
+    while True:
+        dur, mask = struct.unpack_from('<BH', buf, image + 24576 + at)
+        assert dur
+        at += 3
+        for i in range(14):
+            if (mask >> i) & 1:
+                state[i] = buf[image + 24576 + at]
+                at += 1
+        if elapsed + dur > age:
+            break
+        elapsed += dur
+    hold = elapsed + dur - age
+    assert 0 < hold < 256 and 256 <= at < 4161, (match, round_no, hold, at)
+    tail = bytes((hold, 255, 63)) + state + bytes((0, at & 255, at >> 8)) + bytes(17)
+    stream = encoded[:end] + tail
+    assert len(stream) <= audio_sz + 17, (match, round_no, len(stream), audio_sz + 17)
+    buf[image + audio_off:image + audio_off + audio_sz + 17] = stream + bytes(audio_sz + 17 - len(stream))
+    return bytes(buf)
+
+
 def build_movies_for_match(seeded_image: bytes, seeded_meta: dict, orig_cart: bytes, base_cart: bytes, match: int, movie_seeds: dict, out: Path = OUT):
     """Build r1, r2, r3 dynamic entrance movies around the updated 128 KiB fight image."""
     results = {}
@@ -784,13 +944,13 @@ def build_movies_for_match(seeded_image: bytes, seeded_meta: dict, orig_cart: by
     r1_hud = out / 'entrances' / f'm{match:02}-r1.hud.bin'
     if r1_hud.exists():
         r1_decoded = apply_hud_fix(r1_decoded, r1_hud)
-    v8_extra_r1_seeds = {8: [560, 564, 576, 580], 12: [808]}
+    v8_extra_r1_seeds = {6: [448, 452], 8: [560, 564, 576, 580], 12: [808, 822]}
     r1_priority = sorted(set(movie_seeds['round_1'].get(str(match), [])) | set(v8_extra_r1_seeds.get(match, [])))
     # Preserve 4096B FIFO and preseed=True as long as possible so SLOW SD has zero late commits!
     # M08 Soda Popinski & M11 Mr. Sandman need 2048B FIFO so due=576/580 have ~4 KB of preseed room.
     r1_attempts = [
-        dict(single_map=(match in (8, 9)), fifo_bytes=2048 if match in (8, 11) else 4096,
-             seed_slack=1024 if match == 8 else 1536, preseed=True),
+        dict(single_map=(match in (8, 9, 12)), fifo_bytes=2048 if match in (8, 11, 12) else 4096,
+             seed_slack=256 if match in (8, 12) else 1536, preseed=True),
         dict(single_map=True, fifo_bytes=2048 if match in (8, 11) else 4096, seed_slack=1536, preseed=True),
         dict(single_map=True, fifo_bytes=4096, seed_slack=1024, preseed=True),
         dict(single_map=True, fifo_bytes=4096, seed_slack=512, preseed=True),
@@ -814,7 +974,7 @@ def build_movies_for_match(seeded_image: bytes, seeded_meta: dict, orig_cart: by
         except AssertionError:
             continue
     assert r1_payload is not None, f'M{match:02d} r1 movie failed to fit'
-    if match == 8:
+    if match in (8, 12):
         buf = bytearray(r1_payload)
         buf[35] = buf[1024 + 11764 + 35] = 32
         r1_payload = bytes(buf)
@@ -863,7 +1023,10 @@ def build_movies_for_match(seeded_image: bytes, seeded_meta: dict, orig_cart: by
             except AssertionError:
                 continue
         assert mp is not None, f'M{match:02d} r{round_no} movie failed to fit'
-        mp = copy_bridged_music(mp, base_cart, res_idx)
+        if match == 0:
+            mp = copy_bridged_music(mp, base_cart, res_idx)
+        else:
+            mp = build_clean_r23_music(mp, match, round_no)
         if mp[:4] == b'TMI8':
             buf = bytearray(mp)
             for at in (0, 1024 + 11764):
@@ -875,13 +1038,36 @@ def build_movies_for_match(seeded_image: bytes, seeded_meta: dict, orig_cart: by
     return results
 
 
-def build_match(match: int, orig_cart: bytes, base_cart: bytes, rom, headers, gallery, crowd_seed_spec, movie_seeds, out: Path, include_guard: bool = True):
+def build_match(match: int, orig_cart: bytes, base_cart: bytes, rom, headers, gallery, crowd_seed_spec, movie_seeds, out: Path, include_guard: bool = True, victory_mode: str = 'full'):
     h = headers[match]
     orig_fight = resource(orig_cart, match)
     poses_cur, height = struct.unpack_from('<HB', orig_fight, 10)
     sel_tbl = bytearray(orig_fight[64:320])
     all_bodies = [pose_pixels(orig_fight, p) for p in range(poses_cur)]
     pal_rgb332 = fight_sprite_palette(rom.prg, match)
+
+    # Fix M03 Don Flamenco 1 split glove palette (236 pale blue on KD/get-up/high-guard
+    # vs 227 vibrant blue on normal combat): unify 236 -> 227 across all poses!
+    if match == 3:
+        orig_mut = bytearray(orig_fight)
+        pal_slice = list(orig_mut[48:54])
+        if 236 in pal_slice and 227 in pal_slice:
+            src_idx = pal_slice.index(236)
+            dst_idx = pal_slice.index(227)
+            orig_mut[48 + src_idx] = 227
+            orig_fight = bytes(orig_mut)
+            remapped = []
+            for body in all_bodies:
+                b = bytearray(body)
+                for i in range(height * 32):
+                    hi, lo = b[i] >> 4, b[i] & 15
+                    if hi == src_idx:
+                        hi = dst_idx
+                    if lo == src_idx:
+                        lo = dst_idx
+                    b[i] = (hi << 4) | lo
+                remapped.append(bytes(b))
+            all_bodies = remapped
 
     # Self-test rasterizer on existing pose a1=0 before touching anything!
     if sel_tbl[0] < poses_cur:
@@ -905,12 +1091,29 @@ def build_match(match: int, orig_cart: bytes, base_cart: bytes, rom, headers, ga
         assert diff0 == 0, f'Rasterizer self-test failed on M{match:02d} a1=0: diff={diff0} px!'
 
     added_log = []
+    reclaimed_slot = None
+    if match in RECLAIM_UNUSED_SEL:
+        unused_sel = RECLAIM_UNUSED_SEL[match]
+        if sel_tbl[unused_sel] < poses_cur:
+            reclaimed_slot = sel_tbl[unused_sel]
+            sel_tbl[unused_sel] = 255
+
+    def place_pose(body):
+        nonlocal reclaimed_slot
+        if reclaimed_slot is not None:
+            pid = reclaimed_slot
+            reclaimed_slot = None
+            all_bodies[pid] = body
+            return pid
+        pid = len(all_bodies)
+        all_bodies.append(body)
+        return pid
+
     # 1. Missing in-combat attack poses (append or swap-in-place)
     for sel in MISSING_COMBAT.get(match, []):
         im, bounds, src_info = extract_combat_pose_image(rom, h, gallery[match], sel)
         body = rasterize_pose_to_pfa4(im, match, orig_fight, gallery[match], pal_rgb332)
-        new_id = len(all_bodies)
-        all_bodies.append(body)
+        new_id = place_pose(body)
         sel_tbl[sel] = new_id
         added_log.append(dict(kind='combat', selector=sel, pose_id=new_id, **src_info))
     for old_sel, hold_sel, new_sel in SWAP_COMBAT.get(match, []):
@@ -923,6 +1126,26 @@ def build_match(match: int, orig_cart: bytes, base_cart: bytes, rom, headers, ga
         sel_tbl[old_sel] = sel_tbl[hold_sel]
         added_log.append(dict(kind='combat_swap', selector=new_sel, pose_id=slot_id,
                               replaced_selector=old_sel, remapped_to_selector=hold_sel, **src_info))
+
+    # 1a. Great Tiger (M05) Tiger Magic leg-flicker & pre-Magic glove-consistency fix:
+    # - Rebuild a1=128 (pose 30) in-place on HIGH-guard base=8 (matches NES code 25 s031)
+    # - Add a1=203 (HIGH-guard base=8 + turban flash ov=202) so pre-Magic 128 <-> 203 differs ONLY in the 4px turban gem!
+    # - Rebuild a1=204 in-place on tucked-leg base=10 for post-Magic dizzy wobble (10 <-> 204)
+    if match == 5:
+        p128 = sel_tbl[128]
+        assert p128 < poses_cur
+        im128, _ = extract_guard_overlay_image(rom, h, gallery[match], 8, 128)
+        all_bodies[p128] = rasterize_pose_to_pfa4(im128, match, orig_fight, gallery[match], pal_rgb332)
+        im203, _ = extract_guard_overlay_image(rom, h, gallery[match], 8, 202)
+        b203 = rasterize_pose_to_pfa4(im203, match, orig_fight, gallery[match], pal_rgb332)
+        p203 = place_pose(b203)
+        sel_tbl[203] = p203
+        added_log.append(dict(kind='tiger_hi_turban', selector=203, pose_id=p203))
+        p204 = sel_tbl[204]
+        assert p204 < poses_cur
+        im204, _ = extract_guard_overlay_image(rom, h, gallery[match], 10, 204)
+        all_bodies[p204] = rasterize_pose_to_pfa4(im204, match, orig_fight, gallery[match], pal_rgb332)
+        added_log.append(dict(kind='tiger_dizzy_base10', selector=204, pose_id=p204))
 
     # 1b. Clear baked-left-only 1-sprite star-overlay selectors 0xC8/0xCA on Piston Honda 1 & 2
     # (matching Bank 3/4/5 peers M06/M08/M09/M11/M12/M13 which all leave them unmapped = 255)
@@ -940,8 +1163,7 @@ def build_match(match: int, orig_cart: bytes, base_cart: bytes, rom, headers, ga
                 sel_tbl[ov | 1] = sel_tbl[ov]
                 im, _ = extract_guard_overlay_image(rom, h, gallery[match], 10, ov)
                 body = rasterize_pose_to_pfa4(im, match, orig_fight, gallery[match], pal_rgb332)
-                new_id = len(all_bodies)
-                all_bodies.append(body)
+                new_id = place_pose(body)
                 sel_tbl[ov] = new_id
                 added_log.append(dict(kind='low_guard', selector=ov, pose_id=new_id, high_pose_id=sel_tbl[ov | 1]))
         else:
@@ -950,15 +1172,42 @@ def build_match(match: int, orig_cart: bytes, base_cart: bytes, rom, headers, ga
                 assert sel_tbl[ov] < poses_cur
                 im, _ = extract_guard_overlay_image(rom, h, gallery[match], 8, ov)
                 body = rasterize_pose_to_pfa4(im, match, orig_fight, gallery[match], pal_rgb332)
-                new_id = len(all_bodies)
-                all_bodies.append(body)
+                new_id = place_pose(body)
                 sel_tbl[ov | 1] = new_id
                 added_log.append(dict(kind='high_guard', selector=ov | 1, pose_id=new_id, low_pose_id=sel_tbl[ov]))
+
+    # 3. Opponent victory animation poses (code 0x41, $BB=255)
+    v_sels = VICTORY_POSES.get(match, [])
+    if victory_mode == 'primary':
+        v_sels = v_sels[:1]
+    elif victory_mode == 'none':
+        v_sels = []
+    if victory_mode == 'full':
+        for old_sel, hold_sel, new_sel in SWAP_VICTORY.get(match, []):
+            slot_id = sel_tbl[old_sel]
+            assert slot_id < poses_cur and sel_tbl[hold_sel] < poses_cur
+            im, _, src_info = extract_victory_pose_image(rom, h, gallery[match], new_sel)
+            body = rasterize_pose_to_pfa4(im, match, orig_fight, gallery[match], pal_rgb332)
+            all_bodies[slot_id] = body
+            sel_tbl[new_sel] = slot_id
+            sel_tbl[old_sel] = sel_tbl[hold_sel]
+            added_log.append(dict(kind='victory_swap', selector=new_sel, pose_id=slot_id,
+                                  replaced_selector=old_sel, remapped_to_selector=hold_sel, **src_info))
+    for sel in v_sels:
+        if sel_tbl[sel] < len(all_bodies):
+            continue
+        im, _, src_info = extract_victory_pose_image(rom, h, gallery[match], sel)
+        body = rasterize_pose_to_pfa4(im, match, orig_fight, gallery[match], pal_rgb332)
+        new_id = place_pose(body)
+        sel_tbl[sel] = new_id
+        added_log.append(dict(kind='victory', selector=sel, pose_id=new_id, **src_info))
 
     pf = rebuild_pfa4(orig_fight, all_bodies, sel_tbl)
     cw = rebuild_crowd(pf, match)
     atlas_img, atlas_meta = rebuild_triplet_atlas(pf, cw, match)
     seed_keys = [tuple(v) for v in crowd_seed_spec['matches'].get(str(match), [])]
+    if match in (8, 12) and victory_mode != 'none':
+        seed_keys = []
     seeded_img, seeded_meta = apply_crowd_seeds(atlas_img, atlas_meta, pf, cw, match, seed_keys)
     movies = build_movies_for_match(seeded_img, seeded_meta, orig_cart, base_cart, match, movie_seeds, out=out)
 
@@ -1012,13 +1261,17 @@ def main():
 
     reports = []
     for m in args.matches:
-        try:
-            reports.append(build_match(m, orig_cart, base_cart, rom, headers, gallery, crowd_seed_spec, movie_seeds, out, include_guard=True))
-        except AssertionError as exc:
-            # If a tight fighter (e.g. Sandman M11) overflows with +3 guard poses +2 combat poses,
-            # fall back cleanly to combat poses only so the missing extended punches still fit!
-            print(f"M{m:02d} full guard+combat tight ({exc}); retrying combat-only...", flush=True)
-            reports.append(build_match(m, orig_cart, base_cart, rom, headers, gallery, crowd_seed_spec, movie_seeds, out, include_guard=False))
+        built = None
+        for ig, vm in ((True, 'full'), (True, 'primary'), (True, 'none'), (False, 'none')):
+            try:
+                built = build_match(m, orig_cart, base_cart, rom, headers, gallery, crowd_seed_spec, movie_seeds, out, include_guard=ig, victory_mode=vm)
+                if vm != 'full':
+                    print(f"  (M{m:02d} built with include_guard={ig}, victory_mode={vm})", flush=True)
+                break
+            except AssertionError as exc:
+                print(f"M{m:02d} (guard={ig}, victory={vm}) tight ({exc}); retrying...", flush=True)
+        assert built is not None, f'M{m:02d} failed all fallback modes'
+        reports.append(built)
 
     all_reports = [
         json.loads(p.read_text())

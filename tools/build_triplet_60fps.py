@@ -22,8 +22,18 @@ from pathlib import Path
 from avr_tools import tool
 from freeze_avr_timing import freeze
 from pose_avr_test_cpu import load
-from probe_128k_round_buffers import DIRECTORY, resource
 from build_flow_assets_60fps import finalize_training_v6
+
+SECTOR = 512
+DIRECTORY = 121 * SECTOR
+
+
+def resource(cartridge: bytes, number: int) -> bytes:
+    sector, count = struct.unpack_from('<HH', cartridge, DIRECTORY + 8 + number * 4)
+    assert sector >= 122 and count
+    blob = cartridge[sector * SECTOR:(sector + count) * SECTOR]
+    assert len(blob) == count * SECTOR
+    return blob
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'default/training-runtime'
@@ -170,6 +180,7 @@ def build_program(out: Path, fast_60fps: bool, flow_v6: bool, visual_v8: bool, e
 
     # 5. Gameplay core C units (from default/training-runtime, with v6/v7/v8 overrides staged in out/)
     v6_overrides = {'PunchOutCore.c': ROOT / 'src/PunchOutCore60.c',
+                    'PunchOutGameplayRam.c': ROOT / 'src/PunchOutGameplayRam60.c',
                     'PunchOutRoundFlow.c': ROOT / 'src/PunchOutRoundFlow60.c',
                     'PunchOutRefereeVM.c': ROOT / 'src/PunchOutRefereeVM60.c',
                     'PunchOutMacActionVM.c': ROOT / 'src/PunchOutMacActionVM60.c'} if flow_v6 else {}
@@ -273,7 +284,175 @@ def package_cartridge(out: Path, symbols: dict, flow_v6: bool = False, visual_v8
         assert len(blob) <= 537, f'Result tracks overflow 537 B: {len(vic)}+{len(loss)}={len(blob)}'
         return blob + bytes(537 - len(blob)), 6119, 6119 + len(vic)
 
+    def build_dmc_samples() -> list[tuple[int, bytes]]:
+        """Decode NES DMC $F3=2..7 from assets/punchout.nes PRG ($EC00..$F3B0) to
+        4-bit packed PCM at 1/6 HSYNC (2622.38 Hz, capturing 94%-99% of spectral
+        energy) and place them inside the 3 unused 250B Mac descriptor plane tails
+        (Bank 0 4036..4285, 7774..8023, 11512..11761), preserved by all 42 movies.
+        Uses prebuilt build/v8-assets/audio/dmc-chunks.json when punchout.nes is absent."""
+        nes_path = ROOT / 'assets/punchout.nes'
+        cache_path = V8_ASSETS / 'audio/dmc-chunks.json'
+        if not nes_path.exists():
+            assert cache_path.exists(), f'Missing {nes_path} and prebuilt {cache_path}'
+            return [(int(dst), bytes.fromhex(hx)) for dst, hx in json.loads(cache_path.read_text())]
+        prg = nes_path.read_bytes()[16:16 + 131072]
+        # (nes_addr, rom_bytes, out_samples, bank0_addr)
+        # Samples 2/3/5 are capped at 220 samples (83.9 ms = NES Bank-8 5-frame $4015=15 gate).
+        specs = [
+            (0xECC0, 449, 220, 4036),   # $F3=2 laugh syllable 1 (110 B: 4036..4145)
+            (0xEE80, 385, 220, 7774),   # $F3=3 laugh syllable 2 (110 B: 7774..7883)
+            (0xF000, 321, 204, 7896),   # $F3=4 laugh syllable 3 (102 B: 7896..7997)
+            (0xF140, 385, 220, 11512),  # $F3=5 laugh syllable 4 (110 B: 11512..11621)
+            (0xF2C0, 241, 152, 4146),   # $F3=6 laugh syllable 5 ( 76 B: 4146..4221)
+            (0xEC00, 193, 122, 11634),  # $F3=7 short DMC        ( 61 B: 11634..11694)
+        ]
+        # Verify active Mac poses stop at or before row 3488 (all 3 tails >= 3488 are free)
+        used_mac_rows = max(p['start'] + p['height'] for p in poses)
+        assert used_mac_rows <= 3488, f'Mac rows overlap DMC tails: {used_mac_rows} > 3488'
+        out_chunks = []
+        for nes_addr, rom_len, n_samples, dst in specs:
+            off = 0x1C000 + (nes_addr - 0xC000)
+            lvl = 64
+            raw_s = []
+            for b in prg[off:off + rom_len]:
+                for bit in range(8):
+                    if (b >> bit) & 1:
+                        if lvl <= 125:
+                            lvl += 2
+                    elif lvl >= 2:
+                        lvl -= 2
+                    raw_s.append(lvl)
+            # Match NES 5-frame gate (83.9 ms = 2781 raw DMC samples at 33144 Hz) when capped
+            nat_samples = int(round((len(raw_s) / (1789773.0 / 54.0)) * (28636360.0 / 1820.0 / 6.0)))
+            use_raw = raw_s[:int(round(len(raw_s) * n_samples / nat_samples))] if n_samples < nat_samples else raw_s
+            dec = []
+            for i in range(n_samples):
+                a = i * len(use_raw) // n_samples
+                b = max(a + 1, (i + 1) * len(use_raw) // n_samples)
+                dec.append(sum(use_raw[a:b]) / (b - a))
+            mean = sum(dec) / len(dec)
+            peak = max(1.0, max(abs(v - mean) for v in dec))
+            scale = min(1.0, 26.0 / peak)
+            pcm = [max(-32, min(28, round((v - mean) * scale))) for v in dec]
+            packed = bytes(
+                (min(15, max(0, round((pcm[i] / 4.0) + 8))) << 4)
+                | min(15, max(0, round((pcm[i + 1] / 4.0) + 8)))
+                for i in range(0, n_samples, 2)
+            )
+            assert len(packed) == n_samples // 2
+            out_chunks.append((dst, packed))
+        # Place 15 B of 0x88 (zero silence) at 4222..4236 and 6x4B directory at 4240..4263
+        # inside Plane 0 tail (4036..4285), saving flash PROGMEM table & silence loop.
+        out_chunks.append((4222, bytes([0x88] * 15)))
+        dmc_dir = bytearray()
+        for _, _, n_samples, dst in specs:
+            dmc_dir += struct.pack('<HBB', dst, n_samples // 2, 0)
+        out_chunks.append((4240, bytes(dmc_dir)))
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        cache_json = json.dumps([[dst, chunk.hex()] for dst, chunk in out_chunks], indent=2) + '\n'
+        if not cache_path.exists() or cache_path.read_text() != cache_json:
+            cache_path.write_text(cache_json)
+        return out_chunks
+
+    def build_v8_sfx() -> bytes:
+        """Build NES Bank-8 SFX table (Bank 0 12288..18471, <= 6,184 B so all 42
+        TMI6 movies' >= 18472 payload stays 100% untouched) with:
+        - Authentic NES nonlinear mixer Noise scale (volume*2 = 0..30 matching Pulse,
+          fixing -7.2 dB weak Block/Whoosh/Dodge noise crunch),
+        - Authentic f00 hardware-envelope attack (env=15 on start, fixing muted f00 on
+          11 SFX including F0=8 Mac hit and F1=6/11/12/19/21 opponent attacks/taunts),
+        - Authentic with-music sweep_div=7 phase on combat SFX (F0=3/4/8/19, F1=7),
+        - Nyquist anti-aliasing (step>=32768 muted on F0=3/19, F1=7).
+        Uses prebuilt build/v8-assets/audio/v8-sfx.bin when punchout.nes is absent."""
+        nes_path = ROOT / 'assets/punchout.nes'
+        cache_path = V8_ASSETS / 'audio/v8-sfx.bin'
+        if not nes_path.exists():
+            assert cache_path.exists(), f'Missing {nes_path} and prebuilt {cache_path}'
+            cached = cache_path.read_bytes()
+            assert len(cached) == 6184, f'Unexpected V8 SFX blob size: {len(cached)}'
+            return cached
+        from extract_playable_audio import Memory as AudioMem
+        from mini6502 import CPU as AudioCPU
+        from punchout_apu import Apu, NOISE_RELOAD
+
+        class V8Apu(Apu):
+            def __init__(self, music_sweep=False):
+                super().__init__()
+                if music_sweep:
+                    self.sweep_div = [7, 7]
+
+            def state(self):
+                result = []
+                for ch, off in ((0, 0), (1, 4)):
+                    timer = self.reg[off + 2] | ((self.reg[off + 3] & 7) << 8)
+                    step = min(65535, round(465928 / (timer + 1))) if timer >= 8 else 0
+                    if step >= 32768:
+                        step = 0
+                    env_v = 15 if self.start[ch] else self.env[ch]
+                    volume = (self.reg[off] & 15) if (self.reg[off] & 16) else env_v
+                    result += [step & 255, step >> 8, volume * 2 if self.length[ch] and step else 0,
+                               (32, 64, 128, 192)[self.reg[off] >> 6]]
+                timer = self.reg[10] | ((self.reg[11] & 7) << 8)
+                step = min(65535, round(232964 / (timer + 1))) if timer >= 2 else 0
+                result += [step & 255, step >> 8, int(bool(self.length[2] and self.linear and step))]
+                env_n = 15 if self.start[3] else self.env[3]
+                volume = (self.reg[12] & 15) if (self.reg[12] & 16) else env_n
+                result += [NOISE_RELOAD[self.reg[14] & 15], self.reg[14] >> 7,
+                           volume * 2 if self.length[3] else 0]
+                return bytes(result)
+
+        entries = []
+        for channel, limit in ((0, 24), (1, 21)):
+            for effect in range(1, limit + 1):
+                m = AudioMem()
+                m.apu = V8Apu(music_sweep=(channel == 0 and effect in (3, 4, 8, 19)) or (channel == 1 and effect == 7))
+                cpu = AudioCPU(m)
+                m[0xf0 + channel] = effect
+                states = []
+                for _ in range(255):
+                    cpu.pc = 0x8000
+                    cpu.depth = 0
+                    for _ in range(10000):
+                        if not cpu.step():
+                            break
+                    else:
+                        raise ValueError('SFX driver timeout')
+                    states.append(m.apu.state())
+                    m.apu.finish_field()
+                    if not m[0xf4 + channel]:
+                        break
+                else:
+                    raise ValueError(('SFX did not finish', channel, effect))
+                while len(states) > 1 and not any(states[-1][a] for a in (2, 6, 10, 13)) and not any(states[-2][a] for a in (2, 6, 10, 13)):
+                    states.pop()
+                slot = effect + channel * 24
+                mask = (1 << channel) | sum(1 << ch for ch, amp in enumerate((2, 6, 10, 13)) if ch != channel and any(s[amp] for s in states))
+                assert channel == 0 or not (mask & ~6)
+                stream = bytearray()
+                previous = bytes(14)
+                for st in states:
+                    for ch, (a, b) in enumerate(((0, 4), (4, 8), (8, 11), (11, 14))):
+                        if (mask >> ch) & 1:
+                            stream += bytes((st[j] - previous[j]) & 255 for j in range(a, b))
+                    previous = st
+                entries.append((slot, len(states), mask, bytes(stream)))
+        blob = bytearray(46 * 4)
+        for slot, n_f, mask, st in sorted(entries, key=lambda x: (-len(x[3]), x[0])):
+            at = blob.find(st, 46 * 4)
+            if at < 0:
+                at = len(blob)
+                blob += st
+            struct.pack_into('<HBB', blob, slot * 4, at, n_f, mask)
+        assert len(blob) <= 6184, f'V8 SFX blob overflow: {len(blob)} > 6184'
+        out_sfx = bytes(blob) + bytes(6184 - len(blob))
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        if not cache_path.exists() or cache_path.read_bytes() != out_sfx:
+            cache_path.write_bytes(out_sfx)
+        return out_sfx
+
     result_tracks = build_result_tracks() if flow_v6 else None
+    dmc_chunks = build_dmc_samples() if (flow_v6 and visual_v8) else None
+    v8_sfx = build_v8_sfx() if (flow_v6 and visual_v8) else None
 
     def relocate_mac(raw: bytes, offset: int = 0) -> bytes:
         buf = bytearray(raw)
@@ -286,6 +465,11 @@ def package_cartridge(out: Path, symbols: dict, flow_v6: bool = False, visual_v8
             buf[first + i] = ptr & 255
             buf[first + len(rows) + i] = ptr >> 8
             buf[first + 2 * len(rows) + i] = xval
+        if dmc_chunks is not None:
+            for dst, chunk in dmc_chunks:
+                buf[offset + dst:offset + dst + len(chunk)] = chunk
+        if v8_sfx is not None:
+            buf[offset + 12288:offset + 12288 + len(v8_sfx)] = v8_sfx
         if result_tracks is not None:
             blob, t3_off, t4_off = result_tracks
             abase = offset + 24576

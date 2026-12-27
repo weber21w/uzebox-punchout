@@ -2,7 +2,7 @@
   "match": 2,
   "opponent": "Piston Honda 1",
   "old_poses": 43,
-  "new_poses": 46,
+  "new_poses": 48,
   "include_guard": true,
   "added": [
     {
@@ -22,19 +22,33 @@
       "selector": 197,
       "pose_id": 45,
       "low_pose_id": 37
+    },
+    {
+      "kind": "victory",
+      "selector": 58,
+      "pose_id": 46,
+      "code": 65,
+      "step": 38
+    },
+    {
+      "kind": "victory",
+      "selector": 60,
+      "pose_id": 47,
+      "code": 65,
+      "step": 39
     }
   ],
-  "atlas_free_bytes": 11365,
-  "seeded_free_bytes": 8841,
+  "atlas_free_bytes": 9273,
+  "seeded_free_bytes": 6749,
   "movie_free_bytes": {
     "1": 1536,
     "2": 1537,
     "3": 1537
   },
-  "fight_sha256": "26562b952642cdfa49361a1d8de4ad41bdc00a72adc72f1afbb513d80dc9ee7d",
+  "fight_sha256": "707fb25b6347f1e3e8b76cd74fb0b72b6bc66f8ded117c11a98961a07556ee30",
   "movie_sha256": {
-    "1": "eb3e8b7dc45236ff823ec844f94dc034e8486f0fc27299db6a11443e5a853721",
-    "2": "762c8136b16eb0e4a517621a10f9b6ba1a8a38fa08e5bae7cb517c2a9fd8cc3c",
-    "3": "26478a92a4b5706fae89ff37b94d738729d20fca6061e47b2135b4bab5d1d030"
+    "1": "b4dc39b09bedb442939f8a795edaf10a7f114d8ee76a2bda0dd0dc8bed72b891",
+    "2": "f0489dc9228b9f6281b068420635c07cedd861404d930fda3da5ce0e1e4ab61f",
+    "3": "4ab44af775c5102762c8487f459539c8cb7986875a9b58ed926381561a1999b8"
   }
 }

@@ -42,19 +42,37 @@
       "selector": 196,
       "pose_id": 43,
       "high_pose_id": 33
+    },
+    {
+      "kind": "victory_swap",
+      "selector": 58,
+      "pose_id": 12,
+      "replaced_selector": 34,
+      "remapped_to_selector": 36,
+      "code": 65,
+      "step": 39
+    },
+    {
+      "kind": "victory_swap",
+      "selector": 204,
+      "pose_id": 14,
+      "replaced_selector": 30,
+      "remapped_to_selector": 32,
+      "code": 65,
+      "step": 40
     }
   ],
-  "atlas_free_bytes": 3007,
-  "seeded_free_bytes": 1399,
+  "atlas_free_bytes": 4668,
+  "seeded_free_bytes": 3060,
   "movie_free_bytes": {
-    "1": 1537,
-    "2": 1537,
-    "3": 1537
+    "1": 1538,
+    "2": 1536,
+    "3": 1536
   },
-  "fight_sha256": "86cbc7d44f4f2b3d62ee8540fe12435f698e50f6e14a95461325b8da2878e810",
+  "fight_sha256": "30dffe919d43e9983d63e26354f07668fe648e463d2b2493823041cdfcda69cc",
   "movie_sha256": {
-    "1": "3f39f4f62a08f984442da816aad2c77b0ca425e406d20be60933245bc89dbda9",
-    "2": "f8dba74c1434ba600f9af4356269e95f2057004608eafbc198d1e142e729138a",
-    "3": "90a243227a822df95e3d6df5ca2d29f088f83d8589b19b4417948227ddfbea1d"
+    "1": "64e06214369b9baf941b4cc606e0006697be6f7a966fd01665a5c2ac716f153d",
+    "2": "ab0d931f11a5752e7f59c50b555b00471afb077da49d496d20cd771e7956619e",
+    "3": "2b260892f01a6076f9d83f8b8533b074ddf85a0aad5700cf39f626145de42ee0"
   }
 }

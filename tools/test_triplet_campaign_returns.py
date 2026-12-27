@@ -64,7 +64,17 @@ def main():
                 pal=b''.join(c.read(s['po_palette']+i,128) for i in range(0,768,128))
                 rgb=lambda codes,palette:bytes(palette[ch*256+v] for v in codes for ch in range(3))
                 expected=rgb(frame[1],frame[2])
-                if hud_override is not None:expected=hud_override+expected[16*240:]
+                if hud_override is not None:
+                    buf=bytearray(hud_override+expected[16*240:])
+                    floor_shade=buf[53*240+4]
+                    for y in range(48,53):
+                        ro=y*240;buf[ro:ro+8]=bytes([floor_shade])*8;buf[ro+232:ro+240]=bytes([floor_shade])*8
+                    bar_col=buf[5*240+82]
+                    if bar_col:
+                        for x0,x1 in ((80,128),(136,184)):
+                            for x in range(x0,x1):
+                                if buf[4*240+x]==bar_col and buf[3*240+x]==0:buf[4*240+x]=0
+                    expected=bytes(buf)
                 assert rgb(pixels,pal)==expected,('Native movie RGB differs',frame[0])
             until('po_ui_started',False);assert c.cmd('MEM_SIZE SPIRAM')['size']==131072
             until('po_ui_scene_loaded');c.cmd('SET_INPUT 0 8 8');until('po_ui_scene_loaded');c.cmd('CLEAR_INPUT 0');c.run(4)

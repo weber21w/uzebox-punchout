@@ -2,9 +2,19 @@
   "match": 5,
   "opponent": "Great Tiger",
   "old_poses": 41,
-  "new_poses": 44,
+  "new_poses": 48,
   "include_guard": true,
   "added": [
+    {
+      "kind": "tiger_hi_turban",
+      "selector": 203,
+      "pose_id": 38
+    },
+    {
+      "kind": "tiger_dizzy_base10",
+      "selector": 204,
+      "pose_id": 12
+    },
     {
       "kind": "low_guard",
       "selector": 192,
@@ -22,19 +32,47 @@
       "selector": 196,
       "pose_id": 43,
       "high_pose_id": 31
+    },
+    {
+      "kind": "victory",
+      "selector": 58,
+      "pose_id": 44,
+      "code": 65,
+      "step": 11
+    },
+    {
+      "kind": "victory",
+      "selector": 64,
+      "pose_id": 45,
+      "code": 65,
+      "step": 13
+    },
+    {
+      "kind": "victory",
+      "selector": 74,
+      "pose_id": 46,
+      "code": 65,
+      "step": 12
+    },
+    {
+      "kind": "victory",
+      "selector": 76,
+      "pose_id": 47,
+      "code": 65,
+      "step": 14
     }
   ],
-  "atlas_free_bytes": 19851,
-  "seeded_free_bytes": 19851,
+  "atlas_free_bytes": 16082,
+  "seeded_free_bytes": 16082,
   "movie_free_bytes": {
-    "1": 16472,
-    "2": 16085,
-    "3": 16251
+    "1": 13441,
+    "2": 13054,
+    "3": 13220
   },
-  "fight_sha256": "002d6603644015db9d73f60720d1b305f6d1594cf310c1083e95ad1cdb83520d",
+  "fight_sha256": "e9828662672f7db22548e4245939d39c789e628d79023d3b9d4699e2fb97b253",
   "movie_sha256": {
-    "1": "e8e829e58c09795643eb2e5564ee1fcc5c16d552b15862b2c28b9b9fa1ccaf65",
-    "2": "46bd0baaf81879f94d33c41ba9bc34d13e8350bae47d7bced8fe574577ecccf2",
-    "3": "ec65c3ece2fb3b0fa68cc042b673f36b8efffd342658ed918d66a06583d87b87"
+    "1": "4478f92d54e9e107e0750cfe9635c814550d9030ffa29f33c13d631c64c2334e",
+    "2": "6745b82000974ea9dbb9814ff484c2525f483bc0fcc1ae2e870ea66c82f5362f",
+    "3": "2247be96c181a76a2e25cdcf9cdd66083e11920cc57c4b5ec0c3c671c10dcfae"
   }
 }

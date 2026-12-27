@@ -1,9 +1,9 @@
 {
   "release": "PunchOut 128K 60FPS + Authentic Mac Dodge & Opponent Visual Accuracy (triplet-60fps-v8)",
   "distribution": "dist/128k/PUNCHOUT.UZE",
-  "cartridge_bytes": 17627648,
-  "cartridge_sha256": "97b897cf1a75933fb333002d8b22f63e431942beb00ae2bac7618a3d48e7ea32",
-  "repro_build_sha256": "97b897cf1a75933fb333002d8b22f63e431942beb00ae2bac7618a3d48e7ea32",
+  "cartridge_bytes": 17497600,
+  "cartridge_sha256": "c1943b042ea08cf3fa221b3913e8a2f82604219e281425fc6868c44f0411fe15",
+  "repro_build_sha256": "c1943b042ea08cf3fa221b3913e8a2f82604219e281425fc6868c44f0411fe15",
   "repro_identical": true,
   "prior_v7_backup": "build/triplet-60fps-v7/PUNCHOUT.UZE",
   "prior_v7_sha256": "11afcfe8cf59046398c234b830ae3a80050114312ff87edd6b549004b1bb907d",
@@ -13,23 +13,23 @@
   "prior_v5_sha256": "386ee5fe6da0e9f5b6edeea1279d409f63fa234c3a36a32bfd1cee94a72a4a4f",
   "rollback_backup": "build/triplet-60fps-baseline/dist-128k-dec09-PUNCHOUT.UZE",
   "rollback_sha256": "d3584c9497e66482d4c140782105e3934d1fcbde7243d0d9edf92bd9210de4ea",
-  "program_sha256": "15f03bb98d3794710196c8bbcad6e747432e832a16e3fec353493eb83bbf4622",
-  "elf_sha256": "f7df7b0bc5fc7c82538fd130654954148b94e2ff7f7d37bc15887fcb3d9e9443",
+  "program_sha256": "73e271f15d6a33093f23f3d17041d532c55b428eb13c355499e02b41f50de569",
+  "elf_sha256": "a81c53e0783246ffbca986c22b7d328452d6733aafe07cb1e6e7f3243573d4ec",
   "specs": {
     "resolution": "240x192",
     "spiram_banks": 2,
     "spiram_bytes": 131072,
-    "flash_bytes": 61400,
+    "flash_bytes": 61392,
     "flash_budget": 61440,
-    "flash_free": 40,
+    "flash_free": 48,
     "eeprom_linked": false,
     "single_padded_uze": true,
     "packrom_dependency": true,
     "runtime_sd_sidecars": false,
-    "ui_bytes": 89,
-    "heap_start": 4094,
-    "ram_before_stack": 258,
-    "min_stack_free_stress": 105
+    "ui_bytes": 97,
+    "heap_start": 4102,
+    "ram_before_stack": 250,
+    "min_stack_free_stress": 93
   },
   "visual_v8_changes": {
     "mac_lateral_dodge": {
@@ -39,14 +39,15 @@
         "108": "dodge-left-mid",
         "109": "dodge-left-peak",
         "110": "dodge-right-peak",
-        "111": "dodge-right-recover"
+        "111": "dodge-right-recover",
+        "112": "mario-ko"
       },
-      "mac_rows_total": 1170,
-      "mac_rows_added": 37,
-      "mac_drawing_bytes": 19344,
-      "bank0_descriptor_rows_used": 3475,
+      "mac_rows_total": 1182,
+      "mac_rows_added": 49,
+      "mac_drawing_bytes": 19486,
+      "bank0_descriptor_rows_used": 3488,
       "bank0_descriptor_rows_capacity": 3738,
-      "referee_footer_runtime_reconstruct": "po_mac 55..78 stored as 66 rows + runtime append of pose 33 22-row Mac-at-rear tail = 88 rows"
+      "referee_footer_runtime_reconstruct": "po_mac 55..78 stored as 66 rows + runtime append of pose 33 22-row Mac-at-rear tail = 88 rows; po_mac 112 stored as 79 rows (13-row KO! bubble + 66-row Mario, Mac hidden)"
     },
     "opponent_combat_and_guard_updates": {
       "combat_poses_restored": 17,
@@ -132,14 +133,18 @@
         },
         "8": {
           "opponent": "Soda Popinski",
-          "poses": "40->46",
+          "poses": "40->48",
           "combat_added": [
             62,
             72,
             208
           ],
+          "victory_added": [
+            58,
+            204
+          ],
           "dual_guard": true,
-          "note": "All 3 missing attack poses plus full dual LOW/HIGH guard unlocked via lossless while-loop overlap chain packing (seeded_free=2,963 B, SLOW-SD R1 late=0)."
+          "note": "All 3 missing attack poses, full dual LOW/HIGH guard, and full 2-frame [58, 204] victory laugh unlocked via lossless while-loop overlap chain packing with seed_keys=[] and tm_batch=32 (seeded_free=2,944 B, SLOW-SD R1 late=0, stress-slow gaps=0, po_missed=1)."
         },
         "9": {
           "opponent": "Bald Bull 2",
@@ -167,19 +172,31 @@
             24,
             60
           ],
+          "victory_added": [
+            58,
+            204
+          ],
+          "victory_swapped_out": [
+            34,
+            30
+          ],
           "dual_guard": true,
-          "note": "Replaces brief passing hook poses a1=24 (code 21) and a1=60 (code 28)\u2014used nowhere else in Sandman's scripts\u2014with held extended hook follow-throughs a1=26 and a1=62, remapping sel[24]=sel[22] and sel[60]=sel[64] so the crouch windup telegraph holds unchanged up to contact; lossless while-loop overlap chain packing frees ~1.7 KB in Bank-0 descriptors, preserving full dual LOW/HIGH guard and all 5 static crowd seeds (seeded_free=1,399 B, po_missed=0)."
+          "note": "Replaces brief passing hook poses a1=24/60 (remapped to 22/64) with held extended hooks a1=26/62, and replaces 2-frame (33ms) code 17/18 head-counter-stun poses 34/30 (remapped to 36/32) with full 2-frame [58, 204] crouching victory laugh in slots 12/14; preserves full dual LOW/HIGH guard and all 5 static crowd seeds (seeded_free=3,060 B, SLOW-SD R1 late=0, po_missed=0)."
         },
         "12": {
           "opponent": "Super Macho Man",
-          "poses": "39->45",
+          "poses": "39->47",
           "combat_added": [
             80,
             88,
             90
           ],
+          "victory_added": [
+            58,
+            204
+          ],
           "dual_guard": true,
-          "note": "All 3 missing attack poses plus full dual LOW/HIGH guard unlocked via lossless while-loop overlap chain packing (seeded_free=1,282 B, SLOW-SD R1 late=0)."
+          "note": "All 3 missing attack poses, full dual LOW/HIGH guard, and full [58, 204] pec-flex victory dance unlocked via lossless while-loop overlap chain packing with seed_keys=[] and tm_batch=32; R1 entrance captures all 40 rapid 60 FPS (2-3f) pec-vibration toggles (210 commits, SLOW-SD R1 late=0, 0 stress raster gaps)."
         },
         "13": {
           "opponent": "Mike Tyson",
@@ -229,34 +246,37 @@
   },
   "sources_sha256": {
     "src/TripletFast60.s": "a640dbb3f6324f22521fdd7d0e23e73279cd8c2483fef155958736cc18899333",
-    "src/TripletPrepare60.inc": "83631ad000ae060e7a06b6838dc5eee916e538dd5011915c8e4be4e288561416",
+    "src/TripletPrepare60.inc": "8d638553465d43a47b36bdb63b6b99eaee5fae11244fd969cfb246326101a6bd",
     "src/TripletCrowd60.inc": "d258bbee8e7530e5252d3daed5926682e352d00d00ce06e572b4dc17da9413fe",
-    "src/TripletMovieFightLoad.inc": "d1e6f3bfa0a6c2f8b4e8e5ae2bbc2fd1c0c85070f5cebe47213fda7a97b3a2c8",
-    "src/TrainingRow60.s": "7adc915bbf576c714aafe797204a4d0a378d003b0eac4c4563a04119e6c0ef91",
+    "src/TripletMovieFightLoad.inc": "7af9b2cc0fe03e19d38b6ffcd99f640dd7de3058ef9e6ec6fb98cec9302a4fde",
+    "src/TripletMovieDecode.inc": "200a7c8d452765dd99619a97a2ed59eccff5af3ac5a8f6e15d7d89a71a7e5b7f",
+    "src/TrainingRow60.s": "40f4b6cf8236237bff2f3dd64dcde1ac8b7b0ced9400f89a2c8dee22aeed4a34",
     "kernel/uzeboxVideoEngineCore.s": "85dbb479fd2fed8714e7d635d664e2b908eab50872bb22ecf1c8d31be4cb74f2",
-    "src/TripletMovieUi.inc": "82b20f1d7a77e095bf5b30128b8ca968d8c18af53a881d40dd2f740e9d18bcda",
-    "src/Playable60.c": "56dfd5a1b7b65166494e1f214c79ec835a77a4a41a6c8e221bf22460c0fc21fe",
+    "src/TripletMovieUi.inc": "4432862cf1ebac451c7e984496950a6badc998feda3ccfa190971f9dc2b10ab1",
+    "src/Playable60.c": "599762c52464188055f05e55cd80c67d5f50a69c1fcdd48ed56d87e0dd8bce8b",
+    "src/PlayableAudio.h": "52a68ed7363362b260af49387c2624b421f459376e46353f40b92a50f5ecbd2b",
+    "src/PlayableAudio60.c": "29296ba05c66562d188351d3ed238ef63cb00db8265fc925553d5bc1463bab86",
+    "src/2a03_inline60.s": "5493f97d1b7ea783319ce2e9c2056668f23f32731a67721b2cf63a64ba714bf3",
     "src/PlayableStorage60.h": "d0d644a620ae64a790b152501d3e882d4ea4615d88a3c914013acc811f756bed",
     "src/PlayableStorage60.c": "be9711f17f97461ee3e15dfd608a36bbe146c6e18c9add5a9c5f679c55f84fb7",
-    "src/PunchOutCore60.c": "757ed2bc700f6d0f5260475bd07673ca070015e59ccf3f7831dba0f901f6ef0b",
-    "src/PunchOutRoundFlow60.c": "63a959c554870d7b95a0fa5c8e8944fb51c9b297790a5fff4b8f167a1ca3013a",
-    "src/PunchOutRefereeVM60.c": "c124b02f33deceb6ddff673c91d9ffec4f5296d0b3b4795b5472dd43c1599e06",
+    "src/PunchOutCore60.c": "6f51c3c71c142e733c28ba4535fdab62a57fadfd3fbdb8bae4b71f0452fbc7a1",
+    "src/PunchOutRoundFlow60.c": "5d9f978ffbe7612f21af4126eb5d7305f9cdaf3db59b2c9e51ce4f396763cf47",
+    "src/PunchOutRefereeVM60.c": "1b596d71c0b63380097feca7613d7e4da45ca428f0cdde47518c28c4354b8d1f",
     "src/PunchOutMacActionVM60.c": "c9634991259cc3ecb47b26ea5925b38adcfa144a2863d4e606c50e6b74995fc8",
-    "tools/build_v8_mac_assets.py": "3481e615b0b5c1c904d1c3c4082ff4962fc0341d9cbcc499b3aff5791a797b8b",
-    "tools/build_v8_opponent_assets.py": "da2e0b5db3d37c43e7f644130c528601aec904b6714b84fbb0f4028e6ff5e028",
+    "src/PlayableMode60/videoMode.s": "c90e119b853777a0f999cdb27280e4bab5157d6220af14ccfbd28adac7d1b791",
+    "src/PlayableMode60/packed_pixels.inc": "cdc147437fca5b75cdbf2bd059e50d7502c8fe5783df957d03dc60ba38de3d88",
+    "tools/build_v8_mac_assets.py": "8bcc6690baef7fd6e8d2425cd9665586b274b4adfcc2797aadb81afc1e7a5506",
+    "tools/build_v8_opponent_assets.py": "fc0f334b996073c1e2e2d43e1c2d9858c7489e57f8dfbae11922c5e364510b64",
     "tools/build_v8_opening_scene.py": "714dacb7fc1fecc689fd44115d144106e3dd3163e09c16b2554a2a5ec4b7517f",
     "tools/build_v8_title_scene.py": "98878ca120fa239a76feb420436248474949a3ecaa5ad6c30bfc533cb94426e5",
-    "tools/build_flow_assets_60fps.py": "91aa78675cec6f0e13322e30c187f68afe95c8191fbf7c0bfc87f2fe1a662ac2",
-    "tools/build_triplet_60fps.py": "ce39071866d68c1abb44631b49815b022f73550e90f4518c6e22f8899eb8fce0",
+    "tools/build_v8_entrance_frames.py": "e0d5222247fa98bbb8bd1a204e0c60202249a52fab0bb0ad8f172f3754b50f7d",
+    "tools/build_flow_assets_60fps.py": "7cfaf4d9f1797e8166fa6bfc0e6de2ace3ecfe442f92d79ea727aa49f7f27b6d",
+    "tools/build_triplet_60fps.py": "bffdc9545995d732e0570a47b0682dfb154223cd260516ce2b263cb8762ae3cd",
     "tools/test_visual_v8_accuracy.py": "6bfd71fe893f2a41e856ef550a2b0b9702f7d33e6dab20ef86da8118950e64dc",
-    "tools/test_flow_v6_accuracy.py": "f7f733305049549f8f24629e73b0cd6dcaf5a8445316991627e3bd7ee12549a3",
+    "tools/test_flow_v6_accuracy.py": "a5fdbf0d00482b8ced254295253bc256c2f8c0e7b39f5fbcc42adbb926b19209",
     "tools/test_tas_v7_cartridge.py": "6d395353b3026ab77ca611cba74cb45610d57752666dfb4b2e0560a1ef48598f",
     "tools/test_triplet_60fps_stress.py": "a046cb19c2ed941fa98be3dd85242ff2198d84d9a19de0be688a497e6a857396",
-    "src/PlayableMode60/videoMode.s": "fe141cddd2903b6dda810e211826e353c07e1159780b3630589b54d066ab45d6",
-    "src/PlayableMode60/packed_pixels.inc": "cdc147437fca5b75cdbf2bd059e50d7502c8fe5783df957d03dc60ba38de3d88",
-    "src/2a03_inline60.s": "77c2f681c32e580c34c7681a51104adb5b0faec45b9458a4d5adde49747a49fa",
-    "src/PlayableAudio60.c": "07414ac4142b9c084b110cb93679c1360e4d5f35a5df32a705b7e2c1e1822d13",
-    "tools/build_v8_entrance_frames.py": "94cb377f1c693b8accea0691894a0b1051c4671ee95f195d2becd8646adea678",
+    "tools/test_triplet_campaign.py": "245790464f2c143b0dc38986472ea279873bca686b58fdd033350f6ef3a78dda",
     "tools/triplet_movie.py": "f5ded47c1b5116c585cd1b31123a8f19b2dac69cb9c4be0c9318087c4aa9b2c7",
     "tools/triplet_movie_dynamic.py": "0c66bbffe91ccb060be6cc8b9d52093dd31470296dad8de2321ea87afed53510"
   },
@@ -311,14 +331,14 @@
         "reached_fight_over": true,
         "gaps": 0,
         "active_combat_gaps": 0,
-        "max_missed": 0
+        "max_missed": 1
       },
       "m01_von_kaiser_bizhawk_tas": {
         "ticks_matched_1to1": 1631,
         "first_diffs": {},
         "kd1_tick": 404,
         "active_combat_gaps": 0,
-        "kd_fall_gaps": 3
+        "kd_fall_gaps": 2
       },
       "bald_bull_2_03cb9_immunity_and_0hp_star_ko": {
         "passed": true,
@@ -364,12 +384,58 @@
     },
     "stress_14_fighters_slow_sd": {
       "passed": true,
-      "frames": 13669,
+      "frames": 14112,
       "total_gaps": 0,
       "max_delta": 1,
-      "total_po_missed": 5,
-      "min_stack_free": 105,
+      "total_po_missed": 13,
+      "min_stack_free": 93,
       "report": "build/triplet-60fps-v8/stress-slow/stress_report.json"
+    },
+    "v8_sfx_bruises_biking_and_wcol_live": {
+      "passed": true,
+      "hardware_wcol_all_5_modes": 0,
+      "scanlines_1820_all_5_modes": true,
+      "training_22_tears": "0/60",
+      "training_23_tears": "0/48",
+      "training_sky_monotonic_1px_per_8f": true,
+      "m02_r2_bruise_diff_px": {"mac_left": 600, "honda_right": 1260},
+      "m03_r3_bruise_diff_px": {"mac_left": 1650, "flamenco_right": 1290},
+      "v8_sfx_spi_intact_after_m00_movie": true,
+      "f0_3_opp_hit_steps": [408, 466, 610, 798, 1042, 1362, 1785, 2341],
+      "f0_4_enemy_block_frames": 3,
+      "f0_4_enemy_block_amps": {"p1": 20, "noise": 20},
+      "f0_6_windup_max_noise": 30,
+      "f0_23_duck_triggered": true
+    },
+    "dpcm_laughs_and_macho_flex_live": {
+      "passed": true,
+      "m06_bald_bull_1": {
+        "poses": {"58": 41, "204": 42},
+        "dmc_seen": [2, 3, 4, 5, 6],
+        "reload": [6],
+        "pcm_peak": 24,
+        "bad_scanlines": 0
+      },
+      "m08_soda_popinski": {
+        "poses": {"58": 46, "204": 47},
+        "dmc_seen": [2, 3, 4, 5, 6],
+        "reload": [6],
+        "pcm_peak": 24,
+        "bad_scanlines": 0
+      },
+      "m11_mr_sandman": {
+        "poses": {"58": 12, "204": 14},
+        "dmc_seen": [2, 3, 4, 5, 6],
+        "reload": [6],
+        "pcm_peak": 24,
+        "bad_scanlines": 0
+      },
+      "m12_super_macho_man_r1_intro": {
+        "total_commits": 210,
+        "rapid_flex_commits_205_300": 48,
+        "dt_frames": [2, 3],
+        "late": 0
+      }
     },
     "promoted_dist_smoke_slow_sd": {
       "passed": true,
@@ -450,7 +516,7 @@
     },
     "mac_rows": {
       "passed": true,
-      "rows": 1170,
+      "rows": 1182,
       "row_cycles": 77,
       "pixels_exact": true,
       "write_guards_verified": true,
@@ -486,6 +552,22 @@
     "crowd_fade_no_stripes": "Moved 320B fade inverse map to dead po_triplet_crowd_hash (0x0400..0x053F) and deleted fade_swap() so live po_ring_lookup HUD/crowd palettes (0x0B40..0x0C77) are never corrupted during fade_out()",
     "honda_star_no_mirroring": "Cleared baked-left-only 1-sprite star-overlay selectors 0xC8/0xCA to 255 on Piston Honda 1 (M02) and Piston Honda 2 (M07), matching Bank 3/4/5 peers",
     "between_round_typing_and_sfx": "All 28 corner scenes (53..80) replay NES $A88A Doc multi-page typewriter ($0A 2A03 SFX) -> 32f pause -> Opponent taunt typewriter ($0B 2A03 SFX) -> 65529 loop-point opcode into portrait animation loop (47,104..59,904 B, max 156/256 triplets)",
-    "knockdown_getup_music_crowd_sfx_sync": "Matched NES Bank $0B ($9C50..$9FB0) knockdown/getup timing: fight music stays on until +56 (opp KD -> Track 1) / +77 (Mac KD -> Track 2) and restarts immediately at $9D30 FIGHT! (hold_frames==254: +477/+263) with SFX #13 + Mario pose 68; crowd cheer added on Mac KD (+60) and cut at $9EFA (+22f after FIGHT!) on both getups; removed spurious frame-0 dual whistle and added Mac SFX #2 (+11) & SFX #1 (+76); synced Mac/Opp referee walk-in, GET UP! flash (+190), count beeps/poses (1..10 capped), and shared 46-frame $9D16 walk-in"
+    "knockdown_getup_music_crowd_sfx_sync": "Matched NES Bank $0B ($9C50..$9FB0) knockdown/getup timing: fight music stays on until +56 (opp KD -> Track 1) / +77 (Mac KD -> Track 2) and restarts immediately at $9D30 FIGHT! (hold_frames==254: +477/+263) with SFX #13 + Mario pose 68; crowd cheer added on Mac KD (+60) and cut at $9EFA (+22f after FIGHT!) on both getups; removed spurious frame-0 dual whistle and added Mac SFX #2 (+11) & SFX #1 (+76); synced Mac/Opp referee walk-in, GET UP! flash (+190), count beeps/poses (1..10 capped), and shared 46-frame $9D16 walk-in",
+    "noise_channel_crowd_pcm_and_opp_punch_sfx": "Fixed PlayableAudio60.c publish() AVR ASM (wrote ApuNoiseReload8/Mode/Amp cleanly) and core.sound_id mapping (0x48->128 stop whoosh, 0x49->3 opp punch hit) + Star Punch swing #5 at mt==44",
+    "getup_hud_occlusion_clamp": "Visual-only opp_top clamp in TripletPrepare60.inc keeps opponent top opaque row >= 48 below HUD (0 gameplay/TAS/RNG impact); audited Glass Joe across all 42 poses and 251 live KD/getup frames (0 interior transparent rows)",
+    "seamless_entrance_handoff": "Fixed .Lmovie pixel-239 width (1437->1440 clocks), stripped bottom 5 rows of turnbuckle posts (y=48..52) across all 42 entrance movies using live floor shade, aligned HUD health-bar row 4, and moved movie_clock() before triplet_fight_picture() (0:01->0:00 glitch removed)",
+    "bicycle_1px_smooth_skyline": "Cycle-exact .Lscene_row split at row 78 (po_scene_split) in videoMode.s + 3 pre-shifted 1-px sky phases in TrainingRow60.s & build_flow_assets_60fps.py: exact NES 1 px / 8 frames (7.50 px/s) on both Res 22 & Res 23 at locked [4,4,...] 15.0 Hz, 1820-cycle scanlines, 0 SD reads",
+    "flamenco1_uniform_gloves": "Unified M03 Don Flamenco 1 split blue glove palette (236->227) across all poses, freeing ~3 KiB in Bank 1",
+    "clean_end_of_round_and_r23_audio": "Silenced music during BETWEEN_ROUNDS (track=255) and re-captured all 28 Round 2/3 entrance movies with Bank 8 audio RAM zeroed (0 leftover R1 fight notes before R2/R3 bell)",
+    "nes_accurate_decision_scoring": "Matched NES Bank $07 scoring (+10 normal hit, +500 star punch, +100 star award, +1000 opponent KD including trade KD) in PunchOutCore60.c & PunchOutGameplayRam60.c",
+    "great_tiger_magic_legs_and_guard": "Rebuilt M05 a1=128 (pose 30) on high-guard base=8, added a1=203 (base=8 + ov=202, hi-guard redirect from 202) for 0.0% leg/glove flicker on pre-Magic flashes, and rebuilt post-Magic dizzy a1=204 (pose 12) on tucked-leg base=10",
+    "mac_countout_ko_and_opponent_victory": "Mac count-out enters VICTORY (winner=OPPONENT): Mario 10 bubble (20f) -> Mac-layer slot 112 Mario KO! ($F0=14) at age=45 (opponent layer 100% untouched, zero waist/leg/foot clipping on all 14 fighters) -> $BB=255 at age=46 -> $F0=21 at age=71 -> Loss screen at age=373; authentic NES opponent victory animations verified across all 14/14 fighters (M00-M13), including full 2-frame [58, 204] laughs/flexes on M08 Soda Popinski (40->48, seed_keys=[], tm_batch=32), M11 Mr. Sandman (41->44, 34->36 & 30->32 swap preserving all 5 static crowd seeds, po_missed=0), and M12 Super Macho Man (39->47, seed_keys=[], tm_batch=32), all with SLOW-SD R1 late=0",
+    "corner_select_typing_sync": "Added po_corner_loop set at opcode 65529 in Playable60.c: pressing/holding SELECT during between-round corner scenes (53..80) arms Doc's heal ($03D8=0x81) immediately while keeping Doc/opponent typewriter text at 1x speed synced to 2A03 $0A/$0B SFX, then speeds up the steady-state portrait loop 3x once typing completes",
+    "nes_dpcm_laughs_f3_2_to_7": "Decoded NES DMC laughs $F3=2..7 from assets/punchout.nes PRG $EC00..$F3B0 (exact NES Bank 8 5-frame $4015=15 gate on 2/3/5, natural length on 4/6/7) at 1/6 HSYNC (2,622 Hz, 94%-99% spectral energy), packed with 6x4B directory and 15B 0x88 silence in the 3 unused 250B Bank-0 Mac descriptor plane tails (4036..4285, 7774..8023, 11512..11761); exact 0-cycle po_pcm_reload mixer in 2a03_inline60.s + NES Bank 8 $8025 14-frame 2->3->4->5->6 chaining + 7 + 0x80 stop in PlayableAudio60.c/Playable60.c (0 bad scanlines, verified live on M06/M08/M11)",
+    "macho_man_60fps_intro_pec_vibration": "Captured every 2-3 frame (12 Hz) a1=58<->204 rapid pec-vibration toggle during M12 Super Macho Man R1 entrance (t=214..302 & 670..758) into m12-r1.hud.bin (peak_pair=122/256) with tm_batch=32, fifo_bytes=2048, seed_slack=256: all 210/210 commits (including 48 rapid flex commits in t=205..300) hit late=0 on SLOW SD",
+    "v8_combat_sfx_overhaul": "Built NES Bank-8 SFX table in build_triplet_60fps.py (5,985/6,184 B in Bank-0 12288..18471, leaving all 42 movies' >=18472 payload untouched): scaled Noise to volume*2 (0..30, fixing -7.2 dB weak Block/Whoosh/Dodge), restored f00 hardware-envelope attack (env=15 on start across 11 SFX including F0=8, F0=23, and F1=6/8/11/12/13/19/21), pre-conditioned fight-music sweep_div=7 on F0=3/4/8/19 & F1=7 (bass sweep 408->466->610->798), muted step>=32768 Nyquist wrap-around; removed duplicate contact-frame F0=4 in PunchOutCore60.c, added ApplyOpponentHitFx() on fatal block, and unified Mac action-start SFX (F0=6/17/22/23) via 10B PROGMEM po_mac_fx in Playable60.c with core.sound_id applied last",
+    "between_round_knockdown_bruises": "Decoded exact NES Bank 13 $A85E/$BBC3/$BD20 knockdown bruise patches into all 28 corner scenes (53..80, header bytes 272..275, 0 extra SPI RAM/SD sectors, 0 portrait animation overlap across all 14 fighters): mac_knockdowns>=1 applies Mac 1 black eye (R2, $04) or 2 black eyes (R3, $34); opponent_knockdowns>=2 applies each fighter's authentic bruised portrait via result_patch(0/1) in show_scene()",
+    "biking_3buffer_tearfree_skyline": "Upgraded finalize_training_v6() in build_flow_assets_60fps.py to 3 Bank-1 sky buffers (0, 6240, 0x8000; cur_sky=cyc%3, off_sky=(cyc+1)%3), eliminating live sky-buffer overwrites on even jobs (22/36 -> 0/60 tear frames on Res 22, 0/48 on Res 23, exact monotonic +1 px every 8 frames)",
+    "atmega644_spi_wcol_free_video_mode": "Raised all OUT SPDR -> OUT SPDR gaps in src/PlayableMode60/videoMode.s to >=17 gap cycles (18 clocks write-to-write) using shared 17-cycle .Lw17_top helper with exact 0-cycle scanline compensation (0 WCOL across Title/Fight/Corner/Movie/Training, exact 1820-cycle scanlines, eliminates top-edge scene seek speckles and entrance movie WCOLs)"
   }
 }

@@ -269,10 +269,11 @@ static u8 HandleMacCount(PO_RoundFlow *rf, u8 *ram, u16 ram_size, u8 input_press
 	rf->timer = 34;
 	if(rf->count>=10)
 	{
-		rf->phase = PO_ROUND_FLOW_PHASE_FIGHT_OVER;
+		if(rf->referee_vm.decision_score_hi<10)ram[0xF0]=16;
+		rf->phase = PO_ROUND_FLOW_PHASE_VICTORY;
 		rf->winner = PO_ROUND_FLOW_WIN_OPPONENT;
-		rf->last_result = PO_ROUND_FLOW_RESULT_MAC_KO;
-		return rf->last_result;
+		rf->hold_frames = rf->timer = 0;
+		return PO_ROUND_FLOW_RESULT_NONE;
 	}
 
 	return PO_ROUND_FLOW_RESULT_NONE;
@@ -349,12 +350,14 @@ u8 PO_RoundFlow_Frame(PO_RoundFlow *rf, u8 *ram, u16 ram_size, u8 input_now, u8 
     if(rf->phase==PO_ROUND_FLOW_PHASE_VICTORY){
         if(!++rf->hold_frames)++rf->timer;
         u16 age=((u16)rf->timer<<8)|rf->hold_frames;
+        u8 opp_win=rf->winner==PO_ROUND_FLOW_WIN_OPPONENT;
         u8 counted_out=rf->count==10;
-        if(age==(counted_out?70:45))RamWrite8(ram,ram_size,0xF0,counted_out?14:15);
-        if(age==(counted_out?134:109))RamWrite8(ram,ram_size,0xF0,21);
-        if(age>=(counted_out?477:506)){
+        if(age==(opp_win?45:counted_out?70:45))RamWrite8(ram,ram_size,0xF0,counted_out?14:15);
+        if(opp_win && age==46)RamWrite8(ram,ram_size,0xBB,255);
+        if(age==(opp_win?71:counted_out?134:109))RamWrite8(ram,ram_size,0xF0,21);
+        if(age>=(opp_win?373:counted_out?477:506)){
             rf->phase=PO_ROUND_FLOW_PHASE_FIGHT_OVER;
-            return rf->last_result=PO_ROUND_FLOW_RESULT_OPPONENT_TKO;
+            return rf->last_result=opp_win?PO_ROUND_FLOW_RESULT_MAC_KO:PO_ROUND_FLOW_RESULT_OPPONENT_TKO;
         }
         return PO_ROUND_FLOW_RESULT_NONE;
     }

@@ -11,6 +11,6 @@ void PO_AudioResume(void);
 
 void PO_AudioEffect(uint8_t channel,uint8_t effect);
 
-extern volatile uint8_t po_audio_crowd;
+extern volatile uint8_t po_audio_crowd,po_audio_dmc;
 
 void PO_AudioRelocate(uint32_t address);

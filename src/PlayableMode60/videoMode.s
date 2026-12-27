@@ -42,6 +42,12 @@ sub_video_realtime:
  dec r16
  brne .Lblank
  jmp .Lend
+.Lw17_top:
+ ldi r19,3
+1: dec r19
+ brne 1b
+ nop
+ ret
 .Lactive:
  lds r20,po_scene
  tst r20
@@ -64,7 +70,7 @@ sub_video_realtime:
  dec r19
  brne .Lclear_lines
  .set .Lcrowd_shadow_index,0
- WAIT r19,229
+ WAIT r19,227
  clr r3
  WAIT r19,3
  ldi r20,32
@@ -87,7 +93,7 @@ sub_video_realtime:
  cbi _SFR_IO_ADDR(PORTA),4
  ldi r20,3
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,15
+ WAIT r19,16
  ldi r20,1
  out _SFR_IO_ADDR(SPDR),r20
  WAIT r19,16
@@ -96,7 +102,7 @@ sub_video_realtime:
  WAIT r19,16
  lds r20,po_ring_base
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,16
+ rcall .Lw17_top
  out _SFR_IO_ADDR(SPDR),r18
  WAIT r19,16
 /* One hidden, fixed-duration scanline seeds the first body row before
@@ -111,14 +117,14 @@ sub_video_realtime:
  cbi _SFR_IO_ADDR(PORTA),4
  ldi r20,3
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,15
+ WAIT r19,16
  ldi r20,1
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,15
+ rcall .Lw17_top
  out _SFR_IO_ADDR(SPDR),r25
- WAIT r19,15
+ rcall .Lw17_top
  out _SFR_IO_ADDR(SPDR),r24
- WAIT r19,15
+ rcall .Lw17_top
  out _SFR_IO_ADDR(SPDR),r18
  WAIT r19,16
  in r24,_SFR_IO_ADDR(SPDR)
@@ -135,18 +141,18 @@ sub_video_realtime:
  cbi _SFR_IO_ADDR(PORTA),4
  ldi r20,3
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,15
+ rcall .Lw17_top
  out _SFR_IO_ADDR(SPDR),r23
  andi r22,127
  subi r22,-16
  movw XL,r12
  add XL,r22
  adc XH,r3
- WAIT r19,10
+ WAIT r19,12
  out _SFR_IO_ADDR(SPDR),r25
- WAIT r19,15
+ rcall .Lw17_top
  out _SFR_IO_ADDR(SPDR),r24
- WAIT r19,15
+ rcall .Lw17_top
  out _SFR_IO_ADDR(SPDR),r18
  WAIT r19,16
  ldi r17,21
@@ -173,16 +179,16 @@ sub_video_realtime:
  cbi _SFR_IO_ADDR(PORTA),4
  ldi r20,3
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,15
+ WAIT r19,16
  ldi r20,1
  out _SFR_IO_ADDR(SPDR),r20
  WAIT r19,15
  mov r20,r15
  subi r20,lo8(-0)
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,15
+ rcall .Lw17_top
  out _SFR_IO_ADDR(SPDR),r14
- WAIT r19,15
+ rcall .Lw17_top
  out _SFR_IO_ADDR(SPDR),r18
  WAIT r19,16
  in r20,_SFR_IO_ADDR(SPDR)
@@ -199,16 +205,16 @@ sub_video_realtime:
  cbi _SFR_IO_ADDR(PORTA),4
  ldi r20,3
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,15
+ WAIT r19,16
  ldi r20,1
  out _SFR_IO_ADDR(SPDR),r20
  WAIT r19,15
  mov r20,r15
  subi r20,lo8(-2)
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,15
+ rcall .Lw17_top
  out _SFR_IO_ADDR(SPDR),r14
- WAIT r19,15
+ rcall .Lw17_top
  out _SFR_IO_ADDR(SPDR),r18
  WAIT r19,16
  in r20,_SFR_IO_ADDR(SPDR)
@@ -226,7 +232,7 @@ sub_video_realtime:
  cbi _SFR_IO_ADDR(PORTA),4
  ldi r20,3
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,15
+ WAIT r19,16
  ldi r20,1
  out _SFR_IO_ADDR(SPDR),r20
  WAIT r19,16
@@ -235,9 +241,9 @@ sub_video_realtime:
  WAIT r19,16
  lds r20,po_ring_base
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,16
+ rcall .Lw17_top
  out _SFR_IO_ADDR(SPDR),r18
- WAIT r19,357
+ WAIT r19,330
 /* Full-color crowd triplets without a third permanent SRAM page.
  * Input codes 64..255 reserve the low SRAM addresses for other state.
  * The host encoder applies the bias, preserving the SPI deadline. Each output pixel
@@ -286,16 +292,16 @@ po_top_pixels_done:
  cbi _SFR_IO_ADDR(PORTA),4
  ldi r20,3
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,15
+ WAIT r19,16
  ldi r20,1
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,14
+ WAIT r19,15
  lds r20,po_crowd_front+1
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,14
+ WAIT r19,15
  lds r20,po_crowd_front
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,10
+ WAIT r19,7
  call hsync_pulse
  ldi r18,255
  out _SFR_IO_ADDR(SPDR),r18
@@ -373,30 +379,34 @@ po_top_pixels_done:
  * The mixer does not access SPI on scene lines. Keep the next byte pending
  * across HSYNC; this avoids restarting the read on every row. */
 .Lscene:
- WAIT r19,1235
+ WAIT r19,1231
  lds r2,po_scene_palette
  lds r12,po_scene_offset
  lds r13,po_scene_offset+1
  lds r14,render_lines_count
  ldi r18,255
- sbi _SFR_IO_ADDR(PORTA),4
- cbi _SFR_IO_ADDR(PORTA),4
- ldi r20,3
- out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,15
  lds r20,po_scene_bank
- out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,16
- out _SFR_IO_ADDR(SPDR),r13
- WAIT r19,16
- out _SFR_IO_ADDR(SPDR),r12
- WAIT r19,16
- out _SFR_IO_ADDR(SPDR),r18
- WAIT r19,16
+ rcall .Lscene_seek
+ WAIT r19,8
 .Lscene_row:
  call hsync_pulse
  ldi r18,255
- WAIT r19,99
+ ldi r20,82
+ cp r14,r20
+ brne .Lsc_ns1
+ lds r13,po_scene_split
+ tst r13
+ breq .Lsc_ns2
+ ldi r20,1
+ clr r12
+ rcall .Lscene_seek
+ WAIT r19,7
+ rjmp .Lsc_go
+.Lsc_ns1:
+ WAIT r19,4
+.Lsc_ns2:
+ WAIT r19,95
+.Lsc_go:
  ldi r17,80
  rjmp .Lscene_first
 .Lscene_third:
@@ -420,7 +430,7 @@ po_top_pixels_done:
  WAIT r19,4
  clr r20
  out VIDEO_PORT,r20
- WAIT r19,67
+ WAIT r19,63
  dec r14
  brne .Lscene_next
  sbi _SFR_IO_ADDR(PORTA),4
@@ -429,9 +439,23 @@ po_top_pixels_done:
  nop
  nop
  rjmp .Lscene_row
+.Lscene_seek:
+ sbi _SFR_IO_ADDR(PORTA),4
+ cbi _SFR_IO_ADDR(PORTA),4
+ ldi r17,3
+ out _SFR_IO_ADDR(SPDR),r17
+ WAIT r19,17
+ out _SFR_IO_ADDR(SPDR),r20
+ WAIT r19,17
+ out _SFR_IO_ADDR(SPDR),r13
+ WAIT r19,17
+ out _SFR_IO_ADDR(SPDR),r12
+ WAIT r19,17
+ out _SFR_IO_ADDR(SPDR),r18
+ ret
 
 .Lmovie:
- WAIT r19,1251
+ WAIT r19,1249
  ldi YL,lo8(po_lines+2)
  ldi YH,hi8(po_lines+2)
  lds r2,po_scene_palette
@@ -448,9 +472,9 @@ crop_raster_latch:
  WAIT r19,15
  lds r20,po_scene_bank
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,16
+ WAIT r19,17
  out _SFR_IO_ADDR(SPDR),r13
- WAIT r19,16
+ WAIT r19,17
  out _SFR_IO_ADDR(SPDR),r12
  WAIT r19,16
 
@@ -525,6 +549,7 @@ crop_raster_latch:
  out VIDEO_PORT,r15
  WAIT r19,2
 .Lnative_no_right:
+ WAIT r19,3
  out VIDEO_PORT,r3
  dec r14
  breq .Lscatter_done
@@ -539,15 +564,21 @@ crop_raster_latch:
  cbi _SFR_IO_ADDR(PORTA),4
  ldi r18,3
  out _SFR_IO_ADDR(SPDR),r18
- WAIT r19,15
+ WAIT r19,17
  out _SFR_IO_ADDR(SPDR),r20
- WAIT r19,15
+ WAIT r19,17
  out _SFR_IO_ADDR(SPDR),r13
- WAIT r19,15
+ WAIT r19,17
  out _SFR_IO_ADDR(SPDR),r12
- WAIT r19,11
+ WAIT r19,2
  rjmp .Lcropped_row
 .Lscatter_done:
- WAIT r19,69
+ WAIT r19,66
  sbi _SFR_IO_ADDR(PORTA),4
  jmp .Lend_sync
+
+.section .bss
+.global po_scene_offset
+po_scene_offset: .skip 2
+.global po_scene_split
+po_scene_split: .skip 1

@@ -1,6 +1,8 @@
 # PunchOut — 128 KiB SPI RAM
 
-Distribution: **[dist/128k/PUNCHOUT.UZE](dist/128k/PUNCHOUT.UZE)**.
+Distribution: **[dist/128k/PUNCHOUT.UZE](dist/128k/PUNCHOUT.UZE)**
+(permanent latest CI-built download:
+**[releases/latest/download/PUNCHOUT.UZE](https://github.com/weber21w/uzebox-punchout/releases/latest/download/PUNCHOUT.UZE)**).
 Copy that one file to the SD card root and launch it. Keep the filename
 `PUNCHOUT.UZE`. All graphics, audio, movies and game data are concatenated
 inside the padded cartridge with packrom's `dependency=` support. No runtime
@@ -23,15 +25,16 @@ previously documented visual approximations at full 240×192 60 FPS inside the
     return hop → landing** sequence with smooth `±1..±23` horizontal glide
     (verified inside `po_lines[0..223]` write guards).
   - Adds the 4 missing NES dodge poses (`108` left-mid, `109` left-peak,
-    `110` right-peak, `111` right-recover) and 37 new unique compiled Mac
-    rows (`1,133 -> 1,170` rows, `19,344 B` flash, every row exact `77`
-    clocks).
+    `110` right-peak, `111` right-recover) plus Mac-layer Mario `"KO!"`
+    (`112`, `origin=123, height=79`, 13-row compact speech bubble directly
+    above Mario's cap) and 49 new unique compiled Mac rows (`1,133 -> 1,182`
+    rows, `19,486 B` flash, every row exact `77` clocks).
   - Reclaims Bank-0 descriptor space without shifting the `11,764` movie
     header by stripping the redundant 22-row Mac-at-rear footer from referee
     count poses `55..78` (`88 -> 66` rows; `PO_TripletReadMac` appends pose
     33's 22-row tail from Bank 0 offset `132` at runtime) and deduplicating
     uppercut-miss poses `99..136` (`38 -> 9` unique poses), fitting all 137
-    entries into `3,475 / 3,738` Bank-0 rows (`263` spare).
+    entries into `3,488 / 3,738` Bank-0 rows (`250` spare).
 - **Resolved Joe/Kaiser missing extended-fist report & roster-wide combat/guard restoration (`tools/build_v8_opponent_assets.py`, `src/Playable60.c`, `src/TripletMovieFightLoad.inc`)**:
   - Root-caused the previously unresolved Joe/Kaiser extended-fist report:
     `extract_playable_missing_poses.py` had omitted `a1=26` on Glass Joe
@@ -57,9 +60,10 @@ previously documented visual approximations at full 240×192 60 FPS inside the
       `while`-loop chain packer in `tools/build_v8_opponent_assets.py` groups
       scanline chains contiguously without changing `row_pool` length,
       shrinking delta+LZ `pose_descriptors` by ~1.5–1.7 KB on tight fighters
-      and unlocking full dual LOW/HIGH guard alongside all 3 added attacks on
-      both **Soda Popinski (`M08`, `40 -> 46`)** and **Super Macho Man
-      (`M12`, `39 -> 45`)** with zero runtime C/ASM changes.
+      and unlocking full dual LOW/HIGH guard alongside all 3 added attacks and
+      full 2-frame `[58, 204]` victory laughs on both **Soda Popinski (`M08`,
+      `40 -> 48`)** and **Super Macho Man (`M12`, `39 -> 47`)** with zero
+      runtime C/ASM changes.
     - **Mr. Sandman (`M11`, `41 -> 44`)**: because his 140px baseline atlas
       fills `48,422 / 50,176 B` (`96.5%`) of Bank 1's `row_pool`, adding
       `a1=26` and `a1=62` on top of his 41 poses overflows Bank 1
@@ -68,9 +72,12 @@ previously documented visual approximations at full 240×192 60 FPS inside the
       scripts) are replaced by the held extended hook follow-throughs
       (`a1=26`, `a1=62`), with `sel[24]=sel[22]` and `sel[60]=sel[64]` so the
       crouch windup telegraph holds unchanged up to contact while the final
-      extended follow-through displays cleanly (all Dreamland Express uppercut
-      poses `68/70/72/74`, full dual LOW/HIGH guard, and all 5 static crowd
-      seeds preserved; `po_missed = 0`).
+      extended follow-through displays cleanly; likewise, his two 2-frame
+      (`33 ms`) `code 17`/`18` head-counter-stun poses (`34 -> 36`, `30 ->
+      32`, matching `code 19`/`20`) free ~4.6 KiB in Bank-1 `row_pool` to
+      house his full 2-frame `[58, 204]` crouching victory laugh (all
+      Dreamland Express uppercut poses `68/70/72/74`, full dual LOW/HIGH
+      guard, and all 5 static crowd seeds preserved; `po_missed = 0`).
 - **Full-speed Title START shimmer & glove-punch animation (`tools/build_v8_opening_scene.py`, Scene `113`)**:
   - Replaced RGB-keyed triplet palette re-allocation with NES PPU
     palette-slot triplet indexing (`219 / 256` fixed slots, with virtual
@@ -204,15 +211,164 @@ previously documented visual approximations at full 240×192 60 FPS inside the
         `"1"` beep on 3KD TKO and holding Mario's count pose only while
         `$BB == 3`); and unified Opponent get-up walk-in with the exact NES
         46-frame `$9D16` Mac walk-in (`rf_t` `46 -> 0`).
-- **Flash reclamation (`src/PlayableStorage60.h`, `src/PlayableStorage60.c`, `src/Playable60.c`, `src/PunchOutCore60.c`, `src/PunchOutRoundFlow60.c`, `tools/build_triplet_60fps.py`)**:
+  - **Audio channel, visual continuity, scoring, bicycle skyline & Mac KO /
+    opponent victory fixes (`src/PlayableAudio60.c`, `src/Playable60.c`,
+    `src/TripletPrepare60.inc`, `src/PunchOutCore60.c`,
+    `src/PunchOutRoundFlow60.c`, `src/PunchOutGameplayRam60.c`,
+    `src/PlayableMode60/videoMode.s`, `src/TrainingRow60.s`,
+    `src/TripletMovieUi.inc`, `tools/build_v8_opponent_assets.py`,
+    `tools/build_v8_entrance_frames.py`, `tools/build_flow_assets_60fps.py`)**:
+    - **2A03 noise channel, crowd PCM & opponent punch SFX**: fixed
+      `PlayableAudio60.c` `publish()` inline ASM (which previously overwrote
+      `ApuNoiseReload8` with `mode` and never wrote `ApuNoiseAmp`, silencing
+      the entire 2A03 noise channel and breaking crowd PCM) and swapped the
+      inverted `core.sound_id` (`0x48 -> 128` stop whoosh, `0x49 -> 3`
+      opponent punch hit) plus Star Punch swing `#5` at `mt == 44`.
+    - **Get-up head HUD-occlusion clamp (`src/TripletPrepare60.inc`)**: added a
+      visual-only `opp_top` clamp keeping every opponent's top opaque row at
+      `>= 48` (below the compact HUD) during get-ups and high jumps (zero
+      gameplay/TAS/RNG impact); also audited Glass Joe across all 42 poses and
+      251 live KD/get-up frames confirming `0` interior transparent crowd-bleed
+      rows.
+    - **Seamless entrance-to-fight handoff**: fixed `.Lmovie` pixel-239 width
+      (`1437 -> 1440` clocks in `videoMode.s`), stripped the bottom 5 rows of
+      turnbuckle posts (`y = 48..52`) from all 42 entrance movies using each
+      frame's live floor shade so nothing disappears at fight start, aligned
+      entrance HUD health-bar row 4 to live `hud()`, and moved `movie_clock()`
+      in `movie_prime()` to eliminate the 1-frame `0:01 -> 0:00` clock glitch.
+    - **True 1-pixel smooth bicycle skyline at locked 15 Hz**: added a
+      cycle-exact `.Lscene_row` split at row 78 (`po_scene_split`) in
+      `videoMode.s` (separating 2 Bank-1 sky buffers from 2 active buffers)
+      plus 3 pre-shifted 1-px sky phases (`TrainingRow60.s` +
+      `build_flow_assets_60fps.py`), upgrading both Res `22` (Minor Day) and
+      Res `23` (Major Night) to exact NES **1 px / 8 frames (`7.50 px/s`)**
+      while keeping `[4, 4, ...]` locked 15.0 Hz cadence, `1820`-cycle
+      scanlines across all 160 rows, and `0` SD reads.
+    - **Don Flamenco 1 (`M03`) glove uniformity**: unified `M03`'s split blue
+      glove palette (`236 -> 227`) across all poses (matching `M10`'s uniform
+      gloves and freeing ~3 KiB in Bank 1).
+    - **Clean end-of-round & Round 2/3 audio**: silenced music during
+      `PO_ROUND_FLOW_PHASE_BETWEEN_ROUNDS` (`track = 255`) and re-captured all
+      28 Round 2/3 entrance movies with Bank 8 audio RAM zeroed so every
+      return starts cleanly on the Round 2/3 bell with zero leftover Round 1
+      fight notes.
+    - **NES-accurate decision scoring (`src/PunchOutCore60.c`,
+      `src/PunchOutGameplayRam60.c`)**: matched NES Bank `$07` point values
+      (`+10` normal punch instead of `+100`, `+500` star punch, `+100` star
+      award, `+1000` opponent knockdown including trade KD).
+    - **Great Tiger (`M05`) Tiger Magic leg & guard stability**: rebuilt
+      `a1=128` (`pose 30`) on high-guard `base=8`, added `a1=203` (`base=8 +
+      ov=202`, redirected from `202` when `hi == 1`) so pre-Magic turban
+      flashes differ by only the 4-pixel gem with `0.0%` leg/glove flicker,
+      and rebuilt post-Magic dizzy `a1=204` (`pose 12`) in-place on tucked-leg
+      `base=10`.
+    - **Mac count-out `"10"` → `"KO!"`, unclipped opponent victories (14/14
+      fighters) & corner `SELECT` typing sync**: Mac count-out (`count >= 10`)
+      enters `PO_ROUND_FLOW_PHASE_VICTORY` (`winner = OPPONENT`), holding
+      Mario's `"10"` bubble for 20f → Mario `"KO!"` (`$F0 = 14`, rendered on
+      the independent Mac layer as slot `112` so opponent-layer rows `81..232`
+      are 100% untouched with zero waist/leg/foot clipping on any fighter) at
+      `age = 45` → `$BB = 255` at `age = 46` → `$F0 = 21` at `age = 71` → Loss
+      screen at `age = 373`. **All 14 of 14 fighters** now run full authentic
+      NES opponent victory animations (`M00`–`M13`), including full 2-frame
+      `[58, 204]` laughs/flexes on **Soda Popinski (`M08`, `40 -> 48`,
+      `seed_keys = []`, `tm_batch = 32`)**, **Mr. Sandman (`M11`, `41 -> 44`,
+      `34 -> 36` / `30 -> 32` swap preserving all 5 static crowd seeds)**, and
+      **Super Macho Man (`M12`, `39 -> 47`, `seed_keys = []`, `tm_batch =
+      32`)** with `late: 0` on SLOW SD. On between-round corner screens
+      (`53..80`), pressing or holding `SELECT` arms Doc's heal (`$03D8 = 0x81`)
+      immediately while keeping Doc/opponent typewriter text at 1× speed synced
+      to the 2A03 `$0A`/`$0B` SFX until opcode `65529` sets `po_corner_loop =
+      1`, after which the steady-state portrait loop speeds up 3×.
+    - **Authentic NES DPCM laugh playback (`$F3 = 2..7`) & Super Macho Man
+      60 FPS entrance pec vibration (`src/2a03_inline60.s`,
+      `src/PlayableAudio60.c`, `src/PlayableAudio.h`, `src/Playable60.c`,
+      `tools/build_triplet_60fps.py`, `tools/build_v8_entrance_frames.py`,
+      `tools/build_v8_opponent_assets.py`)**:
+      - Decoded NES DMC laugh samples `$F3 = 2..7` directly from
+        `assets/punchout.nes` PRG `$EC00..$F3B0` (matching NES Bank 8's exact
+        5-frame `$4015 = 15` gate on `2/3/5` and natural lengths on `4/6/7`,
+        downsampled to `1/6 HSYNC` = `2,622 Hz`, `94%–99%` spectral energy)
+        and packed them plus a 6-entry directory and 15 B of `0x88` silence
+        into the three unused 250-byte Bank-0 Mac descriptor plane tails
+        (`4036..4285`, `7774..8023`, `11512..11761`) — preserved across all
+        14 fights and 42 movies with zero extra SPI RAM.
+      - Added `po_pcm_reload` (`6` for DMC laughs, `8` for crowd cheer) to the
+        inline 2A03 mixer (`src/2a03_inline60.s`) at **exact 0-cycle delta**
+        (`0` non-1820 scanlines during active DPCM laughs) and wired NES Bank 8
+        `$8025` 14-frame `2 -> 3 -> 4 -> 5 -> 6` chaining + `7` + `0x80` stop
+        in `PlayableAudio60.c` / `Playable60.c`, restoring authentic live
+        combat/victory DPCM laughs for **Bald Bull 1/2 (`M06`/`M09`)**, **Soda
+        Popinski (`M08`)**, **Mr. Sandman (`M11`)**, and **Super Macho Man
+        (`M12`)**.
+      - Captured every 2–3 frame (`12 Hz`) `a1 = 58 <-> 204` rapid chest
+        vibration toggle during Super Macho Man's (`M12`) Round-1 entrance
+        (`t = 214..302` & `670..758`) into `m12-r1.hud.bin` (`peak_pair =
+        122/256`) and enabled `tm_batch = 32` (`fifo_bytes = 2048, seed_slack =
+        256`), delivering all **210 / 210** commits (including all 40 rapid
+        60 FPS pec-vibration toggles) at `late: 0` on SLOW SD.
+    - **V8 combat SFX overhaul, between-round knockdown bruises, tear-free
+      3-buffer bicycle skyline & ATmega644 SPI `WCOL`-free scanline engine
+      (`tools/build_triplet_60fps.py`, `tools/build_flow_assets_60fps.py`,
+      `src/PunchOutCore60.c`, `src/Playable60.c`,
+      `src/PlayableMode60/videoMode.s`)**:
+      - **NES-accurate combat SFX (`build_v8_sfx()`, `5,985 / 6,184 B` inside
+        Bank-0 `12288..18471`, preserving all 42 movies' `>= 18472` payload)**:
+        scaled 2A03 Noise to `volume * 2` (`0..30`, fixing `-7.2 dB` weak
+        Block `$F0=4`, Whoosh `$F0=6/7`, Dodge `$F0=17`, and Title Boom
+        `$F0=24` against the nonlinear NES mixer); restored `f00`
+        hardware-envelope attack (`env = 15` on trigger start across 11 SFX
+        including Mac head hit `$F0=8`, Duck `$F0=23`, and opponent attack cues
+        `$F1=6/8/11/12/13/19/21`); pre-conditioned fight-music `sweep_div = 7`
+        phase on `$F0=3/4/8/19` & `$F1=7` (restoring the meatier `98 -> 112 ->
+        146 Hz` bass punch sweep on `$F0=3`) and muted `step >= 32768` Nyquist
+        wrap-around aliasing. In `PunchOutCore60.c` / `Playable60.c`, removed
+        the duplicate contact-frame `$F0=4` (letting all 14 fighters' native
+        ROM block scripts emit one clean full-volume `$F0=4` without
+        double-triggering), moved Mac's punch whoosh (`$F0=6`), dodge
+        (`$F0=17`), duck (`$F0=23`), and star startup (`$F0=22`) onto a compact
+        10-byte `PROGMEM` table at action start (`PO_MACACTION_RESULT_STARTED`)
+        with `core.sound_id` applied last so `$F0=3` is never clobbered on
+        trades, and added `ApplyOpponentHitFx()` on fatal blocks.
+      - **Between-round knockdown bruises (`53..80`)**: decoded exact NES Bank
+        13 `$A85E`/`$BBC3`/`$BD20` bruise rules directly from `punchout.nes`
+        into two `result_patch()` patch slots per corner scene (header bytes
+        `272..275`, `0` extra SPI RAM, `0` extra SD sectors, `0` portrait
+        animation overlap across all 14 fighters): `core.mac_knockdowns >= 1`
+        draws Little Mac's 1 black eye in Round 2 (`$04`) and 2 black eyes +
+        bruised face in Round 3 (`$34`); `core.opponent_knockdowns >= 2` draws
+        each fighter's authentic bruised portrait (e.g., Glass Joe swollen eye,
+        Piston Honda 1/2 cheek bandaid, Don Flamenco 1/2 missing toupee, Great
+        Tiger, Bald Bull 1/2, Soda Popinski).
+      - **Tear-free 3-buffer bicycle skyline (`Res 22` & `Res 23`)**: upgraded
+        `finalize_training_v6()` from 2 to 3 Bank-1 sky buffers (`0`, `6240`,
+        `0x8000`, `cur_sky = cyc % 3`, `off_sky = (cyc + 1) % 3`), eliminating
+        the live-buffer overwrite on even jobs (`22/36 -> 0/60` tear frames on
+        Res `22`, `0/48` on Res `23`, exact monotonic `+1 px` every 8 frames).
+      - **ATmega644 silicon-accurate SPI timing (`videoMode.s`)**: raised every
+        `OUT SPDR -> OUT SPDR` gap in `.Lfight_active`, hidden prefetch,
+        `.Lcrowd_switch`, `.Lscene_seek`, and `.Lmovie` to `>= 17` gap cycles
+        (`18` clocks write-to-write) using a shared 17-cycle `.Lw17_top` helper
+        with exact 0-cycle scanline compensation (`0` hardware `WCOL` across
+        Title, Fight, Corner, Entrance Movie, and Training; exact `1820`-cycle
+        scanlines; eliminates top-edge scene seek artifacts and entrance movie
+        `WCOL`s while saving flash).
+- **Flash reclamation (`src/PlayableStorage60.h`, `src/PlayableStorage60.c`, `src/Playable60.c`, `src/PlayableAudio60.c`, `src/TripletPrepare60.inc`, `src/TripletMovieUi.inc`, `src/TripletMovieFightLoad.inc`, `src/TripletMovieDecode.inc`, `src/PunchOutCore60.c`, `src/PunchOutRoundFlow60.c`, `src/PunchOutGameplayRam60.c`, `tools/build_triplet_60fps.py`)**:
   - Deduplicated `PO_PackedReadDyn`/`PO_PackedWriteDyn` to single `extern`
     definitions, inlined constant-address `PO_PackedRead`/`PO_PackedWrite`
     and `PO_RamRead8`/`PO_RamWrite8` calls, nibble-packed `po_mac_star_miss`,
     unified the left/right dodge curves into one 42-byte PROGMEM table,
     replaced `po_ring_digits`/`po_ring_bars` table reads with direct index
-    arithmetic, removed `fade_swap()`, unified victory pose branches in
-    `position()`, and hoisted `HandleGetup()` to a single call site — keeping
-    total flash at **61,400 B** (**40 B free**) with all fixes linked.
+    arithmetic and narrowed `ring_tile`/`ring_digit` to `uint8_t col`,
+    removed `fade_swap()` and unused mirror fields, replaced 16-bit
+    score/clock/wrap divisions (eliminating libgcc `__divmodhi4` /
+    `__udivmodhi4`), unified victory pose branches and cached volatile
+    `po_mac`/`po_mac_x`/`po_opponent`/`po_age`/`po_pose`/`po_x`, had
+    `PO_AudioInit()` reuse `PO_AudioStop()`, removed redundant pack-time
+    header checks, hoisted `HandleGetup()` to a single call site, narrowed
+    `hud()` stamina math to `int8_t`, matched corner scenes via `po_next == 8`,
+    and shared `.Lw17_top` in `videoMode.s` — keeping total flash at **61,392 B**
+    (**48 B free**) with all fixes linked.
 
 ### NES Combat & TAS Accuracy (`triplet-60fps-v7`)
 
@@ -275,15 +431,15 @@ The cartridge includes all 14 opponents, all three rounds, the original menus,
 championship transitions, both training scenes, results and endings. EEPROM
 code is absent from the executable.
 
-Runtime SPI RAM is **131,072 bytes**. The program occupies **61,400 bytes** of
-the 61,440-byte application area, leaving **40 bytes** free. The complete
-cartridge occupies **17,627,648 bytes** on the SD card; the RAM limit does not
+Runtime SPI RAM is **131,072 bytes**. The program occupies **61,392 bytes** of
+the 61,440-byte application area, leaving **48 bytes** free. The complete
+cartridge occupies **17,497,600 bytes** on the SD card; the RAM limit does not
 limit its embedded asset payload.
 
 SHA-256:
 
 ```text
-97b897cf1a75933fb333002d8b22f63e431942beb00ae2bac7618a3d48e7ea32
+c1943b042ea08cf3fa221b3913e8a2f82604219e281425fc6868c44f0411fe15
 ```
 
 (Prior releases preserved for rollback: `v7` at
@@ -324,26 +480,48 @@ runtime verification across both normal and SLOW SD timing:
     raster gaps**, **0 `po_missed`**.
   - **Von Kaiser (`M01`, BizHawk NesHawk)**: **1,631 / 1,631 ticks 1:1 exact**
     (`first_diffs: {}`), KD #1 on exact tick `404`, Star-KO #2 on exact tick
-    `1,088`, **0 active-combat raster gaps** (`3` KD-fall gaps).
+    `1,088`, **0 active-combat raster gaps** (`2` KD-fall gaps).
   - All 5 v7 combat mechanics verified live (14/14 R1 hearts + `HeartRecover`,
     Bald Bull 2 `$03CB = 9` KO immunity + 0-HP Star KO, Mac `Boost(0)`, Mac
     `$03C5` dodge clear + fragile KD + M10 KD #2 `$03CB = 1`).
 - **v6 scene-flow & training accuracy** (`test_flow_v6_accuracy.py`, SLOW SD):
   all checks passed (`Training 22` & `23` locked `[4, 4, ...]`, `max_interval = 4`,
   `avg_interval = 4.0`, `0` SD reads, `1820`-cycle scanlines; corner `SELECT`
-  recovery + 3× animation speedup; `M06`/`M13` `HeartTable`; loss demotion &
-  Tyson 1-loss Game Over; Dream Fight / Title Bout rainbow shimmer).
+  recovery + 1× typing synced to 2A03 SFX → 3× portrait-loop speedup after
+  opcode `65529`; `M06`/`M13` `HeartTable`; loss demotion & Tyson 1-loss Game
+  Over; Dream Fight / Title Bout rainbow shimmer).
 - **14-fighter active-combat stress** (`test_triplet_60fps_stress.py`,
-  13,669 frames in SLOW SD): **0 raster gaps**
-  (`max_delta = 1`), `total_po_missed = 5` (`M08: 1` and `M12: 4` on cold
-  crowd+dodge transitions, `M11: 0`; zero visible display gaps),
-  `min_stack_free = 105 B`.
+  14,112 frames in SLOW SD): **0 raster gaps**
+  (`max_delta = 1`), `total_po_missed = 13` (`M08: 1`, `M11: 0`, `M12: 9`,
+  `M13: 3` on cold crowd+dodge transitions; zero visible display gaps),
+  `min_stack_free = 93 B`.
 - **Complete campaign suites in both normal and SLOW SD**: all 14 Round 1
-  entrances (`28/28`, `late: 0`), all 28 Round 2/3 returns (`56/56`,
-  `pacing: [1, 1, 1]`, `violations: []`), all 14 full controller bouts
-  (`17,912` updates, `0` gaps), and complete campaign routing (14 fights,
-  training scenes 22 & 23, all result types, 12 ending scenes, title return).
-- **Timing & regression gates**: all **1,170** linked Mac row blitters (`77`
+  entrances (`late: 0`, including `M12` `210` commits with 60 FPS rapid pec
+  vibration), all 28 Round 2/3 returns (`pacing: [1, 1, 1]`,
+  `violations: []`), all 14 full controller bouts (`17,912` updates, `0` gaps),
+  and complete campaign routing (14 fights, training scenes 22 & 23, all result
+  types, 12 ending scenes, title return).
+- **Live V8 SFX, between-round bruises, tear-free biking skyline & hardware
+  `WCOL` verification (`cuzebox-ex`)**:
+  - Hardware `DIAGNOSTICS` + `SCANLINE_PROFILE`: **0 `spi_write_collision`
+    (`WCOL`)** and exact **1820-cycle** scanlines across Title, Fight, Corner,
+    Entrance Movie (down from `264,251` warnings to `0`), and Training `22`.
+  - Biking skyline: **`0 / 60`** tear frames on Res `22` and **`0 / 48`** on
+    Res `23`, `0` backwards jumps, exact monotonic `+1 px` every 8 frames.
+  - Between-round bruises visually inspected on `M02` R2 (Mac 1 black eye +
+    Piston Honda cheek bandaid), `M03` R3 (Mac 2 black eyes + Don Flamenco
+    missing toupee), and `M00` R2 (clean unbruised).
+  - Live combat SFX confirmed: V8 SPI table `12288..18471` bit-identical after
+    full `M00` entrance movie, punch windup `$F0=6` (`NS = 2..30`), duck
+    `$F0=23`, single clean enemy block `$F0=4` (`3` frames, `P1=20, NS=20`),
+    and opponent punch hit `$F0=3` (`sweep_div = 7` bass sweep `408 -> 466 ->
+    610 -> 798`, `0` Nyquist aliasing).
+- **Live DPCM laugh & visual verification** (`M06` Bald Bull 1, `M08` Soda
+  Popinski, `M11` Mr. Sandman, `M12` Super Macho Man R1 entrance): verified
+  `dmc_seen = [2, 3, 4, 5, 6]`, `po_pcm_reload = 6`, `pcm_peak = 24`, **`0`
+  non-1820 scanlines**, full `[58, 204]` victory laughs on `M08`/`M11`, and
+  `48` commits (`dt = 2, 3`) during `M12`'s R1 rapid pec-vibration window.
+- **Timing & regression gates**: all **1,182** linked Mac row blitters (`77`
   cycles exact, `0` reads, write guards verified), controller-only entrance
   music handoff on SLOW SD, and pre-render palette-window cycle bound
   (`15,108 / 16,380` cycles, `1,272` spare cycles).
@@ -378,7 +556,7 @@ python3 tools/build_triplet_60fps.py \
 ```
 
 Rebuilding from source reproduces the exact `dist/128k/PUNCHOUT.UZE` cartridge
-SHA-256 (`97b897cf1a75933fb333002d8b22f63e431942beb00ae2bac7618a3d48e7ea32`).
+SHA-256 (`c1943b042ea08cf3fa221b3913e8a2f82604219e281425fc6868c44f0411fe15`).
 To run the v8 visual accuracy, real-cartridge TAS & combat accuracy,
 scene-flow accuracy, and 14-fighter active-combat stress suites:
 

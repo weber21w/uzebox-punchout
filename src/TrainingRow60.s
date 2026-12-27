@@ -54,11 +54,23 @@ TrainingRow:
  movw r28,r24
  ldd r24,Y+15
  tst r24
+ breq .Ltr_load_all
+ cpi r24,5
  brne .Ltr_chk110
+ ldi r18,156
+ rjmp .Ltr_load_bg
+.Ltr_load_all:
+ ldi r18,lo8(320)
+.Ltr_load_bg:
  TR_ADDRESS 6
  ldi r20,lo8(po_triplet_crowd_hash)
  ldi r21,hi8(po_triplet_crowd_hash)
+ tst r24
+ brne 1f
  rcall .Ltr_read320
+ rjmp .Ltr_active
+1:
+ rcall .Ltr_read
  rjmp .Ltr_active
 .Ltr_chk110:
  cpi r24,110
@@ -97,9 +109,27 @@ TrainingRow:
 .Ltr_sh_near:
  ldd r18,Y+12
 .Ltr_sh_add:
+ std Y+20,r22
+ std Y+21,r23
+ std Y+22,r18
  add r22,r18
  adc r23,r1
- TR_READ 256,80
+ mov r24,r18
+ ldi r18,80
+ sub r18,r24
+ std Y+23,r18
+ TR_DEST 256
+ rcall .Ltr_read
+ ldd r18,Y+22
+ tst r18
+ breq .Ltr_bg_done
+ TR_ADDRESS 20
+ ldd r24,Y+23
+ TR_DEST 256
+ add r20,r24
+ adc r21,r1
+ rcall .Ltr_read
+.Ltr_bg_done:
  ldd r24,Y+15
  subi r24,110
  cpi r24,46

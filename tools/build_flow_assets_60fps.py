@@ -135,10 +135,20 @@ def build_training_base(base_cart: bytes, rom_bytes: bytes, res_idx: int, match:
     background = np.array([ids.get(c, 0) for c in bg], dtype=np.uint16).reshape(224, 240)[TOP:TOP + HEIGHT]
     bg_rgb = np.frombuffer(bg, dtype=np.uint8).reshape(224, 240)[TOP:TOP + HEIGHT]
 
-    # Include triplets needed for the "PUSH START." black/white box in fixed!
+    # Include triplets needed for all 3 1-pixel skyline phases + "PUSH START." black/white box in fixed!
     box_img = render_push_start_box(rom_bytes)
     box_triplets = {bytes(box_img[y, x:x + 3]) for y in range(box_img.shape[0]) for x in range(0, box_img.shape[1], 3)}
-    fixed = sorted({bytes(bg_rgb[y, x:x + 3]) for y in range(HEIGHT) for x in range(0, 240, 3)} | box_triplets)
+    sky_phases_rgb = [np.roll(bg_rgb[:WATER_S], ph, axis=1) for ph in range(3)]
+    sky_triplets = {
+        bytes(ph_rgb[y, x:x + 3])
+        for ph_rgb in sky_phases_rgb
+        for y in range(WATER_S)
+        for x in range(0, 240, 3)
+    }
+    fixed = sorted(
+        {bytes(bg_rgb[y, x:x + 3]) for y in range(WATER_S, HEIGHT) for x in range(0, 240, 3)}
+        | sky_triplets | box_triplets
+    )
 
     sprites = [
         np.array([ids[c] if m else 0 for c, m in zip(rgb, mask)], dtype=np.uint16).reshape(224, 240)[TOP:TOP + HEIGHT]
@@ -146,8 +156,7 @@ def build_training_base(base_cart: bytes, rom_bytes: bytes, res_idx: int, match:
     ]
 
     # Pack profiles ONLY for visited (pose, near_phase) pairs across the 385 jobs,
-    # keeping consecutive jobs in the same profile whenever <= 256 triplets fit
-    # so profile switches (and palette-copy commands) drop dramatically!
+    # grouping consecutive visited pairs first to minimize runtime profile switches!
     n_jobs = 385
     visited_order = []
     visited_keys = {}
@@ -165,54 +174,120 @@ def build_training_base(base_cart: bytes, rom_bytes: bytes, res_idx: int, match:
             assert len(keys) <= 256, (res_idx, len(keys))
             visited_keys[pair] = keys
 
-    # First-fit-decreasing to minimize number of profiles, then assign each job to the
-    # previous job's profile whenever it fits to minimize runtime palette switches!
+    # Exact rare-triplet-drop packing + minimum-switch DP across the 385 jobs:
+    # minimizes BOTH profile count (1,088 B each) AND runtime palette switches (15 B each)!
+    fixed_set = set(fixed)
+    uncovered = list(range(n_jobs))
     groups = []
-    for pair, keys in sorted(visited_keys.items(), key=lambda x: (-len(x[1]), sorted(x[1]))):
-        fits = [i for i, g in enumerate(groups) if len(g | keys) <= 256]
-        g = min(fits, key=lambda i: len(keys - groups[i])) if fits else len(groups)
-        if g == len(groups):
-            groups.append(set())
-        groups[g] |= keys
-
-    job_profiles = []
-    cur_g = None
-    for pair in visited_order:
-        keys = visited_keys[pair]
-        if cur_g is not None and keys <= groups[cur_g]:
-            job_profiles.append(cur_g)
+    while uncovered:
+        union_u = set().union(*(visited_keys[visited_order[j]] for j in uncovered))
+        if len(union_u) <= 256:
+            g = set(union_u)
         else:
-            # Pick the group that maximizes how many upcoming consecutive jobs also fit!
-            cands = [i for i, g in enumerate(groups) if keys <= g]
-            assert cands
-            cur_g = cands[0]
-            best_run = -1
-            pos = len(job_profiles)
-            for ci in cands:
-                run = 0
-                while pos + run < n_jobs and visited_keys[visited_order[pos + run]] <= groups[ci]:
-                    run += 1
-                if run > best_run:
-                    best_run = run
-                    cur_g = ci
-            job_profiles.append(cur_g)
+            alive = list(uncovered)
+            g = set(union_u)
+            while len(g) > 256:
+                cnt = {}
+                for j in alive:
+                    for t in visited_keys[visited_order[j]] - fixed_set:
+                        if t in g:
+                            cnt[t] = cnt.get(t, 0) + 1
+                zero = [t for t in (g - fixed_set) if cnt.get(t, 0) == 0]
+                if zero:
+                    for t in zero:
+                        if len(g) > 256:
+                            g.remove(t)
+                    continue
+                worst = min(cnt, key=lambda t: cnt[t])
+                g.remove(worst)
+                alive = [j for j in alive if worst not in visited_keys[visited_order[j]]]
+        freq = {}
+        for j in range(n_jobs):
+            for t in visited_keys[visited_order[j]] - g:
+                freq[t] = freq.get(t, 0) + 1
+        for t, _ in sorted(freq.items(), key=lambda x: -x[1]):
+            if len(g) >= 256:
+                break
+            g.add(t)
+        groups.append(g)
+        uncovered = [j for j in uncovered if not (visited_keys[visited_order[j]] <= g)]
+
+    dp = [0 if visited_keys[visited_order[0]] <= g else 999999 for g in groups]
+    parent = []
+    for j in range(1, n_jobs):
+        keys = visited_keys[visited_order[j]]
+        ndp, par = [], []
+        for ci, g in enumerate(groups):
+            if not (keys <= g):
+                ndp.append(999999)
+                par.append(-1)
+                continue
+            bc, bp = min((dp[pi] + (0 if pi == ci else 1), pi) for pi in range(len(groups)))
+            ndp.append(bc)
+            par.append(bp)
+        dp = ndp
+        parent.append(par)
+    job_profiles = [0] * n_jobs
+    cur_g = min(range(len(groups)), key=lambda i: dp[i])
+    job_profiles[-1] = cur_g
+    for j in range(n_jobs - 2, -1, -1):
+        cur_g = parent[j][cur_g]
+        job_profiles[j] = cur_g
 
     packed = lambda a: bytes(((a[:, 0::2] << 4) | a[:, 1::2]).astype(np.uint8).ravel())
     output = bytearray(1360) + packed(background[SPR_S:SPR_E])  # 46 * 120 = 5520 B
+    # Row offset tables:
+    #   bg_rows    (320 B): rows 0..159 (sky phase 0 + water + near)
+    #   bg_rows_p1 (156 B): rows 0..77  (sky phase 1 = +1 px roll)
+    #   bg_rows_p2 (156 B): rows 0..77  (sky phase 2 = +2 px roll)
     bg_rows = len(output)
     output += bytes(HEIGHT * 2)
-    bg_pool_start = len(output)
+    bg_rows_p1 = len(output)
+    output += bytes(WATER_S * 2)
+    bg_rows_p2 = len(output)
+    output += bytes(WATER_S * 2)
+
     bg_ids = np.empty((HEIGHT, 80), dtype=np.uint8)
+    raw_bg_rows = []
     for y in range(HEIGHT):
         row = bytes(fixed.index(bytes(bg_rgb[y, x:x + 3])) for x in range(0, 240, 3))
         bg_ids[y] = list(row)
-        doubled = row + row[:79]
-        at = output.find(doubled, bg_pool_start)
-        if at < 0:
-            at = len(output)
-            output += doubled
-        struct.pack_into('<H', output, bg_rows + y * 2, at)
-    output += bytes((-len(output)) % 512)
+        raw_bg_rows.append((bg_rows + y * 2, row))
+    for ph, tbl_off in ((1, bg_rows_p1), (2, bg_rows_p2)):
+        ph_rgb = sky_phases_rgb[ph]
+        for y in range(WATER_S):
+            row = bytes(fixed.index(bytes(ph_rgb[y, x:x + 3])) for x in range(0, 240, 3))
+            raw_bg_rows.append((tbl_off + y * 2, row))
+
+    # Lossless greedy overlap-pack across all unique 80-byte rows (saves ~1.4 KiB!)
+    uniq_bg = list(dict.fromkeys(r for _, r in raw_bg_rows))
+    chains = {i: (r, {i: 0}) for i, r in enumerate(uniq_bg)}
+    for ov in range(79, 0, -1):
+        heads = {}
+        for i, (raw, _) in chains.items():
+            heads.setdefault(raw[:ov], []).append(i)
+        for i in list(chains):
+            if i not in chains:
+                continue
+            while True:
+                raw, offs = chains[i]
+                j = next((k for k in heads.get(raw[-ov:], ()) if k in chains and k != i), None)
+                if j is None:
+                    break
+                other, ooffs = chains.pop(j)
+                sh = len(raw) - ov
+                offs.update({k: at + sh for k, at in ooffs.items()})
+                chains[i] = (raw + other[ov:], offs)
+    bg_locs = {}
+    for raw, offs in chains.values():
+        base_at = len(output)
+        output += raw
+        for idx, at in offs.items():
+            bg_locs[uniq_bg[idx]] = base_at + at
+    for tbl_pos, row in raw_bg_rows:
+        at = bg_locs[row]
+        assert output[at:at + 80] == row
+        struct.pack_into('<H', output, tbl_pos, at)
 
     audio_off = len(output)
     output += audio_bytes
@@ -266,6 +341,7 @@ def build_training_base(base_cart: bytes, rom_bytes: bytes, res_idx: int, match:
         res_idx=res_idx,
         match=match,
         bg_rows=bg_rows,
+        bg_rows_sky=[bg_rows, bg_rows_p1, bg_rows_p2],
         audio_off=audio_off,
         row_tables=row_tables,
         profiles_off=profiles_off,
@@ -310,6 +386,7 @@ def finalize_training_v6(base_raw: bytes, meta: dict, symbols: dict) -> bytes:
       core+512+53..65: water_shifts[0..12] (13 B)
     """
     bg_rows = meta['bg_rows']
+    bg_rows_sky = meta.get('bg_rows_sky', [bg_rows, bg_rows, bg_rows])
     row_tables = meta['row_tables']
     profiles_off = meta['profiles_off']
     jobs_base = meta['jobs_base']
@@ -318,14 +395,7 @@ def finalize_training_v6(base_raw: bytes, meta: dict, symbols: dict) -> bytes:
     box_codes = [bytes(r) for r in meta['box_codes']]
 
     output = bytearray(base_raw[:jobs_base])
-    locations = {}
-
-    def data(value: bytes) -> int:
-        value = bytes(value)
-        if value not in locations:
-            locations[value] = len(output)
-            output.extend(value)
-        return locations[value]
+    raw_events = []  # [(tick, [('w', dst, payload) | ('raw', bytes), ...]), ...]
 
     palette_addr = symbols['po_palette'] & 65535
     core_addr = symbols['core'] & 65535
@@ -338,34 +408,49 @@ def finalize_training_v6(base_raw: bytes, meta: dict, symbols: dict) -> bytes:
     def ram(name: str) -> int:
         return 0x8000 + ((symbols[name] & 65535) - palette_addr)
 
-    def cmd_w(dst: int, payload: bytes) -> bytes:
-        return struct.pack('<HBH', dst, len(payload), data(payload))
+    def op_w(dst: int, payload: bytes):
+        return ('w', dst, bytes(payload))
 
-    def cmd_span(buf: int, r0: int, r1: int, opcode: int, far_val=None) -> bytes:
-        back_addr = buf * HEIGHT * 80 + r0 * 80
-        if far_val is None:
-            payload = struct.pack('<HBB', back_addr, r0, r1)
-        else:
-            payload = struct.pack('<HBBB', back_addr, r0, r1, far_val)
-        return cmd_w(span_dst, payload) + struct.pack('<H', opcode)
+    def op_raw(b: bytes):
+        return ('raw', b)
 
-    # Generate 385 jobs: tick 0, 4, 8, ..., 1536 (25.6 s, exact NES 192-px skyline stop!)
+    def op_span(back_addr: int, r0: int, r1: int, opcode: int, far_val=None):
+        payload = struct.pack('<HBB', back_addr, r0, r1) if far_val is None else struct.pack('<HBBB', back_addr, r0, r1, far_val)
+        return [op_w(span_dst, payload), op_raw(struct.pack('<H', opcode))]
+
+    def sky_params(sky_px: int):
+        ph = sky_px % 3
+        col = (-(sky_px // 3)) % 80
+        return bg_rows_sky[ph], col
+
+    # Split Bank-1 buffers (used by videoMode.s .Lscene_row at r14==82 / row 78):
+    #   3 Sky buffers (rows 0..77, 6,240 B each): 0, 6240, 0x8000 (triple-buffered so
+    #     off-screen pre-draw NEVER touches the live sky buffer during phase=0!)
+    #   2 Active buffers (rows 78..159, 6,560 B each, 256B-aligned): 0x4000 and 0x6000
+    # Each 1-pixel sky shift is drawn ONCE across 2 jobs (37 + 36 rows -> ~2.9 VSyncs/job!).
+    SKY_BYTES = WATER_S * 80  # 6240 B
+    SKY_BUFS = (0, SKY_BYTES, 0x8000)
+    ACT_BASES = (0x4000, 0x6000)
+    assert (symbols['po_scene_split'] & 65535) == (symbols['po_scene_offset'] & 65535) + 2
+
     n_jobs = len(job_profiles)
     prev_water = None
     prev_lookup = None
     prev_far = None
-    events = []
-    final_back = 0
+    prev_bgrows = None
+    prev_spr_lkp = None
+    final_sky_back = 0
 
     for j in range(n_jobs):
         tick = j * 4
-        cyc = j // 6
-        phase = j % 6
-        active_pair = (0, 1) if (cyc & 1) == 0 else (2, 3)
-        off_pair = (2, 3) if (cyc & 1) == 0 else (0, 1)
-        buf = active_pair[j & 1]
-        back = buf * HEIGHT * 80
-        final_back = back
+        cyc = j // 2
+        phase = j & 1
+        cur_sky = cyc % 3
+        off_sky = (cyc + 1) % 3
+        sky_back = SKY_BUFS[cur_sky]
+        off_sky_back = SKY_BUFS[off_sky]
+        act_base = ACT_BASES[phase]
+        final_sky_back = sky_back
         near_step = row_shift_triplets(TOP + SPR_S, j)
         near = (-near_step) % 80
         water = bytes((-row_shift_triplets(TOP + r, j)) % 80 for r in range(WATER_S, WATER_E))
@@ -374,35 +459,47 @@ def finalize_training_v6(base_raw: bytes, meta: dict, symbols: dict) -> bytes:
         prof = job_profiles[j]
         lookup = profiles_off + prof * 1088
 
-        cmds = []
+        ops = []
         if j == 0:
-            far0 = (-row_shift_triplets(TOP, 0)) % 80
-            cmds.append(cmd_w(bgrows_dst, struct.pack('<H', bg_rows)))
-            cmds.append(cmd_span(0, 0, WATER_S, 65530, far_val=far0))
+            bgr0, far0 = sky_params(0)
+            ops.append(op_w(bgrows_dst, struct.pack('<H', bgr0)))
+            prev_bgrows = bgr0
+            ops.extend(op_span(0, 0, WATER_S, 65530, far_val=far0))
             prev_far = far0
-            cmds.append(cmd_span(1, 0, WATER_S, 65530))
-            cmds.append(cmd_span(2, 0, 5, 65530))
-            cmds.append(cmd_span(3, 0, 5, 65530))
-            for b in range(4):
-                cmds.append(cmd_w(act_dst, struct.pack('<BHBB', near, b * HEIGHT * 80 + SPR_E * 80, SPR_E, HEIGHT)) + struct.pack('<H', 65530))
+            for sb in SKY_BUFS[1:]:
+                ops.extend(op_span(sb, 0, 5, 65530))
+            for ab in ACT_BASES:
+                ops.append(op_w(act_dst, struct.pack('<BHBB', near, ab + (SPR_E - WATER_S) * 80, SPR_E, HEIGHT)))
+                ops.append(op_raw(struct.pack('<H', 65530)))
 
-        # Staggered off-screen sky pre-draw for next 6-job cycle (phases 0..3):
-        if phase < 4 and (cyc + 1) * 6 < n_jobs:
-            next_far = (-row_shift_triplets(TOP, (cyc + 1) * 6)) % 80
-            pre_buf = off_pair[phase >> 1]
-            r0, r1 = (5, 39) if (phase & 1) == 0 else (39, WATER_S)
+        # Off-screen sky pre-draw for next 2-job (1-pixel) cycle: split 5..42 (37 rows) & 42..78 (36 rows)!
+        if (cyc + 1) * 2 < n_jobs:
+            next_bgr, next_far = sky_params(cyc + 1)
+            r0, r1 = (5, 42) if phase == 0 else (42, WATER_S)
+            if phase == 0 and prev_bgrows != next_bgr:
+                ops.append(op_w(bgrows_dst, struct.pack('<H', next_bgr)))
+                prev_bgrows = next_bgr
             if prev_far != next_far:
-                cmds.append(cmd_span(pre_buf, r0, r1, 65530, far_val=next_far))
+                ops.extend(op_span(off_sky_back + r0 * 80, r0, r1, 65530, far_val=next_far))
                 prev_far = next_far
             else:
-                cmds.append(cmd_span(pre_buf, r0, r1, 65530))
+                ops.extend(op_span(off_sky_back + r0 * 80, r0, r1, 65530))
 
-        # Active buffer update: rows 78..155 (78 rows = water + near + actors)
-        cmds.append(cmd_w(spr_lkp_dst, struct.pack('<HH', sprite, lookup)))
+        # Active buffer update (rows 78..155 -> act_base + 0..77*80)
+        sl_payload = struct.pack('<HH', sprite, lookup)
+        if prev_spr_lkp != sl_payload:
+            ops.append(op_w(spr_lkp_dst, sl_payload))
+            prev_spr_lkp = sl_payload
         if prev_water != water:
-            cmds.append(cmd_w(water_dst, water))
+            if prev_water is None:
+                ops.append(op_w(water_dst, water))
+            else:
+                diffs = [i for i in range(len(water)) if water[i] != prev_water[i]]
+                lo, hi = diffs[0], diffs[-1]
+                ops.append(op_w(water_dst + lo, water[lo:hi + 1]))
             prev_water = water
-        cmds.append(cmd_w(act_dst, struct.pack('<BHBB', near, back + WATER_S * 80, WATER_S, SPR_E)) + struct.pack('<H', 65531))
+        ops.append(op_w(act_dst, struct.pack('<BHBB', near, act_base, WATER_S, SPR_E)))
+        ops.append(op_raw(struct.pack('<H', 65531)))
 
         if prev_lookup != lookup:
             fc = meta.get('fixed_count', 0) if j > 0 else 0
@@ -413,33 +510,53 @@ def finalize_training_v6(base_raw: bytes, meta: dict, symbols: dict) -> bytes:
                 pos = 0
                 while rem > 0:
                     chunk = min(128, rem)
-                    cmds.append(struct.pack('<HBH', 0x8000 + base_ch + pos, chunk, lookup + 320 + base_ch + pos))
+                    ops.append(op_raw(struct.pack('<HBH', 0x8000 + base_ch + pos, chunk, lookup + 320 + base_ch + pos)))
                     pos += chunk
                     rem -= chunk
             prev_lookup = lookup
 
-        cmds.append(cmd_w(ram('po_scene_offset'), struct.pack('<H', back)))
+        # Atomically update po_scene_offset (2 B) + po_scene_split (1 B)
+        ops.append(op_w(ram('po_scene_offset'), struct.pack('<HB', sky_back, act_base >> 8)))
         if j == 0:
             assert (symbols['render_lines_count'] & 65535) == (symbols['first_render_line'] & 65535) + 1
-            cmds.append(cmd_w(ram('po_scene_bank'), b'\x01'))
-            cmds.append(cmd_w(ram('first_render_line'), bytes(((264 - HEIGHT) // 2, HEIGHT))))
+            ops.append(op_w(ram('po_scene_bank'), b'\x01'))
+            ops.append(op_w(ram('first_render_line'), bytes(((264 - HEIGHT) // 2, HEIGHT))))
 
-        events.append((tick, cmds))
+        raw_events.append((tick, ops))
 
     # At tick 1560 (+24 frames after halting at 1536), draw authentic NES black box + "PUSH START."
-    # directly into the displayed bank-1 front buffer (y=4..23, triplet columns 20..59)!
-    box_cmds = []
+    box_ops = []
     for by, brow in enumerate(box_codes):
-        dst_spi = final_back + (4 + by) * 80 + 20
-        box_cmds.append(struct.pack('<HBH', dst_spi, len(brow), data(brow)))
-    events.append((1560, box_cmds))
+        dst_spi = final_sky_back + (4 + by) * 80 + 20
+        box_ops.append(op_w(dst_spi, brow))
+    raw_events.append((1560, box_ops))
+
+    # Pack all unique write payloads longest-first with substring deduplication!
+    uniq_payloads = sorted(
+        {op[2] for _, ops in raw_events for op in ops if op[0] == 'w'},
+        key=lambda p: (-len(p), p),
+    )
+    pool_start = len(output)
+    locations = {}
+    for p in uniq_payloads:
+        at = output.find(p, pool_start)
+        if at < 0:
+            at = len(output)
+            output.extend(p)
+        locations[p] = at
 
     stream_off = len(output)
     assert stream_off < 65536, f'Training data pool overflow: {stream_off}'
-    for idx_e, (tick, cmds) in enumerate(events):
-        output += struct.pack('<H', tick) + b''.join(cmds)
-        output += struct.pack('<H', 65532 if idx_e == len(events) - 1 else 65535)
-    output += bytes(256)
+    for idx_e, (tick, ops) in enumerate(raw_events):
+        output += struct.pack('<H', tick)
+        for op in ops:
+            if op[0] == 'w':
+                _, dst, p = op
+                output += struct.pack('<HBH', dst, len(p), locations[p])
+            else:
+                output += op[1]
+        output += struct.pack('<H', 65532 if idx_e == len(raw_events) - 1 else 65535)
+    output += bytes(16)
     output += bytes((-len(output)) % 512)
     assert len(output) <= 65536, f'Training resource overflow: {len(output)} > 65536'
     struct.pack_into('<I', output, 4, len(output))
@@ -488,7 +605,32 @@ def build_corner_stage1(match: int, rn: int, rng_seed: int, card_px: bytes | Non
     def snap():
         return bytes(rgb_to_uzebox332(NES_RGB[v]) for v in corner_pixels(m))
 
+    def snap_bruise(d0: int, d1: int) -> bytes:
+        # Exact NES $A85E -> $BAE3 -> (LDX $06; DEX; JSR $BBC3) -> $BD20 bruise overlays:
+        #   d0>=1 on R2 (X=1) -> Mac 1 black eye ($04); d0>=1 on R3 (X=2) -> Mac 2 black eyes ($34).
+        #   d1>=2 -> Opponent bruised pose 2 ($C105: bandaid / missing hair / swollen eye, etc.).
+        mb = Memory()
+        mb[0x10] = 16
+        mb[1] = match
+        cb = CPU(mb)
+        cb.call(0xaae5)
+        cb.call(0xab4e)
+        mb[6] = rn
+        mb[0x3d3] = 0
+        mb[0] = 0xfe
+        mb[0x18] = rng_seed
+        mb[0x3d0] = d0
+        mb[0x3d1] = d1
+        cb.call(0xbae3, maxsteps=500000)
+        cb.x = rn - 1
+        cb.call(0xbbc3)
+        mb[0x10] |= 4
+        cb.call(0xc24a)
+        return bytes(rgb_to_uzebox332(NES_RGB[v]) for v in corner_pixels(mb))
+
     first = snap()
+    mac_bruised_px = snap_bruise(1, 0)
+    opp_bruised_px = snap_bruise(0, 2)
     # Prepend 1 silent audio field to match scene_wait(1) before po_age starts ticking.
     audio_states = [bytes(14)]
     typing_frames = []
@@ -629,6 +771,8 @@ def build_corner_stage1(match: int, rn: int, rng_seed: int, card_px: bytes | Non
     init_ids = enc_triplets(bytes(b))
     glyph_ids = enc_triplets(bytes(glyphs))
     card_ids = enc_triplets(card_strip)
+    mac_bruise_ids = enc_triplets(norm_fr(mac_bruised_px))
+    opp_bruise_ids = enc_triplets(norm_fr(opp_bruised_px))
     assert len(init_ids) == 18560 and len(card_ids) == 17920 and len(glyph_ids) == 240
 
     typing_ids = [(t, enc_triplets(fr)) for t, fr in norm_typing]
@@ -649,6 +793,15 @@ def build_corner_stage1(match: int, rn: int, rng_seed: int, card_px: bytes | Non
     raw += bytes((-len(raw)) % 512)
 
     # Collect all change patches & build deduplicated payload pool
+    def split_changes(old_b: bytes, new_b: bytes, max_span: int = 60):
+        out_c = []
+        for a, p in changes(old_b, new_b):
+            pb = bytes(p)
+            for off in range(0, len(pb), max_span):
+                out_c.append((1280 + a + off, pb[off:off + max_span]))
+        return out_c
+
+    bruise_chs = [split_changes(init_ids, mac_bruise_ids), split_changes(init_ids, opp_bruise_ids)]
     typing_chs = []
     old = init_ids
     for t, now in typing_ids:
@@ -664,7 +817,8 @@ def build_corner_stage1(match: int, rn: int, rng_seed: int, card_px: bytes | Non
     pool = bytearray()
     offsets = {}
     all_payloads = sorted(
-        {p for _, chs, _ in typing_chs + loop_chs for _, p in chs},
+        {p for _, chs, _ in typing_chs + loop_chs for _, p in chs}
+        | {p for bchs in bruise_chs for _, p in bchs},
         key=lambda p: (-len(p), p),
     )
     for p in all_payloads:
@@ -700,7 +854,16 @@ def build_corner_stage1(match: int, rn: int, rng_seed: int, card_px: bytes | Non
         cmds += struct.pack('<H', 65535)
     cmds += struct.pack('<HH', loop_chs[-1][0], 65533)
 
-    raw += cmds + bytes(256)
+    raw += cmds
+    # Append result_patch()-compatible knockdown bruise patch lists (slot 0: Mac, slot 1: Opponent).
+    bruise_ptrs = []
+    for bchs in bruise_chs:
+        bruise_ptrs.append(len(raw))
+        for dst, p in bchs:
+            assert 1 <= len(p) <= 60
+            raw += struct.pack('<HBH', dst, len(p), pool_base + offsets[p])
+        raw += bytes(5)
+    raw += bytes(256)
     raw += bytes((-len(raw)) % 512)
     assert len(raw) <= 65536, (match, rn, len(raw))
 
@@ -712,8 +875,21 @@ def build_corner_stage1(match: int, rn: int, rng_seed: int, card_px: bytes | Non
     raw[16:256] = glyph_ids
     struct.pack_into('<H', raw, 256, stream_start)
     raw[260:264] = b'RAW1'
+    struct.pack_into('<2H', raw, 272, bruise_ptrs[0], bruise_ptrs[1])
     raw[284:288] = b'RND2'
     struct.pack_into('<H', raw, 288, len(raw) // 512)
+
+    # Lossless verification of bruise patches (exact result_patch() semantics)
+    for slot_i, expected_b in enumerate((mac_bruise_ids, opp_bruise_ids)):
+        fb_b = bytearray(raw[1280:19840])
+        at_b = struct.unpack_from('<H', raw, 272 + slot_i * 2)[0]
+        while True:
+            dst, n, src = struct.unpack_from('<HBH', raw, at_b)
+            at_b += 5
+            if not n:
+                break
+            fb_b[dst - 1280:dst - 1280 + n] = raw[src:src + n]
+        assert bytes(fb_b) == expected_b, (match, rn, slot_i)
 
     # Lossless verification of scroll card + entire typing & loop stream replay!
     assert bytes(raw[512 + v + ch * 256] for v in raw[19200:37760] for ch in range(3)) == card_px + bytes(8 * 240)
