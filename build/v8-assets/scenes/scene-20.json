@@ -1,0 +1,10 @@
+{
+  "scene": 20,
+  "name": "champion-major",
+  "bytes": 21504,
+  "triples_before": 91,
+  "triples_added": 2,
+  "triples_total": 93,
+  "patched_cells": 47,
+  "sha256": "5f68eb876ff724475bab9118dff229722a41d71e72b19b5ee577de12f0f5cbd7"
+}

@@ -112,11 +112,10 @@ static void hud(void){
     ring_digit(4,core.mac_stars);
     ring_digit(7,core.mac_hearts<10?255:core.mac_hearts/10);
     ring_digit(8,core.mac_hearts);
-    for(uint8_t i=0;i<6;++i){
-        int8_t mac=(int8_t)((core.mac_stamina+1)>>1)-(int8_t)(i<<3);
-        int8_t opp=(int8_t)((core.opponent_stamina+1)>>1)-(int8_t)(i<<3);
-        ring_tile(11+i,20+(mac<0?0:mac>8?8:mac));
-        ring_tile(18+i,20+(opp<0?0:opp>8?8:opp));
+    int8_t ms=(core.mac_stamina+1)>>1,os=(core.opponent_stamina+1)>>1;
+    for(uint8_t i=0;i<6;++i,ms-=8,os-=8){
+        ring_tile(11+i,20+(ms<0?0:ms>8?8:ms));
+        ring_tile(18+i,20+(os<0?0:os>8?8:os));
     }
     uint8_t cs=core.clock_sec,hide=core.round_flow.phase==PO_ROUND_FLOW_PHASE_BETWEEN_ROUNDS && (core.round_flow.timer&8);
     uint8_t seconds=cs?60-cs:0,minutes=3-core.clock_min-(cs!=0);
@@ -234,16 +233,22 @@ static void position(void){
             mac=pgm_read_byte(frame+1);
         }
         break;
-    case PO_MAC_HITSTUN:
-        if((core.ram[0x50]&127)==8){
-            if(core.ram[0x50]&128)mac=previous_mac;
+    case PO_MAC_HITSTUN:{
+        uint8_t r=core.ram[0x50];
+        if(r&128)mac=previous_mac;
+        else if((r&=127)==8)
 #ifdef PO_MAC_BLOCK_RETURN
-            else mac=mt>4?84:PO_MAC_BLOCK_RETURN;
+            mac=mt>4?84:PO_MAC_BLOCK_RETURN;
 #else
-            else mac=mt>4?84:83;
+            mac=mt>4?84:83;
 #endif
-        }else mac=mt>12?8:9;
+        else{
+            uint8_t h=r>=18,lo=h?22:30;
+            mac=mt>=lo+3?14:mt>=lo?15:16;
+            if(h && mt>=27)po_mac_y=mt>=31?-32:-16;
+        }
         break;
+    }
     case PO_MAC_KNOCKDOWN:
         mac=rf_h<252?(rf_h?pgm_read_byte(po_mac_fall+rf_h):previous_mac):45-(rf_t==2);
         break;
@@ -333,7 +338,6 @@ static uint32_t scene_base(void){return (uint32_t)po_scene_bank<<16;}
 static uint8_t po_resume UI_STORAGE,po_next UI_STORAGE,po_losses UI_STORAGE,po_duration UI_STORAGE,po_wins UI_STORAGE,po_kos UI_STORAGE,po_rematch UI_STORAGE;
 /* NES $A10D demotion table: bits 0..3=demote target (14=Game Over), bit 6=champion, bit 7=circuit floor. */
 static const uint8_t po_demote[14] PROGMEM={0x80,0x00,0x41,0x83,0x03,0x04,0x45,0x87,0x07,0x08,0x09,0x0A,0x4A,0x4E};
-static const uint8_t po_mac_fx[10] PROGMEM={0,17,17,23,0,6,6,6,6,22};
 static void load_opponent(void);
 __uint24 po_anim UI_STORAGE;
 static uint16_t po_anim_due UI_STORAGE;uint16_t po_anim_start UI_STORAGE;
@@ -630,13 +634,13 @@ static uint8_t scene_animate(uint16_t last){
 
 #include "TripletMovieFightLoad.inc"
 #include "TripletMovieUi.inc"
-static uint8_t __attribute__((noinline)) buttons(uint16_t joy){
+static uint8_t __attribute__((noinline)) buttons(uint8_t joy){
+    _Static_assert(BTN_B==1 && BTN_A==2 && BTN_SELECT==4 && BTN_START==8 && BTN_UP==16 && BTN_DOWN==32 && BTN_LEFT==64 && BTN_RIGHT==128,"BTN layout");
     uint8_t r=0;
-    if(joy&BTN_A)r|=PO_INPUT_A;if(joy&BTN_B)r|=PO_INPUT_B;
-    if(joy&BTN_UP)r|=PO_INPUT_UP;if(joy&BTN_DOWN)r|=PO_INPUT_DOWN;
-    if(joy&BTN_LEFT)r|=PO_INPUT_LEFT;if(joy&BTN_RIGHT)r|=PO_INPUT_RIGHT;
-    if(joy&BTN_SELECT)r|=PO_INPUT_SELECT;
-    if(joy&BTN_START)r|=PO_INPUT_START;return r;
+    if(joy&1)r|=64;
+    if(joy&2)r|=128;
+    for(uint8_t m=4,b=32;b;m<<=1,b>>=1)if(joy&m)r|=b;
+    return r;
 }
 #include <avr/interrupt.h>
 static void mark_stack(void){
@@ -644,7 +648,7 @@ static void mark_stack(void){
     uint8_t *end=(uint8_t*)(SP-32);for(uint8_t *p=&__heap_start;p<end;++p)*p=0xA5;SREG=saved;
 }
 int main(void){
-    uint16_t old=0,last=0;uint8_t skip=0,sel_hold=0;
+    uint16_t last=0;uint8_t old=0,skip=0,sel_hold=0;
  extern uint8_t __triplet_ui_start,__triplet_ui_end;
  memset(&__triplet_ui_start,0,(uint16_t)&__triplet_ui_end-(uint16_t)&__triplet_ui_start);
     mark_stack();SetUserPostVsyncCallback(PO_AudioVsync);
@@ -660,14 +664,15 @@ int main(void){
 #if CONTROLLERS_VSYNC_READ == 0
         ReadControllers();
 #endif
-        uint16_t held=ReadJoypad(0),pressed=held&~old;old=held;
+        uint8_t held=ReadJoypad(0),pressed=held&~old;old=held;
         if(held&BTN_SELECT){if(sel_hold<3)++sel_hold;}else sel_hold=0;
         uint8_t ps=po_scene;
         if(ps){
             if(ps==14 && (pressed&(BTN_LEFT|BTN_RIGHT|BTN_UP|BTN_DOWN))){
-                uint8_t ud=(pressed&(BTN_UP|BTN_DOWN))!=0;
-                if(ud){uint8_t v=po_lag_comp+(pressed&BTN_UP?1:4);po_lag_comp=v>=5?v-5:v;}
-                else{uint8_t v=po_opponent+(pressed&BTN_RIGHT?1:13);po_opponent=v>=14?v-14:v;}
+                uint8_t ud=(pressed&(BTN_UP|BTN_DOWN))!=0,lim=ud?5:14;
+                volatile uint8_t *p=ud?&po_lag_comp:&po_opponent;
+                uint8_t v=*p+((pressed&(BTN_UP|BTN_RIGHT))?1:lim-1);
+                *p=v>=lim?v-lim:v;
                 title_choice(ud);
                 goto sync_last;
             }
@@ -715,10 +720,11 @@ int main(void){
             PO_SetInput(&core,buttons(held));PO_Frame(&core,0);++po_ticks;
             __asm__ __volatile__(".global po_round_update_complete\npo_round_update_complete:":::"memory");
             rp=core.round_flow.phase;
-            uint8_t ma=core.mac_action,fx=0;
-            if(ma<10 && (ma!=action || (rp==PO_ROUND_FLOW_PHASE_FIGHT && core.mac_vm.last_result==PO_MACACTION_RESULT_STARTED)))
-                fx=pgm_read_byte(po_mac_fx+ma);
-            if(ma==PO_MAC_STAR_PUNCH && core.mac_action_timer==44)fx=5;
+            uint8_t ma=core.mac_action,mt=core.mac_action_timer,fx=0;
+            if(ma!=action || (rp==PO_ROUND_FLOW_PHASE_FIGHT && core.mac_vm.last_result==PO_MACACTION_RESULT_STARTED))
+                fx=ma==9?22:ma==3?23:(uint8_t)(ma-1)<2?17:0;
+            if(ma==PO_MAC_STAR_PUNCH && mt==44)fx=5;
+            if(!core.mac_vm.punch_connected && (uint8_t)(ma-PO_MAC_LEFT_BODY)<4 && mt==15)fx=6;
             if(core.sound_id)fx=core.sound_id==0x48?128:3;
             if(fx)core.ram[0xF0]=fx;
             for(uint8_t ch=0;ch<2;++ch){PO_AudioEffect(ch,core.ram[0xF0+ch]);core.ram[0xF0+ch]=0;}

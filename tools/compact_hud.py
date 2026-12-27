@@ -27,7 +27,7 @@ def create_source():
     old = reference()[20 * 240:44 * 240]
     pixels = bytearray(old[:16 * 240])
     for y in range(12, 16):
-        for x in range(72, 192):
+        for x in range(73, 192):
             pixels[y * 240 + x] = 0 if y == 14 else 119
         for x in range(192, 240):
             color = old[(y + 8) * 240 + x]

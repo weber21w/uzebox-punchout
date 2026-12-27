@@ -1,0 +1,10 @@
+{
+  "scene": 21,
+  "name": "champion-world",
+  "bytes": 21504,
+  "triples_before": 97,
+  "triples_added": 2,
+  "triples_total": 99,
+  "patched_cells": 47,
+  "sha256": "ed080c7a38fe8c2475ea69f63f24379a6df3ef19df408ab0fc4bf75601bc0bb1"
+}

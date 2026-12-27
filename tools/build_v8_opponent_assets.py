@@ -642,6 +642,11 @@ def rebuild_triplet_atlas(pf: bytes, cw: bytes, match: int):
     ring_at = struct.unpack_from('<I', pf, 40)[0] - 32768
     size, blocks = struct.unpack_from('<HH', pf, ring_at)
     ring = bytearray(unpack(pf[ring_at + 4:ring_at + size], blocks * 256))
+    # Extend left stamina-panel vertical black border (x=72, tx=24) through rows 12, 13, 15
+    # (triplet 79 = (0, panel, panel)) so it mirrors the right vertical border (x=192, tx=64).
+    for y in (12, 13, 15):
+        assert ring[y * 80 + 24] in (79, 115), (match, y, ring[y * 80 + 24])
+        ring[y * 80 + 24] = 79
     # Populate unused HUD glyph slots 45 (solid panel bg) & 46 (panel colon ':') in
     # the 48-byte zero padding at 7120..7167 so end-of-round 3:00 blinks cleanly.
     ring[7120:7136] = bytes([0x55] * 16)

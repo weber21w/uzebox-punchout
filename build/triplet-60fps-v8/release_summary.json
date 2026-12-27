@@ -2,8 +2,8 @@
   "release": "PunchOut 128K 60FPS + Authentic Mac Dodge & Opponent Visual Accuracy (triplet-60fps-v8)",
   "distribution": "dist/128k/PUNCHOUT.UZE",
   "cartridge_bytes": 17497600,
-  "cartridge_sha256": "c1943b042ea08cf3fa221b3913e8a2f82604219e281425fc6868c44f0411fe15",
-  "repro_build_sha256": "c1943b042ea08cf3fa221b3913e8a2f82604219e281425fc6868c44f0411fe15",
+  "cartridge_sha256": "2328d7a2637b8252d34a448bf30b1e39ac3268b4662e8cf20b8fa3a4a3d98c93",
+  "repro_build_sha256": "2328d7a2637b8252d34a448bf30b1e39ac3268b4662e8cf20b8fa3a4a3d98c93",
   "repro_identical": true,
   "prior_v7_backup": "build/triplet-60fps-v7/PUNCHOUT.UZE",
   "prior_v7_sha256": "11afcfe8cf59046398c234b830ae3a80050114312ff87edd6b549004b1bb907d",
@@ -13,15 +13,15 @@
   "prior_v5_sha256": "386ee5fe6da0e9f5b6edeea1279d409f63fa234c3a36a32bfd1cee94a72a4a4f",
   "rollback_backup": "build/triplet-60fps-baseline/dist-128k-dec09-PUNCHOUT.UZE",
   "rollback_sha256": "d3584c9497e66482d4c140782105e3934d1fcbde7243d0d9edf92bd9210de4ea",
-  "program_sha256": "73e271f15d6a33093f23f3d17041d532c55b428eb13c355499e02b41f50de569",
-  "elf_sha256": "a81c53e0783246ffbca986c22b7d328452d6733aafe07cb1e6e7f3243573d4ec",
+  "program_sha256": "b581c977919e1266465ced9a1d072f36caf3ca4de96818a72621bafc70f3da1a",
+  "elf_sha256": "771935e601c4966e6ac801197ee01719132a46865c1f83a74c8e875ea97b79d9",
   "specs": {
     "resolution": "240x192",
     "spiram_banks": 2,
     "spiram_bytes": 131072,
-    "flash_bytes": 61392,
+    "flash_bytes": 61402,
     "flash_budget": 61440,
-    "flash_free": 48,
+    "flash_free": 38,
     "eeprom_linked": false,
     "single_padded_uze": true,
     "packrom_dependency": true,
@@ -29,7 +29,7 @@
     "ui_bytes": 97,
     "heap_start": 4102,
     "ram_before_stack": 250,
-    "min_stack_free_stress": 93
+    "min_stack_free_stress": 94
   },
   "visual_v8_changes": {
     "mac_lateral_dodge": {
@@ -253,7 +253,7 @@
     "src/TrainingRow60.s": "40f4b6cf8236237bff2f3dd64dcde1ac8b7b0ced9400f89a2c8dee22aeed4a34",
     "kernel/uzeboxVideoEngineCore.s": "85dbb479fd2fed8714e7d635d664e2b908eab50872bb22ecf1c8d31be4cb74f2",
     "src/TripletMovieUi.inc": "4432862cf1ebac451c7e984496950a6badc998feda3ccfa190971f9dc2b10ab1",
-    "src/Playable60.c": "599762c52464188055f05e55cd80c67d5f50a69c1fcdd48ed56d87e0dd8bce8b",
+    "src/Playable60.c": "2c6e0678a704b3b060ca1099de67db486587a6092d4cc3eea77221da82fcc1f4",
     "src/PlayableAudio.h": "52a68ed7363362b260af49387c2624b421f459376e46353f40b92a50f5ecbd2b",
     "src/PlayableAudio60.c": "29296ba05c66562d188351d3ed238ef63cb00db8265fc925553d5bc1463bab86",
     "src/2a03_inline60.s": "5493f97d1b7ea783319ce2e9c2056668f23f32731a67721b2cf63a64ba714bf3",
@@ -266,12 +266,15 @@
     "src/PlayableMode60/videoMode.s": "c90e119b853777a0f999cdb27280e4bab5157d6220af14ccfbd28adac7d1b791",
     "src/PlayableMode60/packed_pixels.inc": "cdc147437fca5b75cdbf2bd059e50d7502c8fe5783df957d03dc60ba38de3d88",
     "tools/build_v8_mac_assets.py": "8bcc6690baef7fd6e8d2425cd9665586b274b4adfcc2797aadb81afc1e7a5506",
-    "tools/build_v8_opponent_assets.py": "fc0f334b996073c1e2e2d43e1c2d9858c7489e57f8dfbae11922c5e364510b64",
+    "tools/build_v8_opponent_assets.py": "a3392b4e5803ec394aca338dc1ab21985d88dd647bc302ba564f42fe399e337e",
     "tools/build_v8_opening_scene.py": "714dacb7fc1fecc689fd44115d144106e3dd3163e09c16b2554a2a5ec4b7517f",
     "tools/build_v8_title_scene.py": "98878ca120fa239a76feb420436248474949a3ecaa5ad6c30bfc533cb94426e5",
-    "tools/build_v8_entrance_frames.py": "e0d5222247fa98bbb8bd1a204e0c60202249a52fab0bb0ad8f172f3754b50f7d",
+    "tools/build_v8_entrance_frames.py": "9f3920621b11b070e86054f1ba34e444f873c59343e4d13968e4f6c78fb67fad",
+    "tools/build_v8_champion_scenes.py": "684c68090ecd7b7d1a4b45f930dbdd3315a96d689b6df557c00f4ff14c1c0cbc",
     "tools/build_flow_assets_60fps.py": "7cfaf4d9f1797e8166fa6bfc0e6de2ace3ecfe442f92d79ea727aa49f7f27b6d",
-    "tools/build_triplet_60fps.py": "bffdc9545995d732e0570a47b0682dfb154223cd260516ce2b263cb8762ae3cd",
+    "tools/build_triplet_60fps.py": "ff268c74b6e941c659c9c394e8ccb7e49195b1a8be6a0d7c9f68e3bcd4ed0011",
+    "tools/compact_hud.py": "a2ee9554d37dec7bbe8dc9b4c6938dafc7e8af402cb783a7b7d9cc5af7a805f4",
+    "assets/hud/fight-hud.png": "6404c6c7b3f2fc8a3aebc495c18e4382209afdff1767acbe0e7e6ac5bcad388d",
     "tools/test_visual_v8_accuracy.py": "6bfd71fe893f2a41e856ef550a2b0b9702f7d33e6dab20ef86da8118950e64dc",
     "tools/test_flow_v6_accuracy.py": "a5fdbf0d00482b8ced254295253bc256c2f8c0e7b39f5fbcc42adbb926b19209",
     "tools/test_tas_v7_cartridge.py": "6d395353b3026ab77ca611cba74cb45610d57752666dfb4b2e0560a1ef48598f",
@@ -388,7 +391,7 @@
       "total_gaps": 0,
       "max_delta": 1,
       "total_po_missed": 13,
-      "min_stack_free": 93,
+      "min_stack_free": 94,
       "report": "build/triplet-60fps-v8/stress-slow/stress_report.json"
     },
     "v8_sfx_bruises_biking_and_wcol_live": {
@@ -568,6 +571,8 @@
     "v8_combat_sfx_overhaul": "Built NES Bank-8 SFX table in build_triplet_60fps.py (5,985/6,184 B in Bank-0 12288..18471, leaving all 42 movies' >=18472 payload untouched): scaled Noise to volume*2 (0..30, fixing -7.2 dB weak Block/Whoosh/Dodge), restored f00 hardware-envelope attack (env=15 on start across 11 SFX including F0=8, F0=23, and F1=6/8/11/12/13/19/21), pre-conditioned fight-music sweep_div=7 on F0=3/4/8/19 & F1=7 (bass sweep 408->466->610->798), muted step>=32768 Nyquist wrap-around; removed duplicate contact-frame F0=4 in PunchOutCore60.c, added ApplyOpponentHitFx() on fatal block, and unified Mac action-start SFX (F0=6/17/22/23) via 10B PROGMEM po_mac_fx in Playable60.c with core.sound_id applied last",
     "between_round_knockdown_bruises": "Decoded exact NES Bank 13 $A85E/$BBC3/$BD20 knockdown bruise patches into all 28 corner scenes (53..80, header bytes 272..275, 0 extra SPI RAM/SD sectors, 0 portrait animation overlap across all 14 fighters): mac_knockdowns>=1 applies Mac 1 black eye (R2, $04) or 2 black eyes (R3, $34); opponent_knockdowns>=2 applies each fighter's authentic bruised portrait via result_patch(0/1) in show_scene()",
     "biking_3buffer_tearfree_skyline": "Upgraded finalize_training_v6() in build_flow_assets_60fps.py to 3 Bank-1 sky buffers (0, 6240, 0x8000; cur_sky=cyc%3, off_sky=(cyc+1)%3), eliminating live sky-buffer overwrites on even jobs (22/36 -> 0/60 tear frames on Res 22, 0/48 on Res 23, exact monotonic +1 px every 8 frames)",
-    "atmega644_spi_wcol_free_video_mode": "Raised all OUT SPDR -> OUT SPDR gaps in src/PlayableMode60/videoMode.s to >=17 gap cycles (18 clocks write-to-write) using shared 17-cycle .Lw17_top helper with exact 0-cycle scanline compensation (0 WCOL across Title/Fight/Corner/Movie/Training, exact 1820-cycle scanlines, eliminates top-edge scene seek speckles and entrance movie WCOLs)"
+    "atmega644_spi_wcol_free_video_mode": "Raised all OUT SPDR -> OUT SPDR gaps in src/PlayableMode60/videoMode.s to >=17 gap cycles (18 clocks write-to-write) using shared 17-cycle .Lw17_top helper with exact 0-cycle scanline compensation (0 WCOL across Title/Fight/Corner/Movie/Training, exact 1820-cycle scanlines, eliminates top-edge scene seek speckles and entrance movie WCOLs)",
+    "mac_hitstun_hud_symmetry_and_punch_sfx_timing": "Replaced misplaced mid-air Star Punch descent poses 8/9 (ROM 43/44, y=123/131) in PO_MAC_HITSTUN with exact NES Bank $0B $9C50/$9C7A hitstun poses 14 (ROM 47, y=153, 6f) -> 15 (ROM 48, y=161, 3f) -> 16 (ROM 51, y=170, 30f) plus uppercut po_mac_y=-32/-16; fixed off-by-one range(72,192)->range(73,192) HUD left vertical black border at x=72 (tx=24, triplet 79) across rows 12/13/15 in fight-hud.png, all 14 fights, and all 42 entrance movies (16/16 rows mirroring x=192); moved Mac punch $F0=6 trigger from frame-0 windup to exact NES Bank $0B mt==15 (!punch_connected, 3f before contact) so windup is silent and landed/blocked punches cut off before swoosh peak while whiffs retain the full swoosh",
+    "circuit_champion_full_mac_boots": "Restored Mac's full boots (y=208..215, x=0..71, 47 cells) directly from real NES $B957 into build/v8-assets/scenes/scene-{19,20,21}.bin via tools/build_v8_champion_scenes.py (80/93/99 of 256 triplets, 0 B flash, 0 extra sectors) while keeping live record strip 00-00 00KO at x=75..165 intact"
   }
 }

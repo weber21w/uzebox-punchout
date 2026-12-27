@@ -334,6 +334,13 @@ def _clean_entrance_frame(raw_rgb: bytes) -> bytes:
             for x in range(x0, x1):
                 if frame[4 * 240 + x] == bar_col and frame[3 * 240 + x] == 0:
                     frame[4 * 240 + x] = 0
+    # Extend the left stamina-panel vertical black border (x=72) through rows 12, 13, 15
+    # to mirror the right vertical border (x=192) without touching OAM heads.
+    panel_col = frame[12 * 240 + 73]
+    if panel_col and frame[10 * 240 + 72] == 0:
+        for y in (12, 13, 15):
+            if frame[y * 240 + 72] == panel_col:
+                frame[y * 240 + 72] = 0
     return bytes(frame)
 
 

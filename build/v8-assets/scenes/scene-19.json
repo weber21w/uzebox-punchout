@@ -1,0 +1,10 @@
+{
+  "scene": 19,
+  "name": "champion-minor",
+  "bytes": 21504,
+  "triples_before": 78,
+  "triples_added": 2,
+  "triples_total": 80,
+  "patched_cells": 47,
+  "sha256": "a0397bb797be65a4bd21b695f758206d57f13cc018962bd09d20672a0b40042d"
+}

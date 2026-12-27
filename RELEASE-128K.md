@@ -353,6 +353,32 @@ previously documented visual approximations at full 240×192 60 FPS inside the
         Title, Fight, Corner, Entrance Movie, and Training; exact `1820`-cycle
         scanlines; eliminates top-edge scene seek artifacts and entrance movie
         `WCOL`s while saving flash).
+- **Mac hitstun pose height, HUD left border symmetry, and NES-exact punch SFX timing (`src/Playable60.c`, `assets/hud/fight-hud.png`, `tools/compact_hud.py`, `tools/build_v8_opponent_assets.py`, `tools/build_v8_entrance_frames.py`)**:
+  - **Authentic NES Mac hitstun (`PO_MAC_HITSTUN`)**: Replaced the misplaced
+    mid-air Star Punch descent poses `8`/`9` (ROM `43`/`44`, `y = 123`/`131`,
+    31 px above the ring floor) with the exact NES Bank `$0B` `$9C50`/`$9C7A`
+    hitstun sequence using compiled poses `14` (ROM `47`, `y = 153`, 6f) ->
+    `15` (ROM `48`, `y = 161`, 3f) -> `16` (ROM `51`, `y = 170`, 30f), plus
+    heavy/uppercut knockback `po_mac_y = -32/-16` for `r >= 18` and exact
+    hit-frame `previous_mac` preservation (`r & 128`).
+  - **Symmetric HUD left stamina-panel border**: Fixed the off-by-one
+    `range(72, 192)` -> `range(73, 192)` wipe in `compact_hud.py` /
+    `fight-hud.png` and restored `x = 72` (`tx = 24`, triplet `79`) black
+    pixels on rows `12`, `13`, and `15` across all 14 fights and all 42
+    entrance movies, matching the right border at `x = 192` (`16/16` rows).
+  - **NES-exact Mac punch `$F0=6` timing**: Moved `$F0=6` out of punch
+    frame-0 windup (`mt = 21..23`) to exact NES Bank `$0B` `$9A27`/`$9A67`/
+    `$9AAA`/`$9B4A` timing (`mt == 15` with `!punch_connected`, 3 frames before
+    contact), keeping windup silent and cutting off `$F0=6` before the swoosh
+    peak on landed (`$F0=8`) and blocked (`$F0=4`) punches while preserving
+    the full whiff swoosh on misses.
+  - **Circuit Champion full boots (`tools/build_v8_champion_scenes.py`,
+    `build/v8-assets/scenes/scene-{19,20,21}.bin`)**: Restored the bottom
+    8 px (`y = 208..215, x = 0..71`) of Mac's boots directly from the real NES
+    `$B957` render across all three Circuit Champion screens (Minor `19`,
+    Major `20`, World `21`; `80/93/99` of `256` triplets, `0 B` flash, `0`
+    extra sectors), which `build_playable_scenes.py` had previously wiped when
+    clearing `x = 0..240` for the `00-00 00KO` strip at `x = 75..165`.
 - **Flash reclamation (`src/PlayableStorage60.h`, `src/PlayableStorage60.c`, `src/Playable60.c`, `src/PlayableAudio60.c`, `src/TripletPrepare60.inc`, `src/TripletMovieUi.inc`, `src/TripletMovieFightLoad.inc`, `src/TripletMovieDecode.inc`, `src/PunchOutCore60.c`, `src/PunchOutRoundFlow60.c`, `src/PunchOutGameplayRam60.c`, `tools/build_triplet_60fps.py`)**:
   - Deduplicated `PO_PackedReadDyn`/`PO_PackedWriteDyn` to single `extern`
     definitions, inlined constant-address `PO_PackedRead`/`PO_PackedWrite`
@@ -366,9 +392,10 @@ previously documented visual approximations at full 240×192 60 FPS inside the
     `po_mac`/`po_mac_x`/`po_opponent`/`po_age`/`po_pose`/`po_x`, had
     `PO_AudioInit()` reuse `PO_AudioStop()`, removed redundant pack-time
     header checks, hoisted `HandleGetup()` to a single call site, narrowed
-    `hud()` stamina math to `int8_t`, matched corner scenes via `po_next == 8`,
-    and shared `.Lw17_top` in `videoMode.s` — keeping total flash at **61,392 B**
-    (**48 B free**) with all fixes linked.
+    `hud()` stamina math to `int8_t` and controller `held`/`pressed`/`old` +
+    `buttons()` to 8-bit bit-reversal, matched corner scenes via `po_next == 8`,
+    and shared `.Lw17_top` in `videoMode.s` — keeping total flash at **61,402 B**
+    (**38 B free**) with all fixes linked.
 
 ### NES Combat & TAS Accuracy (`triplet-60fps-v7`)
 
@@ -431,15 +458,15 @@ The cartridge includes all 14 opponents, all three rounds, the original menus,
 championship transitions, both training scenes, results and endings. EEPROM
 code is absent from the executable.
 
-Runtime SPI RAM is **131,072 bytes**. The program occupies **61,392 bytes** of
-the 61,440-byte application area, leaving **48 bytes** free. The complete
+Runtime SPI RAM is **131,072 bytes**. The program occupies **61,402 bytes** of
+the 61,440-byte application area, leaving **38 bytes** free. The complete
 cartridge occupies **17,497,600 bytes** on the SD card; the RAM limit does not
 limit its embedded asset payload.
 
 SHA-256:
 
 ```text
-c1943b042ea08cf3fa221b3913e8a2f82604219e281425fc6868c44f0411fe15
+2328d7a2637b8252d34a448bf30b1e39ac3268b4662e8cf20b8fa3a4a3d98c93
 ```
 
 (Prior releases preserved for rollback: `v7` at
@@ -556,7 +583,7 @@ python3 tools/build_triplet_60fps.py \
 ```
 
 Rebuilding from source reproduces the exact `dist/128k/PUNCHOUT.UZE` cartridge
-SHA-256 (`c1943b042ea08cf3fa221b3913e8a2f82604219e281425fc6868c44f0411fe15`).
+SHA-256 (`2328d7a2637b8252d34a448bf30b1e39ac3268b4662e8cf20b8fa3a4a3d98c93`).
 To run the v8 visual accuracy, real-cartridge TAS & combat accuracy,
 scene-flow accuracy, and 14-fighter active-combat stress suites:
 
