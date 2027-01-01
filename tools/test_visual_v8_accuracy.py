@@ -442,7 +442,7 @@ def run_cuzebox_visual_tests(uze_path: Path, elf_path: Path, shots_dir: Path, po
             for step in range(700):
                 if u8('po_phase') == 0:
                     if 4 <= (step % 24) < 7:
-                        c.cmd('SET_INPUT 0 17 10')  # BTN_UP | BTN_B left face punch
+                        c.cmd('SET_INPUT 0 18 10')  # BTN_UP | BTN_Y left face punch
                     elif (step % 24) == 7:
                         c.cmd('CLEAR_INPUT 0')
                 else:

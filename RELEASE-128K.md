@@ -11,8 +11,53 @@ sidecar files are required.
 The `triplet-60fps-v8` release builds on the locked-60 FPS 128K Triplet runtime
 (`triplet-60fps-v5`), NES scene-flow/training accuracy (`triplet-60fps-v6`),
 and NES combat & 1:1 TAS accuracy (`triplet-60fps-v7`), resolving the two
-previously documented visual approximations at full 240×192 60 FPS inside the
-128 KiB SPI RAM and 61,440-byte flash budgets:
+previously documented visual approximations and adding full hardware polish
+at 240×192 60 FPS inside the 128 KiB SPI RAM and 61,440-byte flash budgets
+(`61,326 / 61,440 B` flash, `114 B` free, `17,478,656 B` cartridge, SHA-256
+`a0b636d0a4a7d40a92767399d9c4c9743e0934f22b64c8686757518722b0f24f`):
+
+### Hardware Polish, Attract Mode, Konami TAS & Fast SD (`triplet-60fps-v8`)
+
+- **`.UZE` Boxing Glove Icon (`assets/icon.raw`, `tools/build_triplet_60fps.py`)**:
+  - Embedded a `16×16` RGB332 boxing glove icon directly into the `.UZE` header
+    (`0x4E..0x14D`, `90/256` non-zero pixels, `8` colors) via `packrom` (`0 B` flash).
+- **Instant Title Glove Punch (`tools/build_v8_title_scene.py`, `src/Playable60.c`)**:
+  - Merged the Title `START` shimmer, 4-frame glove punch, `"LET'S KEEP IT CLEAN!"`,
+    and punch audio (Track 1) directly into Title resource `14` (`0` SD reads /
+    `0 ms` load stall on pressing `START`), freeing resource slot `113`.
+- **Mac Knockdown Getup Rise Animation (`src/TripletPrepare60.inc`)**:
+  - Added the progressive NES bottom-edge rise driven by
+    `core.round_flow.referee_vm.getup_health` (`0x43` hidden → `0x3A` → `0x44..0x47`
+    → `rh==253` standing at `y=202`) with `"GET UP!"` repositioned to `y=192..199`
+    (`0` missed frames across the full getup rise).
+- **Multi-Opponent Attract Mode (`src/Playable60.c`, `tools/build_v8_tas_tape.py`)**:
+  - Idling on the Title screen for `2,730` fields (`45.5 s`, right after the
+    `44.82 s` Title theme ends cleanly) launches automated showcase fights cycling
+    across all 14 fighters (`Bald Bull 1 → Glass Joe → Great Tiger → Soda Popinski →
+    King Hippo → Mr. Sandman → Piston Honda 1 → Super Macho Man → Von Kaiser →
+    Don Flamenco 1 → Mike Tyson → Piston Honda 2 → Don Flamenco 2 → Bald Bull 2`),
+    each running up to `1,600` ticks (~`26.7 s`) or early KO, fading cleanly back
+    to Title, and returning immediately on any button press (including SNES `A`/`X`/`L`/`R`).
+- **Konami Code Hands-Free TAS Playback (`kernel/controllers.s`, `kernel/uzeboxVideoEngineCore.s`, `src/Playable60.c`, `tools/build_v8_tas_tape.py`)**:
+  - Added optional 12-bit SNES polling (`-DPO_SNES_12BIT=1`, preserving the frozen
+    `default/` 8-bit kernel) so physical SNES `A` works alongside `B`/`Y`.
+  - Entering `↑ ↑ ↓ ↓ ← → ← → B A` (or `Y B` / `B Y`) on Title plays hands-free
+    Round 1 KO/TKO TAS fights starting from the highlighted opponent (`M00..M13`
+    through Ending `27`, `0` damage, `0` active-combat missed frames, `0` late
+    movie commits), packed into freed resource slot `113` (`14 × 512 B = 7,168 B`)
+    and staged in unused Bank 0 SPI RAM (`24064..24575`). `START` or `SELECT` exits
+    to Title with `po_lag_comp` restored.
+- **Fast Multi-Sector SD Loading, Controls & Visual/Logic Fixes**:
+  - Multi-sector SD reads (`src/TripletMovieSdCalls.s`, `src/TripletMovieSd.c`,
+    `src/PlayableBootlib.s`) cut hardware SD load times while maintaining `0`
+    late movie commits on `SLOW` SD.
+  - Swapped `BTN_Y` (left punch) and `BTN_B` (right punch) to match NES ergonomics,
+    aligned entrance/fight ring posts and referee KO/TKO placement, fixed Bald Bull
+    ducking height and nighttime jogging staccato/flicker (`src/TrainingRow60.s`),
+    fixed `SELECT` hold during between-round coaching, unified `PO_Bank0..5Streams`
+    into table-driven `src/PunchOutPatternVM60.c` & `src/PunchOutActionSetVM60.c`,
+    and added the authentic NES `$841B` `zero[0xBB] = 0` knockdown reset in
+    `src/PunchOutCore60.c` (fixing a Don Flamenco 2 `OPPONENT_COUNT` softlock).
 
 ### Authentic Mac Dodge & Opponent Visual Fixes (`triplet-60fps-v8`)
 

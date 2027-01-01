@@ -22,8 +22,9 @@ static void __attribute__((noinline)) triplet_fight_picture(void){
 }
 static void load_opponent(void){
     PO_AudioStop();load_begin();
-    movie_fs_init();resource_open(po_opponent);resource_load(256);
+    resource_open(po_opponent);resource_load(256,3);
     triplet_fight_assets();
+    if(po_demo){tas_load(po_opponent);SpiRamWriteFrom(0,PO_TAS_ADDR,sector,512);tas_begin();}
     po_resume=0;po_scene=0;po_age=po_ticks=po_missed=0;po_page=1;
     po_command_front=(uint16_t)PO_T3_COMMAND_FRONT;triplet_fight_picture();
     {uint16_t frame=GetVsyncCounter();while(GetVsyncCounter()==frame);}

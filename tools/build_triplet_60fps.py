@@ -146,7 +146,7 @@ def build_program(out: Path, fast_60fps: bool, flow_v6: bool, visual_v8: bool, e
         objects.append(obj)
 
     # 1. Kernel C & ASM
-    compile_s(ROOT / 'kernel/uzeboxVideoEngineCore.s')
+    compile_s(ROOT / 'kernel/uzeboxVideoEngineCore.s', ['-DPO_SNES_12BIT=1'])
     compile_c(ROOT / 'kernel/uzeboxCore.c')
     compile_s(ROOT / 'kernel/uzeboxSoundEngineCore.s')
     compile_c(ROOT / 'kernel/uzeboxVideoEngine.c')
@@ -183,7 +183,9 @@ def build_program(out: Path, fast_60fps: bool, flow_v6: bool, visual_v8: bool, e
                     'PunchOutGameplayRam.c': ROOT / 'src/PunchOutGameplayRam60.c',
                     'PunchOutRoundFlow.c': ROOT / 'src/PunchOutRoundFlow60.c',
                     'PunchOutRefereeVM.c': ROOT / 'src/PunchOutRefereeVM60.c',
-                    'PunchOutMacActionVM.c': ROOT / 'src/PunchOutMacActionVM60.c'} if flow_v6 else {}
+                    'PunchOutMacActionVM.c': ROOT / 'src/PunchOutMacActionVM60.c',
+                    'PunchOutPatternVM.c': ROOT / 'src/PunchOutPatternVM60.c',
+                    'PunchOutActionSetVM.c': ROOT / 'src/PunchOutActionSetVM60.c'} if flow_v6 else {}
     for src in sorted(SOURCE.glob('PunchOut*.c')):
         if src.name in v6_overrides:
             staged = out / src.name
@@ -563,8 +565,14 @@ def package_cartridge(out: Path, symbols: dict, flow_v6: bool = False, visual_v8
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         stage = Path(tmp)
         (stage / 'assets.dat').write_bytes(payload)
+        icon_src = ROOT / 'assets/icon.raw'
+        icon_line = ''
+        if icon_src.exists():
+            shutil.copyfile(icon_src, stage / 'icon.raw')
+            icon_line = 'icon=icon.raw\n'
         (stage / 'gameinfo.properties').write_text(
-            'name=PunchOut 128K 60FPS\nyear=2026\nspiram=2\ndependency=assets.dat\n'
+            'name=PunchOut 128K 60FPS\nyear=2026\nspiram=2\n'
+            f'{icon_line}dependency=assets.dat\n'
         )
         packrom = os.environ.get('PACKROM') or (
             str(ROOT.parents[1] / 'bin/packrom')

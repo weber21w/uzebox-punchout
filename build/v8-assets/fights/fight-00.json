@@ -39,17 +39,17 @@
       "step": 12
     }
   ],
-  "atlas_free_bytes": 13557,
-  "seeded_free_bytes": 10964,
+  "atlas_free_bytes": 13571,
+  "seeded_free_bytes": 10978,
   "movie_free_bytes": {
-    "1": 7592,
-    "2": 7622,
-    "3": 9218
+    "1": 7606,
+    "2": 7636,
+    "3": 9232
   },
-  "fight_sha256": "d10f90ec39c2724536d3e1b1f47fd561cfbc99d24420e41beb90452ec5a6ed12",
+  "fight_sha256": "a3955066ba15b2c7e658bfbfc0923f395f0d88c3ae820eb7ddf7eb948f33e8d9",
   "movie_sha256": {
-    "1": "23ec2d00782220fdaaf1bc77582698e61473ad82a3318cfd799f3ac60699abc3",
-    "2": "e1c945c62f1204724dd91dd5ca86a1491c528c9342cc53e5b89b4eb042b5e60f",
-    "3": "de4ea2a8f495959b5d8a7113081b7261e7b0bb702896180909d51fb8c4ab0d74"
+    "1": "42def6f7015f87bde592f3ec9aa6c3faf78d784d293459e731e25f351cdc1c7a",
+    "2": "843389b1022ee4a75f05b2733f906a026ca07116d7adae6b2350f02a1988b227",
+    "3": "e4ac6eb9365ca49cfcd94aef1e75e7b67b1f97c0f8c0c73f1ef8ab822808a623"
   }
 }

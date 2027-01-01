@@ -1,12 +1,141 @@
 {
   "resource": 14,
-  "bytes": 46592,
-  "sha256": "168dafa4c3451567a07c766c0c48657702a0d20d4de21385499da860b83b3854",
-  "cleared_rows": [
-    192,
-    199
+  "bytes": 49152,
+  "sha256": "f9eae0d7b3ed92d8e6b8f5bafe6a52db2b166e1c2818e832164c72f0d5374d3e",
+  "unique_slot_triples": 145,
+  "audio_at": 32256,
+  "track0_bytes": 11234,
+  "track1_bytes": 431,
+  "stream_at": 47296,
+  "duration_fields": 183,
+  "animation_frames": 21,
+  "frame_stats": [
+    {
+      "t": 0,
+      "pal_bytes": 768,
+      "pix_bytes": 18560,
+      "spans": 0
+    },
+    {
+      "t": 1,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 7,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 13,
+      "pal_bytes": 215,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 19,
+      "pal_bytes": 215,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 25,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 31,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 37,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 43,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 49,
+      "pal_bytes": 215,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 55,
+      "pal_bytes": 215,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 58,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 61,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 73,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 75,
+      "pal_bytes": 196,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 77,
+      "pal_bytes": 215,
+      "pix_bytes": 0,
+      "spans": 3
+    },
+    {
+      "t": 79,
+      "pal_bytes": 394,
+      "pix_bytes": 440,
+      "spans": 32
+    },
+    {
+      "t": 81,
+      "pal_bytes": 0,
+      "pix_bytes": 96,
+      "spans": 16
+    },
+    {
+      "t": 83,
+      "pal_bytes": 0,
+      "pix_bytes": 266,
+      "spans": 32
+    },
+    {
+      "t": 85,
+      "pal_bytes": 0,
+      "pix_bytes": 328,
+      "spans": 48
+    },
+    {
+      "t": 87,
+      "pal_bytes": 0,
+      "pix_bytes": 1341,
+      "spans": 110
+    }
   ],
-  "cleared_non_black_triplets": 256,
-  "black_triplet_index": 0,
   "preview": "build/v8-assets/scenes/scene-14-preview.png"
 }

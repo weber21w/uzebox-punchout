@@ -54,7 +54,13 @@ def _init_chr_tables():
     _NES_LUT = np.array([rgb_to_uzebox332(NES_RGB[v & 63]) for v in range(64)], dtype=np.uint8)
 
 
-def render_layers_fast(m):
+# Eight arenas have sc_top=431 in NES entrances vs sc_bot=432 in live fights;
+# normalizing sc_top=432 for y_nes<80 keeps HUD, crowd, and ring posts 100%
+# aligned at the fight handoff while preserving exact unshifted OAM fighter heads.
+SHIFTED_TOP_MATCHES = {2, 6, 7, 8, 9, 11, 12, 13}
+
+
+def render_layers_fast(m, fix_sc_top: bool = False):
     """Exact numpy equivalent of capture_bout_intros.render(m), returning (bg, oam, vis, comb)."""
     _init_chr_tables()
     bg_idx = np.zeros((232, 256), dtype=np.uint8)
@@ -69,6 +75,8 @@ def render_layers_fast(m):
     high = 0
     for y in range(232):
         scroll = sc_bot if (y > s0y and not no_split) else sc_top
+        if fix_sc_top and y < 80 and scroll == 431:
+            scroll = 432
         wy = y + wy0
         ty = wy >> 3
         ry = wy & 7
@@ -216,6 +224,7 @@ def build_one(task):
     rendered = {}
     extra_frames = []
     prev_a1 = None
+    shift_top = match in SHIFTED_TOP_MATCHES
     max_tick = first_tick + max(wanted_dues)
     for tick in range(max_tick + 1):
         m.frame = tick
@@ -247,9 +256,9 @@ def build_one(task):
         )
         prev_a1 = cur_a1
         if due in wanted_dues:
-            rendered[due] = render_layers_fast(m)
+            rendered[due] = render_layers_fast(m, fix_sc_top=shift_top)
         elif m12_flex:
-            bg, oam, vis, comb = render_layers_fast(m)
+            bg, oam, vis, comb = render_layers_fast(m, fix_sc_top=shift_top)
             base_hud = np.frombuffer(compact_hud.crop_rgb(bg)[:16 * 240], dtype=np.uint8).copy()
             o_slice = np.frombuffer(oam, dtype=np.uint8)[32 * 240:48 * 240]
             v_slice = np.frombuffer(vis, dtype=np.uint8)[32 * 240:48 * 240]
@@ -269,14 +278,19 @@ def build_one(task):
             assert orig_rgb == prev_orig, (match, round_no, due, 'non-duplicate handoff frame')
             hud_bytes = hud_strips[-1][1]
             hud_strips.append((due, hud_bytes))
-            rgb_frames.append((due, hud_bytes + orig_rgb[16 * 240:]))
+            rgb_frames.append((due, hud_bytes + orig_rgb[len(hud_bytes):]))
             continue
 
         bg, oam, vis, comb = rendered[due]
-        # Verify 100% exact pixel identity on rows 16..191 (y_nes=48..223)!
-        assert comb[48 * 240:224 * 240] == orig_rgb[16 * 240:], (
-            f'Body mismatch below HUD on M{match:02} R{round_no} due={due}'
-        )
+        # Verify 100% exact pixel identity on unmodified rows!
+        if shift_top:
+            assert comb[80 * 240:224 * 240] == orig_rgb[48 * 240:], (
+                f'Body mismatch below crowd on M{match:02} R{round_no} due={due}'
+            )
+        else:
+            assert comb[48 * 240:224 * 240] == orig_rgb[16 * 240:], (
+                f'Body mismatch below HUD on M{match:02} R{round_no} due={due}'
+            )
         # Build 16-row HUD from pure NES BG for all rounds (R1, R2, R3) so R2/R3 entrance
         # movies show filled white bars and real hearts instead of the empty 256K overlay bars.
         base_hud = np.frombuffer(compact_hud.crop_rgb(bg)[:16 * 240], dtype=np.uint8).copy()
@@ -286,9 +300,9 @@ def build_one(task):
         if np.any(v_slice):
             frames_with_oam_in_hud += 1
             base_hud[v_slice != 0] = o_slice[v_slice != 0]
-        hud_bytes = base_hud.tobytes()
+        hud_bytes = base_hud.tobytes() + (comb[48 * 240:80 * 240] if shift_top else b'')
         hud_strips.append((due, hud_bytes))
-        rgb_frames.append((due, hud_bytes + orig_rgb[16 * 240:]))
+        rgb_frames.append((due, hud_bytes + orig_rgb[len(hud_bytes):]))
 
     if extra_frames:
         rgb_frames = sorted(rgb_frames + extra_frames, key=lambda x: x[0])
@@ -351,9 +365,9 @@ def apply_hud_fix(orig_decoded, hud_path: Path):
     assert data['handoff'] == handoff and len(data['frames']) == len(orig_frames)
     rgb_frames = []
     for (due, pix, pal), (hdue, hud_bytes) in zip(orig_frames, data['frames']):
-        assert due == hdue and len(hud_bytes) == 16 * 240
+        assert due == hdue and len(hud_bytes) in (16 * 240, 48 * 240)
         orig_rgb = decode_frame_rgb(pix, pal)
-        rgb_frames.append((due, _clean_entrance_frame(hud_bytes + orig_rgb[16 * 240:])))
+        rgb_frames.append((due, _clean_entrance_frame(hud_bytes + orig_rgb[len(hud_bytes):])))
     for edue, eraw in data.get('extra_frames', []):
         rgb_frames.append((edue, _clean_entrance_frame(eraw)))
     rgb_frames.sort(key=lambda x: x[0])

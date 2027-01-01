@@ -98,17 +98,22 @@ static void prepare(void){
     if(rp==PO_ROUND_FLOW_PHASE_VICTORY && !opp_win &&
        (core.round_flow.timer || rh>=(rc==10?70:39)))
         font_mode=(rc==10)?2:1;
-    uint8_t mac_hide=((rp==PO_ROUND_FLOW_PHASE_MAC_COUNT && rh==44) || opp_win)?2:0;
-    if(rp==PO_ROUND_FLOW_PHASE_MAC_COUNT && mac_hide && (core.round_flow.referee_vm.decision_score_hi || core.round_flow.referee_vm.getup_gesture_timer<=4) && (po_ticks&16))
-        font_mode|=4;
+    uint8_t mac_rise=opp_win?22:0;
+    if(rp==PO_ROUND_FLOW_PHASE_MAC_COUNT && rh==44){
+        uint8_t gp=core.round_flow.referee_vm.getup_health;
+        mac_rise=gp==0x3A?20:(uint8_t)(gp-0x44)<4?(uint8_t)(16-(gp-0x44)*4):22;
+        if((core.round_flow.referee_vm.decision_score_hi || core.round_flow.referee_vm.getup_gesture_timer<=4) && (po_ticks&16))
+            font_mode|=4;
+    }
 
     uint8_t pose=po_pose;int8_t px=po_x;
     crowd_read(0,(uint16_t)PO_T3_CROWD_NATIVE+64+(uint16_t)pose*2,CW_OUT,2);
     uint8_t pb0=CW_OUT[0],pb1=CW_OUT[1];
-    if(pb0<pb1 && opp_top+pb0<48)opp_top=48-pb0;
+    if(po_down){if(pb0<pb1 && opp_top+pb0<48)opp_top=48-pb0;}
+    else if(opp_top<0)opp_top=0;
 
     PO_OppBufKey cur_opp={1,pose,font_mode,px,opp_top};
-    PO_MacBufKey cur_mac={1,po_mac,mac_hide,po_mac_x,po_mac_y};
+    PO_MacBufKey cur_mac={1,po_mac,mac_rise,po_mac_x,po_mac_y};
 
     uint8_t front_slot=(po_command_front==(uint16_t)PO_T3_COMMAND_FRONT)?0:1;
     uint8_t slot=front_slot,opp_hit,mac_hit;
@@ -144,7 +149,7 @@ static void prepare(void){
         }while(!triplet_publish_fast(back,opp_top,height,px,dummy,0,epoch));
         ptr_epoch=epoch;
         if(font_mode&3){triplet_font(back,136,(font_mode&2)?48:0,48);ptr_epoch=po_epoch-1;}
-        if(font_mode&4){triplet_font(back,216,96,8);ptr_epoch=po_epoch-1;}
+        if(font_mode&4){triplet_font(back,192,96,8);ptr_epoch=po_epoch-1;}
         *ok=cur_opp;
     }
     __asm__ __volatile__(".global po_prepare_pose_ready\npo_prepare_pose_ready:":::"memory");
@@ -159,10 +164,18 @@ static void prepare(void){
         crowd_read(0,(uint16_t)po_mac*4,header,4);
         uint16_t address=word(header);uint8_t origin=header[2],mac_height=header[3];
         uint8_t pub_height=(mac_height==66)?88:mac_height;
+        uint8_t mac_hide=(mac_rise==22)?2:0;
         do{
             epoch=po_epoch;
-        }while(!PO_TripletReadMac(address,mac_height,po_mac_x+16,epoch) ||
-               !triplet_publish_fast(back+512,po_mac_y+origin,pub_height,0,
+            if(!PO_TripletReadMac(address,mac_height,po_mac_x+16,epoch))continue;
+            if(mac_height==66 && mac_rise && !mac_hide){
+                uint8_t shift=(uint8_t)(mac_rise*3),keep=(uint8_t)(66-shift);
+                for(uint8_t i=keep;i--;)po_lines[198+shift+i]=po_lines[198+i];
+                uint16_t blank=(uint16_t)po_mac_row_0>>1;
+                uint8_t *dst=po_lines+198;
+                for(uint8_t k=mac_rise;k--;dst+=3){dst[0]=blank;dst[1]=blank>>8;dst[2]=88;}
+            }
+        }while(!triplet_publish_fast(back+512,po_mac_y+origin,pub_height,0,
                    (uint16_t)po_mac_row_0>>1,1|mac_hide,epoch));
         *mk=cur_mac;
     }

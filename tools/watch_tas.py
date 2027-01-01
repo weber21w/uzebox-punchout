@@ -61,9 +61,9 @@ def pick_free_port() -> int:
 def nes_to_snes(nes_mask: int) -> int:
     out = 0
     if nes_mask & 0x80:
-        out |= 2     # A -> SNES Y
+        out |= 1     # A (Right punch) -> SNES B
     if nes_mask & 0x40:
-        out |= 1     # B -> SNES B
+        out |= 2     # B (Left punch) -> SNES Y
     if nes_mask & 0x20:
         out |= 4     # SELECT
     if nes_mask & 0x10:

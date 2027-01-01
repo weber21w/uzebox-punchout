@@ -589,6 +589,18 @@ SetVsyncCounter:
 ;*****************************
 .section .text.ReadJoypad
 ReadJoypad:
+#if PO_SNES_12BIT
+	tst r24
+	brne rj_p2
+
+	lds r24,joypad1_status_lo
+	lds r25,joypad1_status_lo+1
+	ret
+rj_p2:
+	lds r24,joypad2_status_lo
+	lds r25,joypad2_status_lo+1
+	ret
+#else
 	clr r25 ; Eight-bit cache, uint16_t public API.
 	tst r24
 	brne rj_p2
@@ -599,6 +611,7 @@ rj_p2:
 	lds r24,joypad2_status_lo
 
 	ret
+#endif
 
 #include "controllers.s"
 

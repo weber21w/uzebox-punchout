@@ -46,6 +46,38 @@ ReadButtons:
     brne .Lpad_bit
     sts joypad1_status_lo,r24
     sts joypad2_status_lo,r25
+#if PO_SNES_12BIT
+    cpi r24,15 /* B+Y+Select+Start, with no D-pad direction held. */
+    breq .Lpad_reset
+    cpi r25,15
+    breq .Lpad_reset
+    clr r24
+    clr r25
+    ldi r18,1
+.Lpad_hi:
+    lpm
+    lpm
+    lpm
+    lpm
+    cbi _SFR_IO_ADDR(JOYPAD_OUT_PORT),JOYPAD_CLOCK_PIN
+    sbis _SFR_IO_ADDR(JOYPAD_IN_PORT),JOYPAD_DATA1_PIN
+    or r24,r18
+    sbis _SFR_IO_ADDR(JOYPAD_IN_PORT),JOYPAD_DATA2_PIN
+    or r25,r18
+    sbi _SFR_IO_ADDR(JOYPAD_OUT_PORT),JOYPAD_CLOCK_PIN
+    lpm
+    lpm
+    lpm
+    lpm
+    lsl r18
+    cpi r18,16
+    brne .Lpad_hi
+    sts joypad1_status_lo+1,r24
+    sts joypad2_status_lo+1,r25
+    ret
+.Lpad_reset:
+    jmp SoftReset
+#else
     cpi r24,15 /* B+Y+Select+Start, with no D-pad direction held. */
     breq .Lpad_reset
     cpi r25,15
@@ -54,4 +86,5 @@ ReadButtons:
     jmp SoftReset
 .Lpad_return:
     ret
+#endif
 .size ReadControllers,.-ReadControllers

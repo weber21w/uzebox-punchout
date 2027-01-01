@@ -5,13 +5,15 @@
 #else
 #define TMI_MAGIC 0x36494d54UL
 #endif
+#ifndef tm_clock
 #define tm_clock ((uint8_t*)&po_storage+520)
+#endif
+#define tm_hdr_mark ((uint8_t*)&po_storage+524)
+#define tm_end_mark ((uint8_t*)&po_storage+529)
 #define tm_core_ready po_buffer_ready
 extern uint8_t po_triplet_mutable;
 
-static void __attribute__((noinline)) movie_next_read(void){
-    sd_next();sd_read();
-}
+static void __attribute__((noinline)) fs_mark(void *d,const void *s){memcpy(d,s,5);}
 static void movie_clock(void){
     uint8_t *clock=core.ram+0x100,s=tm_clock[1],t=0;
     while(s>=10){s-=10;++t;}
@@ -19,53 +21,43 @@ static void movie_clock(void){
     clock[6]=tm_clock[2];clock[7]=tm_clock[3];
     core.clock_min=tm_clock[0];core.clock_sec=tm_clock[1];core.clock_frame=tm_clock[2];
 }
-static uint8_t fs_cache[14] UI_STORAGE;
-static void movie_fs_init(void){
+extern uint8_t FS_Init_PunchOut(void);
+static uint8_t fs_cache[sizeof(fs)] UI_STORAGE;
+static void __attribute__((noinline)) movie_fs_init(void){
+    if(fs_cache[3]){memcpy(&fs,fs_cache,sizeof(fs));return;}
     memset(&fs,0,sizeof(fs));
-    if(fs_cache[3]){memcpy(&fs,fs_cache,14);return;}
     fs.bufp=sector;
     SetRenderingParameters(16,232);
-    {uint8_t error=FS_Init(&fs);if(error)fail(10+error);}
+    {uint8_t error=FS_Init_PunchOut();if(error)fail(error);}
     SetRenderingParameters(16,0);
-    memcpy(fs_cache,&fs,14);
-}
-static void movie_open(uint8_t index,uint8_t later){
-    movie_fs_init();resource_open(index);
-    if(later){
-        sd_skip(word(sector+288));sd_read();
-    }
-    memcpy(po_palette,sector+256,256);
-    movie_next_read();
-    memcpy(po_palette+256,sector,512);
-}
-static void movie_preserve(uint16_t block,uint16_t first,uint16_t bytes){
-    uint16_t end=first+bytes,offset=first>block?first-block:0;
-    if(offset>=512 || end<=block)return;
-    uint16_t count=end-block;if(count>512)count=512;
-    crowd_read(1,block+offset,sector+offset,count-offset);
-}
-static void movie_reload(void){
-    movie_next_read();
-    po_buffered=1;resource_load(256);
+    memcpy(fs_cache,&fs,sizeof(fs));
 }
 static void movie_prime(void){
     triplet_fight_assets();
     if(po_resume)core.round_flow.timer=0;
     core.input_now=PO_INPUT_START;core.input_pressed=0;
-    /* The FIFO is not needed until the second movie load. This preserves
-     * the live campaign state instead of compiling a captured entry. */
-    tm_write(tm_fifo_bank,tm_fifo,&core,sizeof(core));
+    /* Stash live core in Bank-1 PO_T3_CROWD_BACK (unused by movies and untouched by
+     * frame-0 prepare() since all 14 fighters start below crowd y=80), leaving the
+     * 128 KiB movie snapshot 100% clean so zero data sectors need reloading! */
+    tm_write(1,(uint16_t)PO_T3_CROWD_BACK,&core,sizeof(core));
     if(po_resume)PO_Frame(&core,0);
     movie_clock();
     po_command_front=(uint16_t)PO_T3_COMMAND_BACK;triplet_fight_picture();
-    tm_read(tm_fifo_bank,tm_fifo,&core,sizeof(core));PO_TableReset();
+    tm_read(1,(uint16_t)PO_T3_CROWD_BACK,&core,sizeof(core));PO_TableReset();
+    uint8_t prof=CW->profile;crowd_init();CW->profile=prof;
     tm_core_ready=!po_resume;po_resume=0;
 }
 static void movie_load(uint8_t index){
     uint8_t later=(uint8_t)(index-82)>=14;
     PO_AudioStop();load_begin();
-    movie_open(index,later);
-    movie_next_read();resource_load(256);
+    resource_open(index);
+    if(later){
+        sd_skip(word(sector+288));sd_read();
+    }
+    fs_mark(tm_hdr_mark,&fs.cclus);
+    sd_skip(2);sd_read();
+    resource_load(256,3);
+    fs_mark(tm_end_mark,&fs.cclus);
     tm_read(0,11764,sector,40);
     tm_maps=word(sector+8);tm_maps_bank=sector[10];uint32_t audio=dword(sector+12);
     tm_fifo=word(sector+16);tm_fifo_bank=sector[18];
@@ -85,8 +77,17 @@ static void movie_load(uint8_t index){
     tm_front=0;
 #endif
     po_resume=later;po_buffered=0;po_ticks=po_missed=po_movie_late=0;po_page=1;
-    movie_prime();movie_open(index,later);movie_reload();
-    sd_skip(tm_size>>9);
+    movie_prime();
+    /* Restore fs (po_lines+384) which movie_prime's PO_TripletDecode (height*3>384) overwrites,
+     * before reading the TAS tape or reloading the two movie palette sectors. */
+    movie_fs_init();
+    if(po_demo && !later){
+        tas_load(po_opponent);
+        tm_write(1,(uint16_t)PO_T3_CROWD_BACK,sector,512);
+    }
+    fs_mark(&fs.cclus,tm_hdr_mark);sd_read();memcpy(po_palette,sector+256,256);
+    sd_next();sd_read();memcpy(po_palette+256,sector,512);
+    fs_mark(&fs.cclus,tm_end_mark);sd_skip(tm_size>>9);
     tm_map();po_scene_palette=1;PO_AudioInit(audio);PO_AudioTrack(0);
     po_scene=index;po_scrolling=0;po_age=0;
     {uint16_t v=GetVsyncCounter();while(GetVsyncCounter()==v);}
@@ -94,13 +95,16 @@ static void movie_load(uint8_t index){
     SetRenderingParameters(32,192);
     __asm__ __volatile__(".global po_movie_started\npo_movie_started:\nnop":::"memory");
 #if CONTROLLERS_VSYNC_READ == 0
-    uint8_t mv=po_epoch;
+    uint8_t mv=po_epoch;ReadControllers();
 #endif
+    uint8_t sel=1;
     while(po_buffered==3){
 #if CONTROLLERS_VSYNC_READ == 0
         if(po_epoch!=mv){mv=po_epoch;ReadControllers();}
 #endif
-        if(ReadJoypad(0)&BTN_SELECT){show_scene(14);return;}
+        uint8_t s=ReadJoypad(0)&(po_demo?(BTN_SELECT|BTN_START):BTN_SELECT);
+        if(s && !sel){show_scene(14);return;}
+        sel=s;
         movie_step();PO_AudioService();
     }
 }
@@ -109,7 +113,16 @@ static void movie_step(void){
     if(tm_state>=2 && age>=tm_due && (!sync_phase || sync_pulse>=230)){
         if(age!=tm_due)++po_movie_late;
         if(tm_state==3){
-            if(!tm_core_ready)fail(45);ClearVsyncFlag();movie_clock();
+            if(!tm_core_ready)fail(45);ClearVsyncFlag();
+            if(po_demo){
+                for(uint16_t a=0;a<512;a+=128){
+                    crowd_read(1,(uint16_t)PO_T3_CROWD_BACK+a,po_lines,128);
+                    crowd_write(0,PO_TAS_ADDR+a,po_lines,128);
+                    crowd_read(1,CW_CLEAN+a,po_lines,128);
+                    crowd_write(1,(uint16_t)PO_T3_CROWD_BACK+a,po_lines,128);
+                }
+                tas_begin();
+            }else movie_clock();
             uint8_t profile=CW->profile;
             crowd_read(0,(uint16_t)PO_T3_RGB,po_palette,768);
             CW->profile=255;crowd_publish_profile(profile);CW->profile=profile;

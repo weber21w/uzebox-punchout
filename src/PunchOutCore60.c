@@ -12,18 +12,27 @@
 #include "PunchOutTables.h"
 #include "PunchOutOpponents.h"
 #include "PunchOutRomFacts.h"
-#include "PunchOutBank0FrameCommands.h"
-#include "PunchOutBank1FrameCommands.h"
-#include "PunchOutBank2FrameCommands.h"
-#include "PunchOutBank3FrameCommands.h"
-#include "PunchOutBank4FrameCommands.h"
-#include "PunchOutBank5FrameCommands.h"
 #include "PunchOutBank1WindowVM.h"
 #include "PunchOutBank3WindowVM.h"
 #include "PunchOutBank4WindowVM.h"
 #include "PunchOutBank5WindowVM.h"
 #include "PunchOutGameplayRam.h"
 #include "PunchOutRoundFlow.h"
+
+/* Unified frame-command pointer & script bank tables across all 14 fighters
+ * (every fighter stores Hi = Lo - 0x80 and uses 16 max trigger steps). */
+static const u16 po_fc_lo[14] PROGMEM = {
+	0x0af3, 0x1eae, 0x4ba8, 0x09f3, 0x138c, 0x1dae, 0x2bbd,
+	0x4ca8, 0x3d2b, 0x2cbd, 0x08f3, 0x2dbd, 0x3c2b, 0x4aa8,
+};
+static const u16 po_fc_bank[6][3] PROGMEM = {
+	{ 0x0100, 0x8B5F, 0x92B6 },
+	{ 0x0e28, 0x8755, 0x8C2E },
+	{ 0x1538, 0x8A3D, 0x9223 },
+	{ 0x20e9, 0x8DD2, 0x97F7 },
+	{ 0x323d, 0x8EE0, 0x9838 },
+	{ 0x3fb1, 0x8D5D, 0x97A9 },
+};
 
 static void ResetFightRam(PunchOutCore *po)
 {
@@ -90,34 +99,17 @@ static void Bank0FramePathFrame(PunchOutCore *po, u8 update_guard)
 			if(PO_FrameCommandVM_RepeatStep(&po->bank0_framecmd_vm,po->ram,PO_RAM_SIZE) != PO_FRAMECMD_RESULT_COMMAND)
 				goto present_frame;
 		}
-		if(PO_Bank5FrameCommandsHasData(po->opponent_body_bank, po->opponent_matchup) != 0)
+		if(po->current_match < 14 && po->opponent_body_bank < 6)
 		{
-			PO_Bank5FrameCommandsRunTrigger(&po->bank0_framecmd_vm, po->opponent_matchup, frame_code, po->ram, PO_RAM_SIZE);
-			ran_frame_command = 1;
-		}
-		else if(PO_Bank4FrameCommandsHasData(po->opponent_body_bank, po->opponent_matchup) != 0)
-		{
-			PO_Bank4FrameCommandsRunTrigger(&po->bank0_framecmd_vm, po->opponent_matchup, frame_code, po->ram, PO_RAM_SIZE);
-			ran_frame_command = 1;
-		}
-		else if(PO_Bank3FrameCommandsHasData(po->opponent_body_bank, po->opponent_matchup) != 0)
-		{
-			PO_Bank3FrameCommandsRunTrigger(&po->bank0_framecmd_vm, po->opponent_matchup, frame_code, po->ram, PO_RAM_SIZE);
-			ran_frame_command = 1;
-		}
-		else if(PO_Bank2FrameCommandsHasData(po->opponent_body_bank, po->opponent_matchup) != 0)
-		{
-			PO_Bank2FrameCommandsRunTrigger(&po->bank0_framecmd_vm, po->opponent_matchup, frame_code, po->ram, PO_RAM_SIZE);
-			ran_frame_command = 1;
-		}
-		else if(PO_Bank1FrameCommandsHasData(po->opponent_body_bank, po->opponent_matchup) != 0)
-		{
-			PO_Bank1FrameCommandsRunTrigger(&po->bank0_framecmd_vm, po->opponent_matchup, frame_code, po->ram, PO_RAM_SIZE);
-			ran_frame_command = 1;
-		}
-		else if(po->opponent_body_bank == 0x00 && PO_Bank0FrameCommandsHasData(po->opponent_matchup) != 0)
-		{
-			PO_Bank0FrameCommandsRunTrigger(&po->bank0_framecmd_vm, po->opponent_matchup, frame_code, po->ram, PO_RAM_SIZE);
+			u16 ptr = 0;
+			if(!po->bank0_framecmd_vm.active && frame_code)
+			{
+				u16 tbl = pgm_read_word(po_fc_lo + po->current_match) - ((frame_code & 0x40) ? 0x80 : 0);
+				ptr = PO_TableWord((const u16 *)tbl + (frame_code & 0x3F));
+			}
+			const u16 *b = po_fc_bank[po->opponent_body_bank];
+			PO_FrameCommandVM_RunBank(&po->bank0_framecmd_vm, po->ram, PO_RAM_SIZE, ptr,
+				(const u8 *)pgm_read_word(b), pgm_read_word(b + 1), pgm_read_word(b + 2), 16);
 			ran_frame_command = 1;
 		}
 present_frame:
@@ -605,6 +597,7 @@ static void ApplyMacPunchHit(PunchOutCore *po, u8 hit_kind, u8 control_reason)
 		SyncGameplayFieldsFromRam(po);
 		zero[5]=1;
         zero[0xBA]=0;
+        zero[0xBB]=0; /* NES $841B: clear interrupted attack-script $BB before fall stream. */
 	}
 }
 

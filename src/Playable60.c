@@ -41,31 +41,38 @@ static int8_t triangle(uint16_t t,int8_t lo,int8_t hi){
 }
 /* Shared SD resource loader: the caller consumes the first-sector header. */
 extern volatile uint8_t po_buffered;
-static void movie_preserve(uint16_t,uint16_t,uint16_t);
 extern void PO_AudioBuffer(void);
+extern uint8_t SD_Skip_Fast(uint16_t n);
+extern uint8_t SD_Read_Multi(uint8_t count);
+static void __attribute__((noinline)) movie_fs_init(void);
 static void __attribute__((noinline)) load_begin(void){SetRenderingParameters(16,0);po_enabled=0;po_loading=1;}
 static void __attribute__((noinline)) sd_next(void){if(FS_Next_Sector(&fs))fail(5);}
 static void __attribute__((noinline)) sd_read(void){if(FS_Read_Sector(&fs))fail(4);++po_sd_reads;}
-static void __attribute__((noinline)) sd_skip(uint16_t n){while(n--){sd_next();PO_AudioService();}}
-static void resource_open(uint8_t index){
-    FS_Select_Root(&fs);uint32_t cluster=FS_Find(&fs,0x5055,0x4e43,0x484f,0x5554,0x555a,0x4500);
-    if(!cluster)fail(3);FS_Select_Cluster(&fs,cluster);
+static void __attribute__((noinline)) sd_skip(uint16_t n){uint8_t e=SD_Skip_Fast(n);if(e)fail(e);}
+static void __attribute__((noinline)) resource_open(uint8_t index){
+    movie_fs_init();
     sd_skip(121);sd_read();
     if(dword(sector)!=0x31424650UL)fail(8);
     uint16_t skip=word(sector+8+(uint16_t)index*4);
     sd_skip(skip-121);sd_read();
 }
-static void resource_load(uint16_t sectors){
+static void __attribute__((noinline)) resource_load(uint16_t sectors,uint8_t max_burst){
     /* All resource sizes/destinations are sector-aligned starting at SPI 0.
-     * The caller has already read its first sector. */
-    uint16_t to=0;uint8_t bank=0;
-    while(sectors){
-        if(po_buffered==1 && bank==1){movie_preserve(to,0,1280);movie_preserve(to,0xe000,6272);movie_preserve(to,0xfc80,448);}
-        SpiRamWriteFrom(bank,to,sector,512);
+     * The caller has already read its first sector into sector[512]. */
+    uint16_t to=0;uint8_t bank=0,n=1;
+    for(;;){
+        for(uint8_t i=0;i<n;++i){
+            SpiRamWriteFrom(bank,to,i?po_palette+(i==2?512:0):sector,512);
+            to+=512;if(!to)++bank;
+        }
         PO_AudioService();
-        to+=512;if(!to)++bank;
-        if(!--sectors)break;
-        sd_next();sd_read();
+        if(!(sectors-=n))break;
+        sd_next();
+        n=fs.csize-fs.csec;
+        if(n>max_burst)n=max_burst;
+        if(n>sectors)n=(uint8_t)sectors;
+        if(SD_Read_Multi(n))fail(4);
+        po_sd_reads+=n;fs.csec+=n-1;
     }
 }
 static uint32_t descriptor_base;
@@ -525,6 +532,13 @@ static void tm_prefetch(void){
     __asm__ __volatile__(".global tmi_sd_done\ntmi_sd_done:":::"memory");
 }
 #include "TripletMovieDecode.inc"
+/* Attract Mode (1) & Konami-code TAS (2) replay state (stored in resource 113). */
+#define PO_SNES_A 256
+#define tm_clock ((uint8_t*)&po_storage+520)
+static void movie_clock(void);
+volatile uint8_t po_demo UI_STORAGE;
+static uint8_t po_konami UI_STORAGE,po_saved_lag UI_STORAGE,po_attract UI_STORAGE,po_tas_btn UI_STORAGE,po_tas_rem UI_STORAGE;
+static uint16_t po_tas_pos UI_STORAGE;
 static void show_scene(uint8_t index){
     uint8_t ps=po_scene,is_res=(uint8_t)(index-15)<4;
     uint8_t next_profile=(uint8_t)(ps-15)<4 && (uint8_t)(index-39)<14;
@@ -533,7 +547,7 @@ static void show_scene(uint8_t index){
     load_begin();
     if((uint8_t)(index-82)<14 || po_buffered==2){movie_load(index);return;}
     if(keep_music)PO_AudioBuffer();else PO_AudioStop();
-    movie_fs_init();PO_AudioService();resource_open(index);
+    PO_AudioService();resource_open(index);
     po_buffered=0;
 #ifdef PO_SHARED_SCENE_READ
     CW->pad=po_buffered;
@@ -542,8 +556,8 @@ static void show_scene(uint8_t index){
     uint16_t scene_audio=word(sector+8);po_next=sector[10];po_duration=is_res?sector[464+po_opponent]:sector[12];
     po_anim_start=word(sector+256);
     po_scene_bank=0;anim_rewind();
-    resource_load(sectors);
-    if(index==14){po_losses=po_wins=po_kos=po_rematch=0;title_choice(0);title_choice(1);}
+    resource_load(sectors,keep_music?1:3);
+    if(index==14){if(po_demo)po_lag_comp=po_saved_lag;po_losses=po_wins=po_kos=po_rematch=0;po_anim=0;po_demo=po_konami=0;title_choice(0);title_choice(1);}
     scene_record();
     if(is_res)result_record(index);
     if(po_next==8){
@@ -556,8 +570,7 @@ static void show_scene(uint8_t index){
     else if(scene_audio){PO_AudioInit(scene_audio);PO_AudioTrack(0);}
     PO_AudioService();
     /* Three scene palette pages reuse the fight palette and first two command pages. */
-    uint16_t palette=(uint16_t)po_palette;
-    SpiRamReadInto(0,512,(uint8_t*)palette,768);po_scene_palette=palette>>8;
+    SpiRamReadInto(0,512,po_palette,768);po_scene_palette=1;
     po_scene=index;po_scene_offset=1280;po_scene_split=0;po_scrolling=0;po_corner_loop=0;
     if(po_anim)po_anim_due=anim_word();
     if(is_res)po_anim_due=(uint16_t)po_duration<<6;
@@ -632,14 +645,45 @@ static uint8_t scene_animate(uint16_t last){
     }
 }
 
+#define PO_TAS_ADDR 24064U
+static const uint8_t po_konami_dir[8] PROGMEM={BTN_UP,BTN_UP,BTN_DOWN,BTN_DOWN,BTN_LEFT,BTN_RIGHT,BTN_LEFT,BTN_RIGHT};
+static const uint8_t po_attract_order[14] PROGMEM={6,0,5,8,4,11,2,12,1,3,13,7,10,9};
+static void __attribute__((noinline)) tas_load(uint8_t slot){
+    resource_open(113);
+    if(slot){sd_skip(slot);sd_read();}
+}
+static uint8_t __attribute__((noinline)) tas_byte(void){
+    uint8_t b;CrowdRead(0,PO_TAS_ADDR+po_tas_pos,&b,1);return b;
+}
+static void __attribute__((noinline)) tas_begin(void){
+    uint8_t h[6];CrowdRead(0,PO_TAS_ADDR,h,6);
+    core.ram[0x19]=h[0];core.fight_frame=h[1];core.input_now=0;
+    memcpy(tm_clock,h+2,4);movie_clock();
+    po_tas_pos=6;po_tas_btn=po_tas_rem=0;
+}
+static uint8_t __attribute__((noinline)) tas_step(void){
+    if(po_tas_rem){--po_tas_rem;return po_tas_btn;}
+    while(po_tas_pos<512){
+        uint8_t c=tas_byte();
+        if(!c)return 0;
+        if(c==255){if(core.round_flow.phase!=PO_ROUND_FLOW_PHASE_FIGHT)return 0;++po_tas_pos;continue;}
+        ++po_tas_pos;
+        if(c&128){po_tas_btn=tas_byte();++po_tas_pos;po_tas_rem=(c&127)-1;}
+        else{po_tas_btn=0;po_tas_rem=c-1;}
+        return po_tas_btn;
+    }
+    return 0;
+}
+static void __attribute__((noinline)) title_punch_start(void){
+    anim_rewind();po_age=0;po_anim_due=anim_word();PO_AudioTrack(1);
+}
+
 #include "TripletMovieFightLoad.inc"
 #include "TripletMovieUi.inc"
 static uint8_t __attribute__((noinline)) buttons(uint8_t joy){
-    _Static_assert(BTN_B==1 && BTN_A==2 && BTN_SELECT==4 && BTN_START==8 && BTN_UP==16 && BTN_DOWN==32 && BTN_LEFT==64 && BTN_RIGHT==128,"BTN layout");
+    _Static_assert(BTN_B==1 && BTN_Y==2 && BTN_SELECT==4 && BTN_START==8 && BTN_UP==16 && BTN_DOWN==32 && BTN_LEFT==64 && BTN_RIGHT==128,"BTN layout");
     uint8_t r=0;
-    if(joy&1)r|=64;
-    if(joy&2)r|=128;
-    for(uint8_t m=4,b=32;b;m<<=1,b>>=1)if(joy&m)r|=b;
+    for(uint8_t i=8;i--;joy>>=1)r=(r<<1)|(joy&1);
     return r;
 }
 #include <avr/interrupt.h>
@@ -648,7 +692,7 @@ static void mark_stack(void){
     uint8_t *end=(uint8_t*)(SP-32);for(uint8_t *p=&__heap_start;p<end;++p)*p=0xA5;SREG=saved;
 }
 int main(void){
-    uint16_t last=0;uint8_t old=0,skip=0,sel_hold=0;
+    uint16_t last=0,old16=0;uint8_t skip=0,sel_hold=0;
  extern uint8_t __triplet_ui_start,__triplet_ui_end;
  memset(&__triplet_ui_start,0,(uint16_t)&__triplet_ui_end-(uint16_t)&__triplet_ui_start);
     mark_stack();SetUserPostVsyncCallback(PO_AudioVsync);
@@ -664,30 +708,57 @@ int main(void){
 #if CONTROLLERS_VSYNC_READ == 0
         ReadControllers();
 #endif
-        uint8_t held=ReadJoypad(0),pressed=held&~old;old=held;
+        uint16_t held16=ReadJoypad(0),pressed16=held16&~old16;old16=held16;
+        uint8_t held=(uint8_t)held16,pressed=(uint8_t)pressed16;
         if(held&BTN_SELECT){if(sel_hold<3)++sel_hold;}else sel_hold=0;
         uint8_t ps=po_scene;
         if(ps){
-            if(ps==14 && (pressed&(BTN_LEFT|BTN_RIGHT|BTN_UP|BTN_DOWN))){
-                uint8_t ud=(pressed&(BTN_UP|BTN_DOWN))!=0,lim=ud?5:14;
-                volatile uint8_t *p=ud?&po_lag_comp:&po_opponent;
-                uint8_t v=*p+((pressed&(BTN_UP|BTN_RIGHT))?1:lim-1);
-                *p=v>=lim?v-lim:v;
-                title_choice(ud);
-                goto sync_last;
+            if(ps==14 && !po_anim){
+                if(pressed16){
+                    po_age=0;
+                    uint8_t k=po_konami;
+                    if(k<8){
+                        if(pressed16==pgm_read_byte(po_konami_dir+k))++k;
+                        else k=pressed16==BTN_UP?(k==2?2:1):0;
+                    }else if(k==8){
+                        k=pressed16==BTN_B?9:pressed16==BTN_Y?10:(pressed16==BTN_UP?1:0);
+                    }else if((k==9 && (pressed16==PO_SNES_A || pressed16==BTN_Y)) || (k==10 && pressed16==BTN_B)){
+                        po_saved_lag=po_lag_comp;po_lag_comp=0;po_demo=2;po_konami=0;title_punch_start();goto sync_last;
+                    }else k=pressed16==BTN_UP?1:0;
+                    po_konami=k;
+                }
+                if(pressed&(BTN_LEFT|BTN_RIGHT|BTN_UP|BTN_DOWN)){
+                    uint8_t ud=(pressed&(BTN_UP|BTN_DOWN))!=0,lim=ud?5:14;
+                    volatile uint8_t *p=ud?&po_lag_comp:&po_opponent;
+                    uint8_t v=*p+((pressed&(BTN_UP|BTN_RIGHT))?1:lim-1);
+                    *p=v>=lim?v-lim:v;
+                    title_choice(ud);
+                    goto sync_last;
+                }
+                if(pressed&BTN_START){title_punch_start();goto sync_last;}
             }
             uint8_t corner=(uint8_t)(ps-53)<28;
             if(pressed&BTN_SELECT){
-                if(ps==14)load_opponent();
+                if(ps==14 && !po_anim)load_opponent();
                 else if(corner){
                     if(!core.ram[0x3D8-0x200])core.ram[0x3D8-0x200]=0x81;
                 }else show_scene(14);
                 goto sync_last;
             }
+            if(po_demo && (pressed&BTN_START)){show_scene(14);goto sync_last;}
             uint16_t age=po_age+elapsed;
             if(corner && po_corner_loop && core.ram[0x3D8-0x200]==0x81)age+=elapsed<<1;
             po_age=age;
             po_transition_clock+=elapsed;
+            if(ps==14 && !po_anim){
+                if(age>=2730){
+                    po_saved_lag=po_lag_comp;po_lag_comp=0;po_demo=1;
+                    po_opponent=pgm_read_byte(po_attract_order+po_attract);
+                    if(++po_attract>=14)po_attract=0;
+                    load_opponent();goto sync_last;
+                }
+                continue;
+            }
             if(po_scrolling){
                 po_scene_offset=1280+(uint16_t)(age<55?age+1:56)*320;
                 if(age>=120){scene_start();goto sync_last;}
@@ -695,20 +766,31 @@ int main(void){
             }
             if(po_anim){skip=scene_animate(last);if(!po_scene)goto sync_last;age=po_age;}
             uint8_t result=(uint8_t)(ps-15)<4;
-            if(!po_buffered && (((pressed&BTN_START) && (!result || age>=((uint16_t)po_duration<<6))) || (!result && po_duration && age>=(uint16_t)po_duration*60))){scene_start();goto sync_last;}
+            uint8_t tas_go=po_demo==2 && ps!=14 && (result?age>=((uint16_t)po_duration<<6)+90:(!po_duration && age>=((uint8_t)(ps-22)<2?240:150)));
+            if(!po_buffered && (tas_go || ((pressed&BTN_START) && (!result || age>=((uint16_t)po_duration<<6))) || (!result && po_duration && age>=(uint16_t)po_duration*60))){scene_start();goto sync_last;}
             continue;
+        }
+        if(po_demo){
+            if((po_demo==1 && pressed16) || (po_demo==2 && (pressed&(BTN_START|BTN_SELECT)))){
+                if(po_demo==1)po_opponent=0;
+                show_scene(14);goto sync_last;
+            }
+            if(po_demo==1 && po_ticks>=1600){
+            attract_end:
+                po_audio_crowd=0;fade_out();po_opponent=0;show_scene(14);goto sync_last;
+            }
         }
         if(po_pause){
             if(pressed&(BTN_LEFT|BTN_RIGHT|BTN_UP|BTN_DOWN)){po_pause=3-po_pause;pause_draw();}
-            if(pressed&(BTN_START|BTN_A|BTN_B|BTN_SELECT)){
-                uint8_t title=po_pause==2 && (pressed&(BTN_START|BTN_A));po_pause=0;
+            if(pressed&(BTN_START|BTN_Y|BTN_B|BTN_SELECT)){
+                uint8_t title=po_pause==2 && (pressed&(BTN_START|BTN_B));po_pause=0;
                 if(title)show_scene(14);
                 else{memset(ring_last,255,25);hud();PO_AudioResume();core.input_now=buttons(held);PO_MenuInput(core.ram+0xD2,core.input_now);}
                 goto sync_last;
             }
             continue;
         }
-        if(sel_hold==3 && core.round_flow.phase!=PO_ROUND_FLOW_PHASE_BETWEEN_ROUNDS){
+        if(!po_demo && sel_hold==3 && core.round_flow.phase!=PO_ROUND_FLOW_PHASE_BETWEEN_ROUNDS){
             sel_hold=4;po_pause=1;PO_AudioPause();extern volatile uint8_t po_audio_controls[14];
             memset((void*)po_audio_controls,0,14);pause_draw();goto sync_last;
         }
@@ -717,7 +799,7 @@ int main(void){
         uint8_t rp;
         {
             uint8_t action=core.mac_action;
-            PO_SetInput(&core,buttons(held));PO_Frame(&core,0);++po_ticks;
+            PO_SetInput(&core,po_demo?tas_step():buttons(held));PO_Frame(&core,0);++po_ticks;
             __asm__ __volatile__(".global po_round_update_complete\npo_round_update_complete:":::"memory");
             rp=core.round_flow.phase;
             uint8_t ma=core.mac_action,mt=core.mac_action_timer,fx=0;
@@ -738,6 +820,7 @@ int main(void){
             fade_out();show_scene((core.round==1?53:67)+po_opponent);goto sync_last;
         }
         if(rp==PO_ROUND_FLOW_PHASE_FIGHT_OVER){
+            if(po_demo==1)goto attract_end;
             uint8_t result=18;
             if(core.round_flow.winner==PO_ROUND_FLOW_WIN_MAC){
                 ++po_wins;if(core.round_flow.last_result!=PO_ROUND_FLOW_RESULT_MAC_DECISION)++po_kos;

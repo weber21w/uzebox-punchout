@@ -137,10 +137,10 @@ TrainingRow:
  rjmp .Ltr_write
 .Ltr_actor:
  TR_ADDRESS 8
- movw r24,r22
- adiw r24,4
- std Y+8,r24
- std Y+9,r25
+ lsl r24
+ lsl r24
+ add r22,r24
+ adc r23,r1
  TR_READ 384,4
  lds r24,po_storage+387
  std Y+21,r24

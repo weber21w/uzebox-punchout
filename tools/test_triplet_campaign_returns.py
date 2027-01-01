@@ -66,7 +66,7 @@ def main():
                 expected=rgb(frame[1],frame[2])
                 if hud_override is not None:
                     from build_v8_entrance_frames import _clean_entrance_frame
-                    expected=_clean_entrance_frame(hud_override+expected[16*240:])
+                    expected=_clean_entrance_frame(hud_override+expected[len(hud_override):])
                 assert rgb(pixels,pal)==expected,('Native movie RGB differs',frame[0])
             until('po_ui_started',False);assert c.cmd('MEM_SIZE SPIRAM')['size']==131072
             until('po_ui_scene_loaded');c.cmd('SET_INPUT 0 8 8');until('po_ui_scene_loaded');c.cmd('CLEAR_INPUT 0');c.run(4)

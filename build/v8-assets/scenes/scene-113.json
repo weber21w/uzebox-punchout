@@ -1,138 +1,16 @@
-{
-  "resource": 113,
-  "bytes": 25600,
-  "sha256": "54dff66742a73b0d63c473ad028de8d32ceeef322b2da98b7ac9db6139b86875",
-  "duration_fields": 183,
-  "animation_frames": 21,
-  "unique_slot_triples": 219,
-  "audio_at": 19968,
-  "stream_at": 23559,
-  "frame_stats": [
-    {
-      "t": 0,
-      "pal_bytes": 768,
-      "pix_bytes": 18560,
-      "spans": 0
-    },
-    {
-      "t": 1,
-      "pal_bytes": 196,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 7,
-      "pal_bytes": 196,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 13,
-      "pal_bytes": 215,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 19,
-      "pal_bytes": 215,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 25,
-      "pal_bytes": 196,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 31,
-      "pal_bytes": 196,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 37,
-      "pal_bytes": 196,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 43,
-      "pal_bytes": 196,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 49,
-      "pal_bytes": 215,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 55,
-      "pal_bytes": 215,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 58,
-      "pal_bytes": 196,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 61,
-      "pal_bytes": 196,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 73,
-      "pal_bytes": 196,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 75,
-      "pal_bytes": 196,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 77,
-      "pal_bytes": 215,
-      "pix_bytes": 0,
-      "spans": 3
-    },
-    {
-      "t": 79,
-      "pal_bytes": 616,
-      "pix_bytes": 4,
-      "spans": 9
-    },
-    {
-      "t": 81,
-      "pal_bytes": 0,
-      "pix_bytes": 96,
-      "spans": 16
-    },
-    {
-      "t": 83,
-      "pal_bytes": 0,
-      "pix_bytes": 266,
-      "spans": 32
-    },
-    {
-      "t": 85,
-      "pal_bytes": 0,
-      "pix_bytes": 328,
-      "spans": 48
-    },
-    {
-      "t": 87,
-      "pal_bytes": 0,
-      "pix_bytes": 1341,
-      "spans": 110
-    }
-  ]
-}
+[
+  {"slot": 0, "match": 0, "source": "BK2-1:1", "verified": true, "bytes": 101, "ticks": 1564, "okd": 1, "mhp": 96, "stars_frames": 2, "r19": 2, "r1e": 0},
+  {"slot": 1, "match": 1, "source": "BK2-1:1", "verified": true, "bytes": 94, "ticks": 2010, "okd": 3, "mhp": 96, "stars_frames": 7, "r19": 98, "r1e": 4},
+  {"slot": 2, "match": 2, "source": "BK2-1:1", "verified": true, "bytes": 120, "ticks": 2143, "okd": 3, "mhp": 96, "stars_frames": 16, "r19": 44, "r1e": 84},
+  {"slot": 3, "match": 3, "source": "SYNTH", "verified": true, "bytes": 124, "ticks": 2532, "okd": 2, "mhp": 96, "stars_frames": 0, "r19": 21, "r1e": 39},
+  {"slot": 4, "match": 4, "source": "SYNTH", "verified": true, "bytes": 132, "ticks": 2388, "okd": 1, "mhp": 96, "stars_frames": 0, "r19": 28, "r1e": 52},
+  {"slot": 5, "match": 5, "source": "SYNTH", "verified": true, "bytes": 52, "ticks": 2474, "okd": 3, "mhp": 96, "stars_frames": 12, "r19": 35, "r1e": 65},
+  {"slot": 6, "match": 6, "source": "SYNTH", "verified": true, "bytes": 179, "ticks": 4443, "okd": 3, "mhp": 96, "stars_frames": 16, "r19": 42, "r1e": 78},
+  {"slot": 7, "match": 7, "source": "SYNTH", "verified": true, "bytes": 86, "ticks": 2598, "okd": 2, "mhp": 96, "stars_frames": 10, "r19": 49, "r1e": 91},
+  {"slot": 8, "match": 8, "source": "SYNTH", "verified": true, "bytes": 136, "ticks": 3861, "okd": 3, "mhp": 96, "stars_frames": 24, "r19": 56, "r1e": 104},
+  {"slot": 9, "match": 9, "source": "SYNTH", "verified": true, "bytes": 169, "ticks": 4885, "okd": 3, "mhp": 96, "stars_frames": 14, "r19": 80, "r1e": 148},
+  {"slot": 10, "match": 10, "source": "SYNTH", "verified": true, "bytes": 195, "ticks": 4783, "okd": 3, "mhp": 96, "stars_frames": 10, "r19": 70, "r1e": 130},
+  {"slot": 11, "match": 11, "source": "SYNTH", "verified": true, "bytes": 463, "ticks": 6391, "okd": 3, "mhp": 96, "stars_frames": 0, "r19": 111, "r1e": 205},
+  {"slot": 12, "match": 12, "source": "SYNTH", "verified": true, "bytes": 389, "ticks": 4957, "okd": 3, "mhp": 96, "stars_frames": 4, "r19": 84, "r1e": 156},
+  {"slot": 13, "match": 13, "source": "SYNTH", "verified": true, "bytes": 314, "ticks": 4774, "okd": 3, "mhp": 96, "stars_frames": 0, "r19": 125, "r1e": 231}
+]

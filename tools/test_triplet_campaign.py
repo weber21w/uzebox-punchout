@@ -77,12 +77,12 @@ def main():
             for _ in range(steps):
                 c.cmd(f'SET_INPUT 0 {direction} 8');c.run(8);c.cmd('CLEAR_INPUT 0');c.run(4)
             assert get('po_opponent')==args.match;stage('title')
-            route=[113]
+            route=[]
             if args.match in (2,6,12):route.append(110+(0 if args.match==2 else 1 if args.match==6 else 2))
             route.append(39+args.match)
             for expected in route:
                 c.cmd('SET_INPUT 0 8 8');until('po_ui_scene_loaded')
-                assert get('po_scene')==expected,(expected,get('po_scene'));stage('profile' if expected!=113 else 'instructions')
+                assert get('po_scene')==expected,(expected,get('po_scene'));stage('title_bout' if expected>=110 else 'profile')
                 c.cmd('CLEAR_INPUT 0');c.run(4)
             c.cmd('SET_INPUT 0 8 8')
             until('po_movie_started');c.cmd('CLEAR_INPUT 0');stage('movie')
@@ -132,6 +132,7 @@ def main():
                 source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
         finally:c.close();process.terminate()
     if (sd/'coderom.bin').exists():(sd/'coderom.bin').replace(out/'hardware-coderom.bin')
+    (sd/'PUNCHOUT.UZE').unlink(missing_ok=True)
     assert hashlib.sha256((base/'PUNCHOUT.UZE').read_bytes()).hexdigest()==package['cartridge_sha256']
     (out/'validation.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
 

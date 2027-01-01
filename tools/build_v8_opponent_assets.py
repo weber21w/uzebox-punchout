@@ -631,9 +631,17 @@ def rebuild_triplet_atlas(pf: bytes, cw: bytes, match: int):
         origins.extend(body[height * 32:])
     common_at = struct.unpack_from('<I', pf, 44)[0] - 32768
     common = unpack_padded(pf[common_at:], pf[20] * 256)
-    rows.extend(bytes(pf[48 + v] for x in common[19024 + y * 32:19056 + y * 32] for v in (x >> 4, x & 15)) for y in range(104))
+    # Shift Mario + T.K.O./K.O. strip +1 px right inside the 64px strip (using blank col 63)
+    # and set origin=127 (x0=143, rightmost pixel 206 <= 207 hardware clear ceiling) so Mario
+    # shifts 8 px less far left from his counting position (100% original NES pixel art).
+    for y in range(96):
+        raw_row = [pf[48 + v] for x in common[19024 + y * 32:19056 + y * 32] for v in (x >> 4, x & 15)]
+        assert raw_row[63] == pf[48], (match, y, raw_row[63])
+        rows.append(bytes([pf[48]] + raw_row[:63]))
+    for y in range(96, 104):
+        rows.append(bytes(pf[48 + v] for x in common[19024 + y * 32:19056 + y * 32] for v in (x >> 4, x & 15)))
     # Center "GET UP!" (54px active text in 64px strip): raw_x=69 -> scr_x=93..146 (center 119.5 of 240px).
-    origins.extend([120] * 96 + [69] * 8)
+    origins.extend([127] * 96 + [69] * 8)
 
     encoded, tables, codec = encode_rows(pf, cw, rows, align_blue=True)
     crowd_lut, _ = indexed_lut(pf, b''.join(tables))
@@ -994,7 +1002,7 @@ def build_movies_for_match(seeded_image: bytes, seeded_meta: dict, orig_cart: by
     results[1] = (r1_payload, r1_rep)
 
     # Rounds 2 & 3 (resources 53 + match, 67 + match)
-    v8_extra_r23_seeds = {12: [474]}
+    v8_extra_r23_seeds = {12: [474, 478]}
     for round_no, res_idx in ((2, 53 + match), (3, 67 + match)):
         bundle = resource(orig_cart, res_idx)
         movie_src = bundle[struct.unpack_from('<H', bundle, 288)[0] * 512:]
@@ -1011,6 +1019,7 @@ def build_movies_for_match(seeded_image: bytes, seeded_meta: dict, orig_cart: by
             dict(single_map=True, fifo_bytes=2048, seed_slack=1536, preseed=True),
             dict(single_map=True, fifo_bytes=2048, seed_slack=1024, preseed=True),
             dict(single_map=True, fifo_bytes=2048, seed_slack=512, preseed=True),
+            dict(single_map=True, fifo_bytes=2048, seed_slack=256, preseed=True),
             dict(single_map=True, fifo_bytes=2048, seed_slack=1536, preseed=False),
         ]
         mp = mr = None

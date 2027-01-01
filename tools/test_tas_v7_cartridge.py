@@ -46,9 +46,9 @@ def nes_to_snes(nes_mask: int, strip_select: bool = False) -> int:
     """Translate NES PO_INPUT_* byte to Uzebox 8-bit SNES BTN_* mask."""
     out = 0
     if nes_mask & 0x80:
-        out |= 2     # PO_INPUT_A -> BTN_A (SNES Y)
+        out |= 1     # PO_INPUT_A (Right punch) -> SNES B
     if nes_mask & 0x40:
-        out |= 1     # PO_INPUT_B -> BTN_B
+        out |= 2     # PO_INPUT_B (Left punch) -> SNES Y
     if (nes_mask & 0x20) and not strip_select:
         out |= 4     # PO_INPUT_SELECT -> BTN_SELECT
     if nes_mask & 0x10:

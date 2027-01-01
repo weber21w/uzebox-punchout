@@ -486,10 +486,10 @@ def finalize_training_v6(base_raw: bytes, meta: dict, symbols: dict) -> bytes:
                 ops.extend(op_span(off_sky_back + r0 * 80, r0, r1, 65530))
 
         # Active buffer update (rows 78..155 -> act_base + 0..77*80)
-        sl_payload = struct.pack('<HH', sprite, lookup)
-        if prev_spr_lkp != sl_payload:
-            ops.append(op_w(spr_lkp_dst, sl_payload))
-            prev_spr_lkp = sl_payload
+        # TrainingRow60.s indexes Y+8..9 by (row - 110) * 4 without mutating Y+8..9.
+        if prev_spr_lkp != (sprite, lookup):
+            ops.append(op_w(spr_lkp_dst, struct.pack('<HH', sprite, lookup)))
+            prev_spr_lkp = (sprite, lookup)
         if prev_water != water:
             if prev_water is None:
                 ops.append(op_w(water_dst, water))
