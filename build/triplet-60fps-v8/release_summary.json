@@ -2,8 +2,8 @@
   "release": "PunchOut 128K 60FPS + Authentic Mac Dodge & Opponent Visual Accuracy (triplet-60fps-v8)",
   "distribution": "dist/128k/PUNCHOUT.UZE",
   "cartridge_bytes": 17478656,
-  "cartridge_sha256": "7760eeae1d67e65c6bdb7683c7f3f1f3bb335a817ebd4e7ce918cfb8eda427b1",
-  "repro_build_sha256": "7760eeae1d67e65c6bdb7683c7f3f1f3bb335a817ebd4e7ce918cfb8eda427b1",
+  "cartridge_sha256": "8c59d2000dd8024dfe4da0df3479d392b573136bb36825f0416c2aa24c2e3343",
+  "repro_build_sha256": "8c59d2000dd8024dfe4da0df3479d392b573136bb36825f0416c2aa24c2e3343",
   "repro_identical": true,
   "prior_v7_backup": "build/triplet-60fps-v7/PUNCHOUT.UZE",
   "prior_v7_sha256": "11afcfe8cf59046398c234b830ae3a80050114312ff87edd6b549004b1bb907d",
@@ -13,23 +13,23 @@
   "prior_v5_sha256": "386ee5fe6da0e9f5b6edeea1279d409f63fa234c3a36a32bfd1cee94a72a4a4f",
   "rollback_backup": "build/triplet-60fps-baseline/dist-128k-dec09-PUNCHOUT.UZE",
   "rollback_sha256": "d3584c9497e66482d4c140782105e3934d1fcbde7243d0d9edf92bd9210de4ea",
-  "program_sha256": "a30a68c4f42235f911a20d94536b109d30c46ca0ec2c3456f96b684edc6e24fb",
-  "elf_sha256": "2dee2971852fc339dae2d5cd645035a73a398fac5ca016c429de151fcf8808d0",
+  "program_sha256": "67cc55be175c370ba9547ca27a53bcf57f95d94bbb59987c1baf86bf36daae91",
+  "elf_sha256": "896d08422858b925c42342cb80adade25084533492cbf5b1675dd8c350cb594c",
   "specs": {
     "resolution": "240x192",
     "spiram_banks": 2,
     "spiram_bytes": 131072,
-    "flash_bytes": 61412,
+    "flash_bytes": 61426,
     "flash_budget": 61440,
-    "flash_free": 28,
+    "flash_free": 14,
     "eeprom_linked": false,
     "single_padded_uze": true,
     "packrom_dependency": true,
     "runtime_sd_sidecars": false,
-    "ui_bytes": 125,
-    "heap_start": 4130,
-    "ram_before_stack": 222,
-    "min_stack_free_stress": 57
+    "ui_bytes": 126,
+    "heap_start": 4131,
+    "ram_before_stack": 221,
+    "min_stack_free_stress": 56
   },
   "visual_v8_changes": {
     "mac_lateral_dodge": {
@@ -246,8 +246,8 @@
   },
   "sources_sha256": {
     "src/TripletFast60.s": "a640dbb3f6324f22521fdd7d0e23e73279cd8c2483fef155958736cc18899333",
-    "src/TripletPrepare60.inc": "8d638553465d43a47b36bdb63b6b99eaee5fae11244fd969cfb246326101a6bd",
-    "src/TripletCrowd60.inc": "d258bbee8e7530e5252d3daed5926682e352d00d00ce06e572b4dc17da9413fe",
+    "src/TripletPrepare60.inc": "6e30cfec4f74cd2e10b630ae0bc47f9082d101c60199ac25ed1cf538230453ae",
+    "src/TripletCrowd60.inc": "6dd8990986957f35996a3f2d88b7fff8a125e0109b0648661f2ea2d8cd2fdc75",
     "src/TripletMovieFightLoad.inc": "7af9b2cc0fe03e19d38b6ffcd99f640dd7de3058ef9e6ec6fb98cec9302a4fde",
     "src/TripletMovieDecode.inc": "200a7c8d452765dd99619a97a2ed59eccff5af3ac5a8f6e15d7d89a71a7e5b7f",
     "src/TrainingRow60.s": "40f4b6cf8236237bff2f3dd64dcde1ac8b7b0ced9400f89a2c8dee22aeed4a34",
@@ -390,8 +390,8 @@
       "frames": 14112,
       "total_gaps": 0,
       "max_delta": 1,
-      "total_po_missed": 21,
-      "min_stack_free": 57,
+      "total_po_missed": 18,
+      "min_stack_free": 56,
       "report": "build/triplet-60fps-v8/stress-slow/stress_report.json"
     },
     "v8_sfx_bruises_biking_and_wcol_live": {
@@ -574,6 +574,7 @@
     "atmega644_spi_wcol_free_video_mode": "Raised all OUT SPDR -> OUT SPDR gaps in src/PlayableMode60/videoMode.s to >=17 gap cycles (18 clocks write-to-write) using shared 17-cycle .Lw17_top helper with exact 0-cycle scanline compensation (0 WCOL across Title/Fight/Corner/Movie/Training, exact 1820-cycle scanlines, eliminates top-edge scene seek speckles and entrance movie WCOLs)",
     "mac_hitstun_hud_symmetry_and_punch_sfx_timing": "Replaced misplaced mid-air Star Punch descent poses 8/9 (ROM 43/44, y=123/131) in PO_MAC_HITSTUN with exact NES Bank $0B $9C50/$9C7A hitstun poses 14 (ROM 47, y=153, 6f) -> 15 (ROM 48, y=161, 3f) -> 16 (ROM 51, y=170, 30f) plus uppercut po_mac_y=-32/-16; fixed off-by-one range(72,192)->range(73,192) HUD left vertical black border at x=72 (tx=24, triplet 79) across rows 12/13/15 in fight-hud.png, all 14 fights, and all 42 entrance movies (16/16 rows mirroring x=192); moved Mac punch $F0=6 trigger from frame-0 windup to exact NES Bank $0B mt==15 (!punch_connected, 3f before contact) so windup is silent and landed/blocked punches cut off before swoosh peak while whiffs retain the full swoosh",
     "circuit_champion_full_mac_boots": "Restored Mac's full boots (y=208..215, x=0..71, 47 cells) directly from real NES $B957 into build/v8-assets/scenes/scene-{19,20,21}.bin via tools/build_v8_champion_scenes.py (80/93/99 of 256 triplets, 0 B flash, 0 extra sectors) while keeping live record strip 00-00 00KO at x=75..165 intact",
-    "live_in_fight_crowd_animations": "Sparse flank whole-spectator bouncing (16 slots across all 4 tiers via reversible 5-row vertical rotate, 0 tile art, 0 drift) + 2-phase NES starburst camera flashes (..WW../WWWWWW/..WW.. -> ..WW.. -> exact restore using universal codes 69/147/171 across all 14 fighters) in TripletCrowd60.inc/TripletPrepare60.inc; ramps 4x on po_audio_crowd==1 cheers/knockdowns/victories, skips cold/dual-miss frames and opponent cw_bounds overlap, restores mid-flash state in Round 2/3 crowd_init(), 0 active raster gaps and 1:1 TAS parity on SLOW SD"
+    "live_in_fight_crowd_animations": "Balanced left+right flank whole-spectator bouncing (16 L/R interleaved slots across all 4 tiers via reversible 5-row vertical rotate, 0 tile art, 0 drift) + 2-phase NES starburst camera flashes (..WW../WWWWWW/..WW.. -> ..WW.. -> exact restore using universal codes 69/147/171 across all 14 fighters) in TripletCrowd60.inc/TripletPrepare60.inc using action-gated (cw_step+=5+flash)^(core.ram[0x18]&12) stepper (strict L/R alternation even with zero player input); ramps 4x on po_audio_crowd==1 cheers/knockdowns/victories, skips cold/dual-miss frames and opponent cw_bounds overlap, restores mid-flash state in Round 2/3 crowd_init(), 0 active raster gaps and 1:1 TAS parity on SLOW SD",
+    "unconditional_top_of_crowd_head_clamp": "Removed po_down gate from opp_top+pb0<48 clamp in TripletPrepare60.inc (followed by opp_top<0 clamp), preventing head/shoulder clipping during Bald Bull 1/2's 4th Bull Charge back-hop (y=-54..-70), Piston Honda 1/2's Honda Rush, Great Tiger's Tiger Magic, and Mac-KD retreats while preserving Bald Bull's exact 8-pixel crouching bounce (pose 18/19) and 0 active raster gaps"
   }
 }

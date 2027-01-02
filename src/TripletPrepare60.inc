@@ -109,8 +109,8 @@ static void prepare(void){
     uint8_t pose=po_pose;int8_t px=po_x;
     crowd_read(0,(uint16_t)PO_T3_CROWD_NATIVE+64+(uint16_t)pose*2,CW_OUT,2);
     uint8_t pb0=CW_OUT[0],pb1=CW_OUT[1];
-    if(po_down){if(pb0<pb1 && opp_top+pb0<48)opp_top=48-pb0;}
-    else if(opp_top<0)opp_top=0;
+    if(pb0<pb1 && opp_top+pb0<48)opp_top=48-pb0;
+    if(opp_top<0)opp_top=0;
 
     PO_OppBufKey cur_opp={1,pose,font_mode,px,opp_top};
     PO_MacBufKey cur_mac={1,po_mac,mac_rise,po_mac_x,po_mac_y};

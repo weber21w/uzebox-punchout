@@ -13,19 +13,23 @@ The `triplet-60fps-v8` release builds on the locked-60 FPS 128K Triplet runtime
 and NES combat & 1:1 TAS accuracy (`triplet-60fps-v7`), resolving the two
 previously documented visual approximations and adding full hardware polish
 at 240×192 60 FPS inside the 128 KiB SPI RAM and 61,440-byte flash budgets
-(`61,412 / 61,440 B` flash, `28 B` free, `17,478,656 B` cartridge, SHA-256
-`7760eeae1d67e65c6bdb7683c7f3f1f3bb335a817ebd4e7ce918cfb8eda427b1`):
+(`61,426 / 61,440 B` flash, `14 B` free, `17,478,656 B` cartridge, SHA-256
+`8c59d2000dd8024dfe4da0df3479d392b573136bb36825f0416c2aa24c2e3343`):
 
-### Live In-Fight Crowd Animations & Camera Flashes (`triplet-60fps-v8`)
+### Live In-Fight Crowd Animations & Top-of-Ring Clamping (`triplet-60fps-v8`)
 
-- **Whole-Spectator Cheering & NES Starburst Camera Flashes (`src/TripletCrowd60.inc`, `src/TripletPrepare60.inc`)**:
-  - Animates 16 whole-spectator column slots across all 4 audience tiers on both
-    left (`cols 5..22`) and right (`cols 54..71`) flanks via reversible 5-row
-    vertical cyclic shifts (`0` extra tile art, `0` SPI RAM, `0` asset rebuilds,
-    `0` pixel drift) plus crisp 2-phase NES starburst camera flashes
-    (`..WW.. / WWWWWW / ..WW..` → `..WW..` → exact restore) using the verified
-    universal `{black, skin, white}` triplet codes (`69`, `147`, `171`) shared
-    identically across all 14 fighters and all circuit palette profiles.
+- **Balanced Left + Right Whole-Spectator Cheering & NES Starburst Camera Flashes (`src/TripletCrowd60.inc`, `src/TripletPrepare60.inc`)**:
+  - Animates 16 whole-spectator column slots interleaved left/right across all 4
+    audience tiers (`cols 5..22` on the left flank and `cols 54..71` on the
+    right flank) via reversible 5-row vertical cyclic shifts (`0` extra tile
+    art, `0` SPI RAM, `0` asset rebuilds, `0` pixel drift) plus crisp 2-phase
+    NES starburst camera flashes (`..WW.. / WWWWWW / ..WW..` → `..WW..` → exact
+    restore) using the verified universal `{black, skin, white}` triplet codes
+    (`69`, `147`, `171`) shared identically across all 14 fighters and all
+    circuit palette profiles.
+  - Uses an action-gated stepper (`(cw_step += 5 + flash) ^ (core.ram[0x18] & 12)`)
+    so both spectator bounces and camera flashes strictly alternate across left
+    and right flanks and vary across all 4 tiers even with zero player input.
   - Dynamically ramps up activity when the crowd roars (`po_audio_crowd == 1`
     during knockdowns, star hits, and victories: spectator hops speed up 4×
     from every 8 frames to every 2 frames; camera flashes ramp 4× from every 64
@@ -37,11 +41,18 @@ at 240×192 60 FPS inside the 128 KiB SPI RAM and 61,440-byte flash budgets
     restores any mid-flash pixels on Round 2/3 `crowd_init()`, and never mutates
     `core.rng` or `core.ram` (preserves 1:1 TAS parity and `0` active-combat
     raster gaps across all 14 fighters on `SLOW` SD).
+- **Unconditional Top-of-Crowd Opponent Head Clamp (`src/TripletPrepare60.inc`)**:
+  - Applies the visual-only `if (pb0 < pb1 && opp_top + pb0 < 48) opp_top = 48 - pb0; if (opp_top < 0) opp_top = 0;`
+    clamp on all active poses (not only `po_down`), preventing head/shoulder
+    clipping at the top of the crowd (`y = 48`) during Bald Bull 1/2's 4th Bull
+    Charge back-hop (`y = -54..-70`), Piston Honda 1/2's Honda Rush, Great
+    Tiger's Tiger Magic, and Mac-KD retreats while preserving Bald Bull's exact
+    8-pixel crouching bounce (`pose 18/19`) and `0` active-combat raster gaps.
   - Reclaimed AVR flash cleanly via `#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS`
     guards on write-only diagnostic fields in `src/PunchOut*60.c` overrides
     (`FightContactVM60`, `FramePathVM60`, `FrameCommandVM60`, `Opponents60`,
     `PatternVM60`, `ActionSetVM60`, `RefereeVM60`, `Core60`), keeping
-    `61,412 / 61,440 B` flash (`28 B` free), `0` EEPROM symbols, and
+    `61,426 / 61,440 B` flash (`14 B` free), `0` EEPROM symbols, and
     bit-identical standalone builds without `assets/punchout.nes`.
 
 ### Hardware Polish, Attract Mode, Konami TAS & Fast SD (`triplet-60fps-v8`)
@@ -592,9 +603,9 @@ runtime verification across both normal and SLOW SD timing:
   Over; Dream Fight / Title Bout rainbow shimmer).
 - **14-fighter active-combat stress** (`test_triplet_60fps_stress.py`,
   14,112 frames in SLOW SD): **0 raster gaps**
-  (`max_delta = 1`), `total_po_missed = 13` (`M08: 1`, `M11: 0`, `M12: 9`,
-  `M13: 3` on cold crowd+dodge transitions; zero visible display gaps),
-  `min_stack_free = 93 B`.
+  (`max_delta = 1`), `total_po_missed = 18` (`M04: 2`, `M08: 5`, `M12: 6`,
+  `M13: 5`; `0` missed on `M00..M03`, `M05..M07`, `M09..M11`; zero visible
+  display gaps), `min_stack_free = 56 B`.
 - **Complete campaign suites in both normal and SLOW SD**: all 14 Round 1
   entrances (`late: 0`, including `M12` `210` commits with 60 FPS rapid pec
   vibration), all 28 Round 2/3 returns (`pacing: [1, 1, 1]`,
@@ -656,7 +667,7 @@ python3 tools/build_triplet_60fps.py \
 ```
 
 Rebuilding from source reproduces the exact `dist/128k/PUNCHOUT.UZE` cartridge
-SHA-256 (`2328d7a2637b8252d34a448bf30b1e39ac3268b4662e8cf20b8fa3a4a3d98c93`).
+SHA-256 (`8c59d2000dd8024dfe4da0df3479d392b573136bb36825f0416c2aa24c2e3343`).
 To run the v8 visual accuracy, real-cartridge TAS & combat accuracy,
 scene-flow accuracy, and 14-fighter active-combat stress suites:
 

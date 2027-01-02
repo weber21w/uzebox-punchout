@@ -39,15 +39,15 @@ static uint8_t triplet_pose(void);
 
 static uint8_t cw_slot_mask UI_STORAGE;
 static uint8_t cw_pending_idx UI_STORAGE;
-static uint8_t cw_cold UI_STORAGE,cw_flash_t UI_STORAGE,cw_flash_slot UI_STORAGE;
+static uint8_t cw_cold UI_STORAGE,cw_flash_t UI_STORAGE,cw_flash_slot UI_STORAGE,cw_step UI_STORAGE;
 static uint8_t cw_anim_mask[2] UI_STORAGE;
 static uint8_t cw_flash_save[6] UI_STORAGE;
 static uint8_t cw_bounds[64] __attribute__((section(".noinit")));
 static const uint8_t po_crowd_slots[16] PROGMEM={
-    7,14,55,71,
-    6,22,54,70,
-    5,11,58,69,
-    11,19,55,63
+    7,55,14,71,
+    6,54,22,70,
+    5,58,11,69,
+    11,55,19,63
 };
 
 static void crowd_load(void){
@@ -81,7 +81,7 @@ static void crowd_init(void){
     memset(po_lines,0,64);
     crowd_write(1,CW_FRONT+2560,po_lines,64);crowd_write(1,CW_BACK+2560,po_lines,64);
     CW->front=CW_CLEAN;CW->pose=CW->profile=CW->pad=255;
-    cw_anim_mask[0]=cw_anim_mask[1]=cw_flash_t=cw_cold=0;
+    cw_anim_mask[0]=cw_anim_mask[1]=cw_flash_t=cw_cold=cw_step=0;
 }
 static void crowd_cache_reset(void){
     cw_slot_mask=cw_pending_idx=0;
@@ -274,7 +274,9 @@ static void __attribute__((noinline)) crowd_patch_row(
 static void __attribute__((noinline)) crowd_animate(void){
     if(cw_cold)return;
     uint8_t tk=(uint8_t)po_ticks,cheer=po_audio_crowd;
-    uint8_t slot=cw_flash_t?cw_flash_slot:(uint8_t)(((tk>>1)^(tk<<3)^core.ram[0x19])&15);
+    uint8_t flash=!cw_flash_t && !(tk&(uint8_t)(cheer?15:63));
+    if(!cw_flash_t && !flash && (tk&(uint8_t)(cheer?1:7)))return;
+    uint8_t slot=cw_flash_t?cw_flash_slot:(uint8_t)(((cw_step+=5+flash)^(core.ram[0x18]&12))&15);
     uint8_t r0=(slot&12)<<1,col=pgm_read_byte(po_crowd_slots+slot);
     uint8_t *buf=CW_BG;
     if(cw_flash_t){
@@ -286,7 +288,7 @@ static void __attribute__((noinline)) crowd_animate(void){
         }
         return;
     }
-    if(!(tk&(uint8_t)(cheer?15:63))){
+    if(flash){
         uint16_t off=(uint16_t)(r0+1)*80+col;
         for(uint8_t r=0;r<3;++r,off+=80){
             crowd_read(1,CW_CLEAN+off,cw_flash_save+(r<<1),2);
@@ -296,7 +298,6 @@ static void __attribute__((noinline)) crowd_animate(void){
         cw_flash_slot=slot;cw_flash_t=5;
         return;
     }
-    if(tk&(uint8_t)(cheer?1:7))return;
     uint16_t off=(uint16_t)r0*80+col;
     for(uint8_t k=0;k<15;k+=3,off+=80)crowd_read(1,CW_CLEAN+off,buf+k,3);
     uint8_t bit=1;for(uint8_t b=slot&7;b--;)bit<<=1;
