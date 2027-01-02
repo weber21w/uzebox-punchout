@@ -114,21 +114,21 @@ static void movie_step(void){
         if(age!=tm_due)++po_movie_late;
         if(tm_state==3){
             if(!tm_core_ready)fail(45);ClearVsyncFlag();
-            if(po_demo){
-                for(uint16_t a=0;a<512;a+=128){
-                    crowd_read(1,(uint16_t)PO_T3_CROWD_BACK+a,po_lines,128);
-                    crowd_write(0,PO_TAS_ADDR+a,po_lines,128);
-                    crowd_read(1,CW_CLEAN+a,po_lines,128);
-                    crowd_write(1,(uint16_t)PO_T3_CROWD_BACK+a,po_lines,128);
-                }
-                tas_begin();
-            }else movie_clock();
             uint8_t profile=CW->profile;
             crowd_read(0,(uint16_t)PO_T3_RGB,po_palette,768);
             CW->profile=255;crowd_publish_profile(profile);CW->profile=profile;
             crowd_cache_reset();
             po_scene=po_buffered=0;po_age=po_ticks=po_missed=0;po_page=1;
             SetRenderingParameters(31,192);
+            if(po_demo){
+                for(uint16_t a=0;a<512;a+=128){
+                    crowd_read(1,(uint16_t)PO_T3_CROWD_BACK+a,po_triplet_crowd_hash,128);
+                    crowd_write(0,PO_TAS_ADDR+a,po_triplet_crowd_hash,128);
+                    crowd_read(1,CW_CLEAN+a,po_triplet_crowd_hash,128);
+                    crowd_write(1,(uint16_t)PO_T3_CROWD_BACK+a,po_triplet_crowd_hash,128);
+                }
+                tas_begin();
+            }else movie_clock();
             __asm__ __volatile__(".global po_movie_fight_ready\npo_movie_fight_ready:\nnop":::"memory");
             return;
         }

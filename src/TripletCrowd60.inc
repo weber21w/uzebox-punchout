@@ -44,10 +44,10 @@ static uint8_t cw_anim_mask[2] UI_STORAGE;
 static uint8_t cw_flash_save[6] UI_STORAGE;
 static uint8_t cw_bounds[64] __attribute__((section(".noinit")));
 static const uint8_t po_crowd_slots[16] PROGMEM={
-    7,55,14,71,
-    6,54,22,70,
-    5,58,11,69,
-    11,55,19,63
+    7,66,14,71,
+    6,66,14,70,
+    5,68,11,72,
+    4,66,11,70
 };
 
 static void crowd_load(void){

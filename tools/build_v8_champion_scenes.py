@@ -135,6 +135,82 @@ def main() -> None:
         im = Image.frombytes('RGB', (240, 232), bytes(rgb))
         im.save(Path('/home/datastream/.gemini/antigravity/brain/c5d723e9-3502-425c-9709-7b8383e163b0/scratch') / f'fixed_champ_{idx}_{name}.png')
 
+    # Also align Ending scene 38's y=160..167 record strip ("00-00 00KO") to match
+    # scene_record()'s 6-digit stride at x=25 (same exact strip layout as scene 19).
+    # Previously scene 38 kept a single-digit "0 - 0  0KO" template whose baked '0'
+    # left a 1-px vertical white bar before '-' and whose 'K' left stem got clipped.
+    ref19 = (OUT / 'scene-19.bin').read_bytes()
+    ref19_pal = ref19[512:1280]
+    ref19_pix = ref19[1280:1280 + 18560]
+
+    raw38 = bytearray(resource(cart, 38))
+    assert raw38[:4] == b'PSC2' and raw38[13] == 160 and raw38[14] == 25
+    pal38 = bytearray(raw38[512:1280])
+    pix38 = bytearray(raw38[1280:1280 + 18560])
+    used38 = set(pix38) | set(raw38[16:256])
+    next38 = max(used38) + 1
+    tmap38 = {
+        bytes((pal38[v], pal38[256 + v], pal38[512 + v])): v
+        for v in sorted(used38)
+    }
+    # Copy exact pixel triples for x=72..170 (triplets 24..56) across rows 160..167
+    # from scene 19's verified y=208..215 strip, remapping scene 19's navy bg to scene 38's exact blue bg!
+    bg19 = ref19_pal[ref19_pix[208 * 80]]
+    bg38 = pal38[pix38[160 * 80]]
+    added38 = 0
+    patched38 = 0
+    for r in range(8):
+        for tx in range(24, 57):
+            v19 = ref19_pix[(208 + r) * 80 + tx]
+            t = bytes(bg38 if c == bg19 else c for c in (ref19_pal[v19], ref19_pal[256 + v19], ref19_pal[512 + v19]))
+            if t not in tmap38:
+                assert next38 < 256, next38
+                tmap38[t] = next38
+                pal38[next38] = t[0]
+                pal38[256 + next38] = t[1]
+                pal38[512 + next38] = t[2]
+                next38 += 1
+                added38 += 1
+            nid = tmap38[t]
+            if pix38[(160 + r) * 80 + tx] != nid:
+                pix38[(160 + r) * 80 + tx] = nid
+                patched38 += 1
+    raw38[512:1280] = pal38
+    raw38[1280:1280 + 18560] = pix38
+    (OUT / 'scene-38.bin').write_bytes(bytes(raw38))
+    info38 = dict(
+        scene=38,
+        name='ending-final-record',
+        bytes=len(raw38),
+        triples_before=next38 - added38,
+        triples_added=added38,
+        triples_total=next38,
+        patched_cells=patched38,
+        sha256=hashlib.sha256(raw38).hexdigest(),
+    )
+    (OUT / 'scene-38.json').write_text(json.dumps(info38, indent=2) + '\n')
+    print(f'Scene 38 (ending-final-record): {len(raw38)} B, triples {next38-added38}->{next38}/256, patched_cells={patched38}')
+
+    # Render simulated 14-00 14KO preview for visual verification
+    rgb38 = bytearray(240 * 232 * 3)
+    sim_pix = bytearray(pix38)
+    vals = [14, 0, 14]
+    for i in range(6):
+        d = (vals[i // 2] % 10) if (i & 1) else ((vals[i // 2] // 10) % 10)
+        to = 160 * 80 + 25 + (i // 2) * 9 + (i & 1) * 3
+        for r in range(8):
+            sim_pix[to + r * 80:to + r * 80 + 3] = raw38[16 + d * 24 + r * 3:16 + d * 24 + r * 3 + 3]
+    for y in range(232):
+        for tx in range(80):
+            v = sim_pix[y * 80 + tx]
+            for ch in range(3):
+                col = raw38[512 + ch * 256 + v]
+                o = (y * 240 + tx * 3 + ch) * 3
+                rgb38[o:o + 3] = bytes(((col & 7) * 255 // 7, ((col >> 3) & 7) * 255 // 7, (col >> 6) * 85))
+    Image.frombytes('RGB', (240, 232), bytes(rgb38)).save(
+        Path('/home/datastream/.gemini/antigravity/brain/c5d723e9-3502-425c-9709-7b8383e163b0/scratch/fixed_ending_38_14_00_14ko.png')
+    )
+
 
 if __name__ == '__main__':
     main()

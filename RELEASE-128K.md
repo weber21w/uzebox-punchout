@@ -13,20 +13,22 @@ The `triplet-60fps-v8` release builds on the locked-60 FPS 128K Triplet runtime
 and NES combat & 1:1 TAS accuracy (`triplet-60fps-v7`), resolving the two
 previously documented visual approximations and adding full hardware polish
 at 240×192 60 FPS inside the 128 KiB SPI RAM and 61,440-byte flash budgets
-(`61,434 / 61,440 B` flash, `6 B` free, `17,478,656 B` cartridge, SHA-256
-`4158d7c00414a63c68ab16994e6ac588ee53c4a6df8133bd4be06ddb50cf197e`):
+(`61,432 / 61,440 B` flash, `8 B` free, `17,478,656 B` cartridge, SHA-256
+`ea249bca942a8075a4c86b78474a84a97f34b0c91fe7f258707eb22e82420f7d`):
 
 ### Live In-Fight Crowd Animations & Top-of-Ring Clamping (`triplet-60fps-v8`)
 
 - **Balanced Left + Right Whole-Spectator Cheering & NES Starburst Camera Flashes (`src/TripletCrowd60.inc`, `src/TripletPrepare60.inc`)**:
   - Animates 16 whole-spectator column slots interleaved left/right across all 4
-    audience tiers (`cols 5..22` on the left flank and `cols 54..71` on the
-    right flank) via reversible 5-row vertical cyclic shifts (`0` extra tile
-    art, `0` SPI RAM, `0` asset rebuilds, `0` pixel drift) plus crisp 2-phase
-    NES starburst camera flashes (`..WW.. / WWWWWW / ..WW..` → `..WW..` → exact
-    restore) using the verified universal `{black, skin, white}` triplet codes
-    (`69`, `147`, `171`) shared identically across all 14 fighters and all
-    circuit palette profiles.
+    audience tiers (`cols 4..14` on the outer left flank and `cols 66..72` on
+    the outer right flank — strictly outside every fighter's combat and
+    knockdown horizontal bounds `[18..65]` so `CW_FRONT`/`CW_BACK` never desync
+    or gyrate around knocked-down fighters like Super Macho Man) via reversible
+    5-row vertical cyclic shifts (`0` extra tile art, `0` SPI RAM, `0` asset
+    rebuilds, `0` pixel drift) plus crisp 2-phase NES starburst camera flashes
+    (`..WW.. / WWWWWW / ..WW..` → `..WW..` → exact restore) using the verified
+    universal `{black, skin, white}` triplet codes (`69`, `147`, `171`) shared
+    identically across all 14 fighters and all circuit palette profiles.
   - Uses an action-gated stepper (`(cw_step += 5 + flash) ^ (core.ram[0x18] & 12)`)
     so both spectator bounces and camera flashes strictly alternate across left
     and right flanks and vary across all 4 tiers even with zero player input.
@@ -52,18 +54,23 @@ at 240×192 60 FPS inside the 128 KiB SPI RAM and 61,440-byte flash budgets
     guards on write-only diagnostic fields in `src/PunchOut*60.c` overrides
     (`FightContactVM60`, `FramePathVM60`, `FrameCommandVM60`, `Opponents60`,
     `PatternVM60`, `ActionSetVM60`, `RefereeVM60`, `Core60`), keeping
-    `61,434 / 61,440 B` flash (`6 B` free), `0` EEPROM symbols, and
+    `61,432 / 61,440 B` flash (`8 B` free), `0` EEPROM symbols, and
     bit-identical standalone builds without `assets/punchout.nes`.
-- **Complete 14-Bout Konami TAS Dream Fight Auto-Advance (`src/Playable60.c`)**:
+- **Complete 14-Bout Konami TAS Polish (`src/Playable60.c`, `src/TripletMovieUi.inc`, `tools/build_v8_champion_scenes.py`)**:
   - Fixed hands-free Konami TAS mode (`po_demo == 2`) looping indefinitely on
     `scene 25` (*"THE DREAM FIGHT"* shimmer card between Super Macho Man `M12`
     and Mike Tyson `M13`), where opcode `65533` rewound `po_age = 0` every 78
-    frames before `tas_go` (`age >= 150`) could trigger. Treating
-    `to == 65533 && po_demo == 2` as scene completion advances cleanly into
-    Mike Tyson (`M13`), verified end-to-end across all 14 bouts, all 12 Ending
-    scenes (`27..38`), and clean return to Title (`14`) (`80,800` frames, `0`
-    errors, `0` late movie commits; human `po_demo == 0` and Attract
-    `po_demo == 1` behavior unchanged).
+    frames before `tas_go` (`age >= 150`) could trigger.
+  - Eliminated the 2–3 frame intro-to-combat handoff glitch in Konami TAS and
+    Attract modes (`po_demo != 0`) by switching to `.Lfight_active`
+    (`po_scene = po_buffered = 0; SetRenderingParameters(31, 192)`) before
+    staging the 512 B TAS tape through isolated `po_triplet_crowd_hash`
+    (`0x0400..0x04FF`, avoiding both `.Lmovie`'s live `po_lines` row-pointer
+    table and `.Lfight_active`'s `po_ring_lookup` HUD/crowd palette).
+  - Aligned Ending `scene 38`'s `y = 160..167` record strip template (`00-00
+    00KO`, `build/v8-assets/scenes/scene-38.bin`, `0 B` flash) to
+    `scene_record()`'s 6-digit `x = 25` stride using `scene 38`'s exact royal
+    blue background, fixing the stray white bar before `-` and clipped `K`.
 
 ### Hardware Polish, Attract Mode, Konami TAS & Fast SD (`triplet-60fps-v8`)
 
@@ -552,15 +559,15 @@ The cartridge includes all 14 opponents, all three rounds, the original menus,
 championship transitions, both training scenes, results and endings. EEPROM
 code is absent from the executable.
 
-Runtime SPI RAM is **131,072 bytes**. The program occupies **61,434 bytes** of
-the 61,440-byte application area, leaving **6 bytes** free. The complete
+Runtime SPI RAM is **131,072 bytes**. The program occupies **61,432 bytes** of
+the 61,440-byte application area, leaving **8 bytes** free. The complete
 cartridge occupies **17,478,656 bytes** on the SD card; the RAM limit does not
 limit its embedded asset payload.
 
 SHA-256:
 
 ```text
-4158d7c00414a63c68ab16994e6ac588ee53c4a6df8133bd4be06ddb50cf197e
+ea249bca942a8075a4c86b78474a84a97f34b0c91fe7f258707eb22e82420f7d
 ```
 
 (Prior releases preserved for rollback: `v7` at
@@ -677,7 +684,7 @@ python3 tools/build_triplet_60fps.py \
 ```
 
 Rebuilding from source reproduces the exact `dist/128k/PUNCHOUT.UZE` cartridge
-SHA-256 (`4158d7c00414a63c68ab16994e6ac588ee53c4a6df8133bd4be06ddb50cf197e`).
+SHA-256 (`ea249bca942a8075a4c86b78474a84a97f34b0c91fe7f258707eb22e82420f7d`).
 To run the v8 visual accuracy, real-cartridge TAS & combat accuracy,
 scene-flow accuracy, and 14-fighter active-combat stress suites:
 
