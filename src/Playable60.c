@@ -636,7 +636,7 @@ static uint8_t scene_animate(uint16_t last){
         }
         if(to==65529){po_anim_start=anim_word();po_age=0;po_corner_loop=1;continue;}
         if(to==65532){po_anim=0;return tr;}
-        if(to==65534){scene_start();return 0;}
+        if(to==65534 || (to==65533 && po_demo==2)){scene_start();return 0;}
         if(to==65533){anim_rewind();po_age=0;po_anim_due=anim_word();return 0;}
         if(to==65535){po_anim_due=anim_word();return tr;}
         uint8_t n=anim_byte();uint16_t from=anim_word();scene_payload(from,pixels,n);

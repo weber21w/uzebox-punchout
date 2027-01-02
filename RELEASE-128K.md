@@ -13,8 +13,8 @@ The `triplet-60fps-v8` release builds on the locked-60 FPS 128K Triplet runtime
 and NES combat & 1:1 TAS accuracy (`triplet-60fps-v7`), resolving the two
 previously documented visual approximations and adding full hardware polish
 at 240×192 60 FPS inside the 128 KiB SPI RAM and 61,440-byte flash budgets
-(`61,426 / 61,440 B` flash, `14 B` free, `17,478,656 B` cartridge, SHA-256
-`8c59d2000dd8024dfe4da0df3479d392b573136bb36825f0416c2aa24c2e3343`):
+(`61,434 / 61,440 B` flash, `6 B` free, `17,478,656 B` cartridge, SHA-256
+`4158d7c00414a63c68ab16994e6ac588ee53c4a6df8133bd4be06ddb50cf197e`):
 
 ### Live In-Fight Crowd Animations & Top-of-Ring Clamping (`triplet-60fps-v8`)
 
@@ -52,8 +52,18 @@ at 240×192 60 FPS inside the 128 KiB SPI RAM and 61,440-byte flash budgets
     guards on write-only diagnostic fields in `src/PunchOut*60.c` overrides
     (`FightContactVM60`, `FramePathVM60`, `FrameCommandVM60`, `Opponents60`,
     `PatternVM60`, `ActionSetVM60`, `RefereeVM60`, `Core60`), keeping
-    `61,426 / 61,440 B` flash (`14 B` free), `0` EEPROM symbols, and
+    `61,434 / 61,440 B` flash (`6 B` free), `0` EEPROM symbols, and
     bit-identical standalone builds without `assets/punchout.nes`.
+- **Complete 14-Bout Konami TAS Dream Fight Auto-Advance (`src/Playable60.c`)**:
+  - Fixed hands-free Konami TAS mode (`po_demo == 2`) looping indefinitely on
+    `scene 25` (*"THE DREAM FIGHT"* shimmer card between Super Macho Man `M12`
+    and Mike Tyson `M13`), where opcode `65533` rewound `po_age = 0` every 78
+    frames before `tas_go` (`age >= 150`) could trigger. Treating
+    `to == 65533 && po_demo == 2` as scene completion advances cleanly into
+    Mike Tyson (`M13`), verified end-to-end across all 14 bouts, all 12 Ending
+    scenes (`27..38`), and clean return to Title (`14`) (`80,800` frames, `0`
+    errors, `0` late movie commits; human `po_demo == 0` and Attract
+    `po_demo == 1` behavior unchanged).
 
 ### Hardware Polish, Attract Mode, Konami TAS & Fast SD (`triplet-60fps-v8`)
 
@@ -542,15 +552,15 @@ The cartridge includes all 14 opponents, all three rounds, the original menus,
 championship transitions, both training scenes, results and endings. EEPROM
 code is absent from the executable.
 
-Runtime SPI RAM is **131,072 bytes**. The program occupies **61,402 bytes** of
-the 61,440-byte application area, leaving **38 bytes** free. The complete
-cartridge occupies **17,497,600 bytes** on the SD card; the RAM limit does not
+Runtime SPI RAM is **131,072 bytes**. The program occupies **61,434 bytes** of
+the 61,440-byte application area, leaving **6 bytes** free. The complete
+cartridge occupies **17,478,656 bytes** on the SD card; the RAM limit does not
 limit its embedded asset payload.
 
 SHA-256:
 
 ```text
-2328d7a2637b8252d34a448bf30b1e39ac3268b4662e8cf20b8fa3a4a3d98c93
+4158d7c00414a63c68ab16994e6ac588ee53c4a6df8133bd4be06ddb50cf197e
 ```
 
 (Prior releases preserved for rollback: `v7` at
@@ -667,7 +677,7 @@ python3 tools/build_triplet_60fps.py \
 ```
 
 Rebuilding from source reproduces the exact `dist/128k/PUNCHOUT.UZE` cartridge
-SHA-256 (`8c59d2000dd8024dfe4da0df3479d392b573136bb36825f0416c2aa24c2e3343`).
+SHA-256 (`4158d7c00414a63c68ab16994e6ac588ee53c4a6df8133bd4be06ddb50cf197e`).
 To run the v8 visual accuracy, real-cartridge TAS & combat accuracy,
 scene-flow accuracy, and 14-fighter active-combat stress suites:
 

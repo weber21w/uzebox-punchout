@@ -2,8 +2,8 @@
   "release": "PunchOut 128K 60FPS + Authentic Mac Dodge & Opponent Visual Accuracy (triplet-60fps-v8)",
   "distribution": "dist/128k/PUNCHOUT.UZE",
   "cartridge_bytes": 17478656,
-  "cartridge_sha256": "8c59d2000dd8024dfe4da0df3479d392b573136bb36825f0416c2aa24c2e3343",
-  "repro_build_sha256": "8c59d2000dd8024dfe4da0df3479d392b573136bb36825f0416c2aa24c2e3343",
+  "cartridge_sha256": "4158d7c00414a63c68ab16994e6ac588ee53c4a6df8133bd4be06ddb50cf197e",
+  "repro_build_sha256": "4158d7c00414a63c68ab16994e6ac588ee53c4a6df8133bd4be06ddb50cf197e",
   "repro_identical": true,
   "prior_v7_backup": "build/triplet-60fps-v7/PUNCHOUT.UZE",
   "prior_v7_sha256": "11afcfe8cf59046398c234b830ae3a80050114312ff87edd6b549004b1bb907d",
@@ -13,15 +13,15 @@
   "prior_v5_sha256": "386ee5fe6da0e9f5b6edeea1279d409f63fa234c3a36a32bfd1cee94a72a4a4f",
   "rollback_backup": "build/triplet-60fps-baseline/dist-128k-dec09-PUNCHOUT.UZE",
   "rollback_sha256": "d3584c9497e66482d4c140782105e3934d1fcbde7243d0d9edf92bd9210de4ea",
-  "program_sha256": "67cc55be175c370ba9547ca27a53bcf57f95d94bbb59987c1baf86bf36daae91",
-  "elf_sha256": "896d08422858b925c42342cb80adade25084533492cbf5b1675dd8c350cb594c",
+  "program_sha256": "660e783510905e6a21d1d91897f29717a6d6089f9294c15cb4be11186a9d02cb",
+  "elf_sha256": "073f393a1a59539f0a45f710f6ae4be820270a949a2adf947c889542ff5ed2fd",
   "specs": {
     "resolution": "240x192",
     "spiram_banks": 2,
     "spiram_bytes": 131072,
-    "flash_bytes": 61426,
+    "flash_bytes": 61434,
     "flash_budget": 61440,
-    "flash_free": 14,
+    "flash_free": 6,
     "eeprom_linked": false,
     "single_padded_uze": true,
     "packrom_dependency": true,
@@ -253,7 +253,7 @@
     "src/TrainingRow60.s": "40f4b6cf8236237bff2f3dd64dcde1ac8b7b0ced9400f89a2c8dee22aeed4a34",
     "kernel/uzeboxVideoEngineCore.s": "85dbb479fd2fed8714e7d635d664e2b908eab50872bb22ecf1c8d31be4cb74f2",
     "src/TripletMovieUi.inc": "4432862cf1ebac451c7e984496950a6badc998feda3ccfa190971f9dc2b10ab1",
-    "src/Playable60.c": "2c6e0678a704b3b060ca1099de67db486587a6092d4cc3eea77221da82fcc1f4",
+    "src/Playable60.c": "49c90451afe7980348ac4014187e0d290f83ccabc37b94b3a535b2a395f12b9c",
     "src/PlayableAudio.h": "52a68ed7363362b260af49387c2624b421f459376e46353f40b92a50f5ecbd2b",
     "src/PlayableAudio60.c": "29296ba05c66562d188351d3ed238ef63cb00db8265fc925553d5bc1463bab86",
     "src/2a03_inline60.s": "5493f97d1b7ea783319ce2e9c2056668f23f32731a67721b2cf63a64ba714bf3",
@@ -575,6 +575,7 @@
     "mac_hitstun_hud_symmetry_and_punch_sfx_timing": "Replaced misplaced mid-air Star Punch descent poses 8/9 (ROM 43/44, y=123/131) in PO_MAC_HITSTUN with exact NES Bank $0B $9C50/$9C7A hitstun poses 14 (ROM 47, y=153, 6f) -> 15 (ROM 48, y=161, 3f) -> 16 (ROM 51, y=170, 30f) plus uppercut po_mac_y=-32/-16; fixed off-by-one range(72,192)->range(73,192) HUD left vertical black border at x=72 (tx=24, triplet 79) across rows 12/13/15 in fight-hud.png, all 14 fights, and all 42 entrance movies (16/16 rows mirroring x=192); moved Mac punch $F0=6 trigger from frame-0 windup to exact NES Bank $0B mt==15 (!punch_connected, 3f before contact) so windup is silent and landed/blocked punches cut off before swoosh peak while whiffs retain the full swoosh",
     "circuit_champion_full_mac_boots": "Restored Mac's full boots (y=208..215, x=0..71, 47 cells) directly from real NES $B957 into build/v8-assets/scenes/scene-{19,20,21}.bin via tools/build_v8_champion_scenes.py (80/93/99 of 256 triplets, 0 B flash, 0 extra sectors) while keeping live record strip 00-00 00KO at x=75..165 intact",
     "live_in_fight_crowd_animations": "Balanced left+right flank whole-spectator bouncing (16 L/R interleaved slots across all 4 tiers via reversible 5-row vertical rotate, 0 tile art, 0 drift) + 2-phase NES starburst camera flashes (..WW../WWWWWW/..WW.. -> ..WW.. -> exact restore using universal codes 69/147/171 across all 14 fighters) in TripletCrowd60.inc/TripletPrepare60.inc using action-gated (cw_step+=5+flash)^(core.ram[0x18]&12) stepper (strict L/R alternation even with zero player input); ramps 4x on po_audio_crowd==1 cheers/knockdowns/victories, skips cold/dual-miss frames and opponent cw_bounds overlap, restores mid-flash state in Round 2/3 crowd_init(), 0 active raster gaps and 1:1 TAS parity on SLOW SD",
-    "unconditional_top_of_crowd_head_clamp": "Removed po_down gate from opp_top+pb0<48 clamp in TripletPrepare60.inc (followed by opp_top<0 clamp), preventing head/shoulder clipping during Bald Bull 1/2's 4th Bull Charge back-hop (y=-54..-70), Piston Honda 1/2's Honda Rush, Great Tiger's Tiger Magic, and Mac-KD retreats while preserving Bald Bull's exact 8-pixel crouching bounce (pose 18/19) and 0 active raster gaps"
+    "unconditional_top_of_crowd_head_clamp": "Removed po_down gate from opp_top+pb0<48 clamp in TripletPrepare60.inc (followed by opp_top<0 clamp), preventing head/shoulder clipping during Bald Bull 1/2's 4th Bull Charge back-hop (y=-54..-70), Piston Honda 1/2's Honda Rush, Great Tiger's Tiger Magic, and Mac-KD retreats while preserving Bald Bull's exact 8-pixel crouching bounce (pose 18/19) and 0 active raster gaps",
+    "konami_tas_dream_fight_auto_advance": "Treated opcode 65533 as scene completion when po_demo==2 in Playable60.c so hands-free Konami TAS playback auto-advances past scene 25 (THE DREAM FIGHT shimmer card, which loops every 78f before tas_go age>=150) directly into Mike Tyson (M13); verified end-to-end across all 14 bouts (M00..M13), all 12 Ending scenes (27..38), and clean return to Title (14) over 80,800 frames with 0 errors and 0 late movie commits (human po_demo==0 and Attract po_demo==1 unchanged)"
   }
 }
