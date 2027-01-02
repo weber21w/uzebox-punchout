@@ -57,9 +57,11 @@ static void SetMacGetupEnergy(u8 *ram, u16 ram_size, u8 energy)
 
 void PO_RefereeVM_Init(PO_RefereeVM *vm)
 {
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 	vm->last_result = PO_REFEREE_RESULT_NONE;
-	vm->last_rule = PO_REFEREE_RULE_NONE;
 	vm->owner = PO_REFEREE_OWNER_NONE;
+#endif
+	vm->last_rule = PO_REFEREE_RULE_NONE;
 	vm->count_target = 0;
 	vm->getup_health = 0;
 	vm->getup_meter = 0;
@@ -80,7 +82,10 @@ static u8 RefillRandom(u8 *ram,u16 size,u8 carry){
     return PO_GameplayRam_Random(ram,size,carry);
 }
 void PO_RefereeVM_StartOpponentKnockdown(PO_RefereeVM *vm,u8 *ram,u16 size){
-    PO_RefereeVM_Init(vm);vm->owner=PO_REFEREE_OWNER_OPPONENT;
+    PO_RefereeVM_Init(vm);
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
+    vm->owner=PO_REFEREE_OWNER_OPPONENT;
+#endif
     /* NES $8481/$B385: clear prior special-knockdown flag, then set $03CB
      * to 1 (instant star-KO / no star dodge), 7 (forced star guard), or 9
      * (Bald Bull 2 normal-punch KO immunity) from the refill high nibble. */
@@ -112,7 +117,10 @@ void PO_RefereeVM_StartOpponentKnockdown(PO_RefereeVM *vm,u8 *ram,u16 size){
     SetOpponentGetupHealth(ram,size,vm->getup_health);
 }
 void PO_RefereeVM_StartMacKnockdown(PO_RefereeVM *vm,u8 *ram,u16 size,u8 round){
-    PO_RefereeVM_Init(vm);vm->owner=PO_REFEREE_OWNER_MAC;
+    PO_RefereeVM_Init(vm);
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
+    vm->owner=PO_REFEREE_OWNER_MAC;
+#endif
     vm->last_rule=PO_REFEREE_RULE_MAC_MASH_GETUP;vm->count_target=10;
     const u8 *row=RefillRow(ram,size,0);
     vm->getup_needed=PO_TableByte(row+2);
@@ -128,30 +136,27 @@ u8 PO_RefereeVM_FrameOpponentCount(PO_RefereeVM *vm, u8 *ram, u16 ram_size, u8 c
 {
 	(void)ram;
 	(void)ram_size;
-
-	vm->last_result = PO_REFEREE_RESULT_NONE;
-	vm->owner = PO_REFEREE_OWNER_OPPONENT;
+	u8 res = PO_REFEREE_RESULT_NONE;
 
 	if((vm->last_rule == PO_REFEREE_RULE_OPP_TKO_3KD || vm->last_rule == PO_REFEREE_RULE_OPP_COUNT_OUT) && count>=vm->count_target)
-	{
-		vm->last_result = PO_REFEREE_RESULT_OPPONENT_TKO;
-		return vm->last_result;
-	}
+		res = PO_REFEREE_RESULT_OPPONENT_TKO;
+	else if(count >= vm->count_target && vm->getup_health)
+		res = PO_REFEREE_RESULT_OPPONENT_GETUP;
 
-	if(count >= vm->count_target && vm->getup_health)
-	{
-		vm->last_result = PO_REFEREE_RESULT_OPPONENT_GETUP;
-		return vm->last_result;
-	}
-
-	return PO_REFEREE_RESULT_NONE;
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
+	vm->owner = PO_REFEREE_OWNER_OPPONENT;
+	vm->last_result = res;
+#endif
+	return res;
 }
 
 u8 PO_RefereeVM_FrameMacCount(PO_RefereeVM *vm, u8 *ram, u16 ram_size, u8 count, u8 input_pressed)
 {
 	(void)input_pressed;
 
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 	vm->last_result = PO_REFEREE_RESULT_NONE;
+#endif
 	/* StartMacKnockdown already owns this VM until the count finishes. */
 
 	/* $B457 consumes the two-poll button latches, not the first raw edge.
@@ -180,15 +185,19 @@ u8 PO_RefereeVM_FrameMacCount(PO_RefereeVM *vm, u8 *ram, u16 ram_size, u8 count,
         RamWrite8(ram,ram_size,0x3C5,value>>7);
         if(value&64)RamWrite8(ram,ram_size,0x3CB,1);
 		vm->last_rule = PO_REFEREE_RULE_MAC_MASH_GETUP;
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 		vm->last_result = PO_REFEREE_RESULT_MAC_GETUP;
-		return vm->last_result;
+#endif
+		return PO_REFEREE_RESULT_MAC_GETUP;
 	}
 
 	if(count >= 10)
 	{
 		vm->last_rule = PO_REFEREE_RULE_MAC_COUNT_OUT;
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 		vm->last_result = PO_REFEREE_RESULT_MAC_KO;
-		return vm->last_result;
+#endif
+		return PO_REFEREE_RESULT_MAC_KO;
 	}
 
 	return PO_REFEREE_RESULT_NONE;
@@ -196,8 +205,8 @@ u8 PO_RefereeVM_FrameMacCount(PO_RefereeVM *vm, u8 *ram, u16 ram_size, u8 count,
 
 u8 PO_RefereeVM_DecideFightAfterRound3(PO_RefereeVM *vm, u8 *ram, u16 ram_size)
 {
-    vm->owner = PO_REFEREE_OWNER_NONE;
 #if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
+    vm->owner = PO_REFEREE_OWNER_NONE;
     u16 score_tens = ReadScoreTens(ram, ram_size);
     vm->decision_score_hi = (u8)(score_tens >> 8);
     vm->decision_score_lo = (u8)score_tens;
@@ -222,6 +231,9 @@ u8 PO_RefereeVM_DecideFightAfterRound3(PO_RefereeVM *vm, u8 *ram, u16 ram_size)
     }
 
     vm->last_rule = won ? PO_REFEREE_RULE_DECISION_SCORE : PO_REFEREE_RULE_DECISION_DEFAULT;
-    vm->last_result = won ? PO_REFEREE_RESULT_MAC_DECISION : PO_REFEREE_RESULT_OPP_DECISION;
-    return vm->last_result;
+    u8 res = won ? PO_REFEREE_RESULT_MAC_DECISION : PO_REFEREE_RESULT_OPP_DECISION;
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
+    vm->last_result = res;
+#endif
+    return res;
 }

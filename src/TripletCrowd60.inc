@@ -39,11 +39,21 @@ static uint8_t triplet_pose(void);
 
 static uint8_t cw_slot_mask UI_STORAGE;
 static uint8_t cw_pending_idx UI_STORAGE;
+static uint8_t cw_cold UI_STORAGE,cw_flash_t UI_STORAGE,cw_flash_slot UI_STORAGE;
+static uint8_t cw_anim_mask[2] UI_STORAGE;
+static uint8_t cw_flash_save[6] UI_STORAGE;
 static uint8_t cw_bounds[64] __attribute__((section(".noinit")));
+static const uint8_t po_crowd_slots[16] PROGMEM={
+    7,14,55,71,
+    6,22,54,70,
+    5,11,58,69,
+    11,19,55,63
+};
 
 static void crowd_load(void){
     CW->base=SpiRamReadU8(0,(uint16_t)PO_T3_EXTRA+393);
     CW->hits=CW->misses=0;
+    cw_flash_t=0;
 }
 static void crowd_start_match(void){
     uint8_t record[3];crowd_read(0,(uint16_t)PO_T3_CROWD_NATIVE+32,record,2);
@@ -61,7 +71,9 @@ static void crowd_start_match(void){
     core.mac_hearts=t*10+o;
     if(po_opponent==9)core.ram[0x3CB-0x200]=9;
 }
+static void crowd_animate(void);
 static void crowd_init(void){
+    if(cw_flash_t){cw_flash_t=1;cw_cold=0;crowd_animate();}
     for(uint16_t at=0;at<2560;at+=128){
         crowd_read(1,CW_CLEAN+at,po_lines,128);
         crowd_write(1,CW_FRONT+at,po_lines,128);crowd_write(1,CW_BACK+at,po_lines,128);
@@ -69,6 +81,7 @@ static void crowd_init(void){
     memset(po_lines,0,64);
     crowd_write(1,CW_FRONT+2560,po_lines,64);crowd_write(1,CW_BACK+2560,po_lines,64);
     CW->front=CW_CLEAN;CW->pose=CW->profile=CW->pad=255;
+    cw_anim_mask[0]=cw_anim_mask[1]=cw_flash_t=cw_cold=0;
 }
 static void crowd_cache_reset(void){
     cw_slot_mask=cw_pending_idx=0;
@@ -218,13 +231,15 @@ static uint8_t crowd_slot_dyn(int16_t top){
 }
 static uint16_t crowd_prepare(uint8_t *pending_profile,uint8_t c_state,int16_t top,uint8_t ptr_epoch){
     uint16_t front=CW_CLEAN;uint8_t profile=CW->profile==255?0:CW->profile;
+    cw_cold=0;
     if(c_state==1){
         front=CW->front;
-        if(cw_pending_idx){crowd_commit_pending(cw_pending_idx-1);cw_pending_idx=0;}
+        if(cw_pending_idx){crowd_commit_pending(cw_pending_idx-1);cw_pending_idx=0;cw_cold=1;}
         else if(CW->base>>8)crowd_stamp((CW->base>>8)-1);
     }else{
         cw_pending_idx=0;
         if(c_state){
+            cw_cold=1;
             uint16_t slot;uint8_t bank=0,hit,idx=0;
             if(c_state==3){
                 slot=word(CW_OUT+16);bank=CW_OUT[18];
@@ -243,6 +258,54 @@ static uint16_t crowd_prepare(uint8_t *pending_profile,uint8_t c_state,int16_t t
         }
     }
     *pending_profile=profile;return front;
+}
+static void __attribute__((noinline)) crowd_patch_row(
+        uint8_t row,uint8_t col,const uint8_t *src,uint8_t n){
+    uint16_t off=(uint16_t)row*80+col;
+    uint8_t r2=row<<1,*b=CW_BG+16;
+    crowd_write(1,CW_CLEAN+off,src,n);
+    uint16_t base=CW_FRONT;
+    for(uint8_t i=2;i--;base=CW_BACK){
+        crowd_read(1,base+2560+r2,b,2);
+        if(!b[1] || col>=b[0]+b[1] || (uint8_t)(col+n)<=b[0])
+            crowd_write(1,base+off,src,n);
+    }
+}
+static void __attribute__((noinline)) crowd_animate(void){
+    if(cw_cold)return;
+    uint8_t tk=(uint8_t)po_ticks,cheer=po_audio_crowd;
+    uint8_t slot=cw_flash_t?cw_flash_slot:(uint8_t)(((tk>>1)^(tk<<3)^core.ram[0x19])&15);
+    uint8_t r0=(slot&12)<<1,col=pgm_read_byte(po_crowd_slots+slot);
+    uint8_t *buf=CW_BG;
+    if(cw_flash_t){
+        uint8_t t=--cw_flash_t;
+        if(t==2 || !t){
+            buf[0]=69;buf[1]=147;
+            for(uint8_t r=0;r<3;++r)
+                crowd_patch_row(r0+1+r,col,(t && r==1)?buf:cw_flash_save+(r<<1),2);
+        }
+        return;
+    }
+    if(!(tk&(uint8_t)(cheer?15:63))){
+        uint16_t off=(uint16_t)(r0+1)*80+col;
+        for(uint8_t r=0;r<3;++r,off+=80){
+            crowd_read(1,CW_CLEAN+off,cw_flash_save+(r<<1),2);
+            buf[0]=r==1?171:69;buf[1]=r==1?171:147;
+            crowd_patch_row(r0+1+r,col,buf,2);
+        }
+        cw_flash_slot=slot;cw_flash_t=5;
+        return;
+    }
+    if(tk&(uint8_t)(cheer?1:7))return;
+    uint16_t off=(uint16_t)r0*80+col;
+    for(uint8_t k=0;k<15;k+=3,off+=80)crowd_read(1,CW_CLEAN+off,buf+k,3);
+    uint8_t bit=1;for(uint8_t b=slot&7;b--;)bit<<=1;
+    uint8_t *mp=cw_anim_mask+(slot>>3),up=!(*mp&bit);*mp^=bit;
+    uint8_t idx=up?3:12;
+    for(uint8_t r=0;r<5;++r){
+        crowd_patch_row(r0+r,col,buf+idx,3);
+        idx+=3;if(idx==15)idx=0;
+    }
 }
 static void crowd_publish_profile(uint8_t profile){
     if(profile==CW->profile)return;

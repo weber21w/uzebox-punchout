@@ -183,6 +183,7 @@ static void prepare(void){
     __asm__ __volatile__(".global po_prepare_mac_done\npo_prepare_mac_done:":::"memory");
     extern volatile uint8_t sync_phase,sync_pulse;
     if(po_enabled){
+        if(opp_hit || mac_hit)crowd_animate();
         if(profile!=CW->profile){
             uint8_t phase=sync_phase,pulse=sync_pulse;
             if(phase && pulse>=30 && pulse<PO_PROFILE_EARLY_PULSE)ClearVsyncFlag();

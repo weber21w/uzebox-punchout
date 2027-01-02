@@ -601,6 +601,10 @@ def build_and_run() -> None:
             'PunchOutMacActionVM.c': ROOT / 'src/PunchOutMacActionVM60.c',
             'PunchOutPatternVM.c': ROOT / 'src/PunchOutPatternVM60.c',
             'PunchOutActionSetVM.c': ROOT / 'src/PunchOutActionSetVM60.c',
+            'PunchOutFightContactVM.c': ROOT / 'src/PunchOutFightContactVM60.c',
+            'PunchOutFramePathVM.c': ROOT / 'src/PunchOutFramePathVM60.c',
+            'PunchOutFrameCommandVM.c': ROOT / 'src/PunchOutFrameCommandVM60.c',
+            'PunchOutOpponents.c': ROOT / 'src/PunchOutOpponents60.c',
         }
         c_files = []
         for src in sorted(SOURCE.glob('PunchOut*.c')):

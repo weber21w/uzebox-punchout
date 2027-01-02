@@ -185,7 +185,11 @@ def build_program(out: Path, fast_60fps: bool, flow_v6: bool, visual_v8: bool, e
                     'PunchOutRefereeVM.c': ROOT / 'src/PunchOutRefereeVM60.c',
                     'PunchOutMacActionVM.c': ROOT / 'src/PunchOutMacActionVM60.c',
                     'PunchOutPatternVM.c': ROOT / 'src/PunchOutPatternVM60.c',
-                    'PunchOutActionSetVM.c': ROOT / 'src/PunchOutActionSetVM60.c'} if flow_v6 else {}
+                    'PunchOutActionSetVM.c': ROOT / 'src/PunchOutActionSetVM60.c',
+                    'PunchOutFightContactVM.c': ROOT / 'src/PunchOutFightContactVM60.c',
+                    'PunchOutFramePathVM.c': ROOT / 'src/PunchOutFramePathVM60.c',
+                    'PunchOutFrameCommandVM.c': ROOT / 'src/PunchOutFrameCommandVM60.c',
+                    'PunchOutOpponents.c': ROOT / 'src/PunchOutOpponents60.c'} if flow_v6 else {}
     for src in sorted(SOURCE.glob('PunchOut*.c')):
         if src.name in v6_overrides:
             staged = out / src.name

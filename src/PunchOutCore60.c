@@ -577,9 +577,11 @@ static void ApplyMacPunchHit(PunchOutCore *po, u8 hit_kind, u8 control_reason)
 	/* Original contact reaction: $8D + hand/height slot ($B809). */
 	zero[0x90]=star && !ba?0x82:
         (!opp_ko && combo?0x91:0x8D)+MacPunchSlot(po);
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 	po->opponent_action = opp_ko ? PO_OPP_KNOCKDOWN : PO_OPP_STUN;
-	po->opponent_action_timer = opp_ko || hippo ? 90 : 18;
 	po->opponent_event_flags = 0;
+#endif
+	po->opponent_action_timer = opp_ko || hippo ? 90 : 18;
 	po->opponent_phase = opp_ko ? PO_OPP_PHASE_KNOCKDOWN : PO_OPP_PHASE_STUN;
 	ApplyMacHitFx(po);
     StartMacContactRecovery(po,0); /* $8540 clears contact strengths/defenses after every hit. */
@@ -761,7 +763,9 @@ static void FightHitRules(PunchOutCore *po)
             PO_RamWrite8(po,0x4FD,0);
             zero[0x90]=0x85+slot;
             zero[0x91]=0x81; /* $8550 cancels any old FF signal. */
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
             po->opponent_action=PO_OPP_STUN;
+#endif
             po->opponent_phase=PO_OPP_PHASE_STUN;
             po->opponent_action_timer=12;
         }
@@ -821,11 +825,13 @@ static void ApplyRoundFlowResult(PunchOutCore *po, u8 result)
 	if(result == PO_ROUND_FLOW_RESULT_OPPONENT_GETUP)
 	{
 		zero[0x90]=0x81;
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 		po->opponent_action = PO_OPP_IDLE;
+		po->opponent_event_flags = 0;
+#endif
 		po->opponent_action_timer = 0;
 		po->opponent_attack_connected = 0;
 		po->opponent_phase = PO_OPP_PHASE_IDLE;
-		po->opponent_event_flags = 0;
 		return;
 	}
 
@@ -849,11 +855,13 @@ static void ApplyRoundFlowResult(PunchOutCore *po, u8 result)
 		}
         StartMacAction(po,PO_MAC_NEUTRAL,0);
 		zero[0x90]=0x81;
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 		po->opponent_action = PO_OPP_IDLE;
+		po->opponent_event_flags = 0;
+#endif
 		po->opponent_action_timer = 0;
 		po->opponent_attack_connected = 0;
 		po->opponent_phase = PO_OPP_PHASE_IDLE;
-		po->opponent_event_flags = 0;
 		zero[0xBC]=1;
 		return;
 	}
@@ -1300,7 +1308,9 @@ void PO_StartMatch(PunchOutCore *po, u8 match_id)
 	po->mac_knockdowns = 0;
 	po->mac_punch_connected = 0;
 
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 	po->opponent_event_flags = 0;
+#endif
 	po->opponent_stamina = 96;
 	po->opponent_knockdowns = 0;
 	po->opponent_attack_connected = 0;
@@ -1322,11 +1332,13 @@ void PO_StartMatch(PunchOutCore *po, u8 match_id)
 	PO_RewardVM_Init(&po->reward_vm, po->ram, PO_RAM_SIZE);
 	PO_MacActionVM_Init(&po->mac_vm, po->ram, PO_RAM_SIZE);
 	PO_FightContactVM_Init(&po->fight_contact_vm);
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 	PO_Bank1ContactVM_Init(&po->bank1_contact_vm);
 	PO_Bank2ContactVM_Init(&po->bank2_contact_vm);
 	PO_Bank3ContactVM_Init(&po->bank3_contact_vm);
 	PO_Bank4ContactVM_Init(&po->bank4_contact_vm);
 	PO_Bank5ContactVM_Init(&po->bank5_contact_vm);
+#endif
 	PO_FightGraphics_Reset(&po->fight_graphics);
 	SyncMacMirrors(po);
 
@@ -1482,7 +1494,9 @@ void PO_Frame(PunchOutCore *po, PunchOutRenderState *rs)
                     zero[0x53]=po->round_flow.hold_frames;
                 }
             }else if(zero[0x50]==0xC1)zero[0x50]=0x41;
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 			po->opponent_action = PO_OPP_KNOCKDOWN;
+#endif
 			po->opponent_phase = PO_OPP_PHASE_KNOCKDOWN;
 		}
 		else if(po->round_flow.phase == PO_ROUND_FLOW_PHASE_MAC_COUNT)

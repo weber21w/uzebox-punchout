@@ -96,13 +96,13 @@ static u8 ReadStream(PO_PatternVM *vm, u8 rel)
 
 static void SetLast(PO_PatternVM *vm, u8 result, u8 op, u8 family)
 {
-	vm->last_result = result;
 #if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
+	vm->last_result = result;
 	vm->last_op = op;
 	vm->last_family = family;
 	vm->last_stream_addr = (u16)(vm->stream_addr + vm->offset);
 #else
-	(void)op; (void)family;
+	(void)vm; (void)result; (void)op; (void)family;
 #endif
 }
 
@@ -210,7 +210,7 @@ static u8 FinishTimingEvent(PO_PatternVM *vm, u8 result, u8 op, u8 family, u8 ti
 	vm->last_duration = TimerByteToDuration(timer_byte);
 	vm->last_frame_code = frame_code;
 	vm->last_class = ClassFromFrameCode(vm->body_bank, vm->matchup, frame_code);
-	return vm->last_result;
+	return result;
 }
 
 void PO_PatternVM_Clear(PO_PatternVM *vm)
@@ -232,8 +232,10 @@ void PO_PatternVM_ResetForBank(PO_PatternVM *vm, u8 body_bank, u8 matchup)
 	vm->latch_92 = 0;
 	vm->flags_36 = 0;
 	vm->loop_3d = 0;
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 	vm->last_stream_addr = vm->stream_addr;
 	vm->last_family = PO_PATTERN_VM_FAMILY_NONE;
+#endif
 }
 
 void PO_PatternVM_Reset(PO_PatternVM *vm, u8 matchup)
@@ -246,8 +248,10 @@ void PO_PatternVM_SelectStream(PO_PatternVM *vm, u16 stream_addr)
 	vm->stream_addr = stream_addr;
 	vm->offset = 0;
 	vm->delay_39 = 1;
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 	vm->last_stream_addr = stream_addr;
 	vm->last_family = PO_PATTERN_VM_FAMILY_NONE;
+#endif
 }
 
 u8 PO_PatternVM_RunUntilEvent(PO_PatternVM *vm, u8 *ram, u16 ram_size, u8 rng)
@@ -258,8 +262,10 @@ u8 PO_PatternVM_RunUntilEvent(PO_PatternVM *vm, u8 *ram, u16 ram_size, u8 rng)
 
 	if(vm->enabled == 0)
 	{
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 		vm->last_result = PO_PATTERN_VM_RESULT_IDLE;
-		return vm->last_result;
+#endif
+		return PO_PATTERN_VM_RESULT_IDLE;
 	}
 
 	for(i = 0; i < PO_PATTERN_VM_MAX_COMMANDS; i++)
@@ -293,8 +299,10 @@ u8 PO_PatternVM_RunUntilEvent(PO_PatternVM *vm, u8 *ram, u16 ram_size, u8 rng)
 				vm->frame_code_90 = arg0;
 				WriteRam(ram, ram_size, 0x0039, vm->delay_39);
 				WriteRam(ram, ram_size, 0x0090, vm->frame_code_90);
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 				vm->latch_92 = 1;
-				WriteRam(ram, ram_size, 0x0092, vm->latch_92);
+#endif
+				WriteRam(ram, ram_size, 0x0092, 1);
 #if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 				vm->last_arg0 = arg0;
 #endif
@@ -325,8 +333,10 @@ u8 PO_PatternVM_RunUntilEvent(PO_PatternVM *vm, u8 *ram, u16 ram_size, u8 rng)
 				vm->frame_code_90 = arg0;
 				WriteRam(ram, ram_size, 0x0039, vm->delay_39);
 				WriteRam(ram, ram_size, 0x0090, vm->frame_code_90);
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 				vm->latch_92 = 1;
-				WriteRam(ram, ram_size, 0x0092, vm->latch_92);
+#endif
+				WriteRam(ram, ram_size, 0x0092, 1);
 #if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 				vm->last_arg0 = arg0;
 #endif
@@ -399,13 +409,16 @@ u8 PO_PatternVM_RunUntilEvent(PO_PatternVM *vm, u8 *ram, u16 ram_size, u8 rng)
 			vm->last_arg0 = ReadRam(ram, ram_size, 0x0584);
 			vm->offset++;
 			SetLast(vm, PO_PATTERN_VM_RESULT_RESELECT, op, PO_PATTERN_VM_FAMILY_F0_RESEL);
-			return vm->last_result;
+			return PO_PATTERN_VM_RESULT_RESELECT;
 		}
 
 		if(op == 0xF1)
 		{
-			vm->flags_36 = (u8)(ReadRam(ram, ram_size, 0x0036) & 0x7F);
-			WriteRam(ram, ram_size, 0x0036, vm->flags_36);
+			u8 f36 = (u8)(ReadRam(ram, ram_size, 0x0036) & 0x7F);
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
+			vm->flags_36 = f36;
+#endif
+			WriteRam(ram, ram_size, 0x0036, f36);
 			vm->offset++;
 			SetLast(vm, PO_PATTERN_VM_RESULT_BRANCH, op, PO_PATTERN_VM_FAMILY_F1_UNLOCK);
 			continue;
@@ -463,16 +476,20 @@ u8 PO_PatternVM_RunUntilEvent(PO_PatternVM *vm, u8 *ram, u16 ram_size, u8 rng)
 		SetLast(vm, PO_PATTERN_VM_RESULT_BRANCH, op, PO_PATTERN_VM_FAMILY_UNKNOWN);
 	}
 
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 	vm->last_result = PO_PATTERN_VM_RESULT_LIMIT;
-	return vm->last_result;
+#endif
+	return PO_PATTERN_VM_RESULT_LIMIT;
 }
 
 u8 PO_PatternVM_Frame(PO_PatternVM *vm, u8 *ram, u16 ram_size, u8 rng)
 {
 	if(vm->enabled == 0)
 	{
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 		vm->last_result = PO_PATTERN_VM_RESULT_IDLE;
-		return vm->last_result;
+#endif
+		return PO_PATTERN_VM_RESULT_IDLE;
 	}
 
 	vm->delay_39--;
@@ -483,7 +500,7 @@ u8 PO_PatternVM_Frame(PO_PatternVM *vm, u8 *ram, u16 ram_size, u8 rng)
 		vm->last_duration = vm->delay_39;
 		vm->last_frame_code = vm->frame_code_90;
 		vm->last_class = ClassFromFrameCode(vm->body_bank, vm->matchup, vm->frame_code_90);
-		return vm->last_result;
+		return PO_PATTERN_VM_RESULT_WAIT;
 	}
 
 	return PO_PatternVM_RunUntilEvent(vm, ram, ram_size, rng);

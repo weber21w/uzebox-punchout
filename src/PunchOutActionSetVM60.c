@@ -39,8 +39,10 @@ void PO_ActionSetVM_ResetForBank(PO_ActionSetVM *vm, u8 body_bank, u8 matchup)
 	vm->enabled = 1;
 	vm->body_bank = body_bank;
 	vm->matchup = matchup;
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 	vm->current_selected = 0xFF;
 	vm->last_selected = 0xFF;
+#endif
 }
 
 void PO_ActionSetVM_Reset(PO_ActionSetVM *vm, u8 matchup)
@@ -55,8 +57,10 @@ u8 PO_ActionSetVM_Select(PO_ActionSetVM *vm, u8 *ram, u16 ram_size, u8 selected)
 
 	if(vm->enabled == 0)
 	{
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 		vm->last_result = PO_ACTIONSET_RESULT_IDLE;
-		return vm->last_result;
+#endif
+		return PO_ACTIONSET_RESULT_IDLE;
 	}
 
 	masked = selected & 0x07;
@@ -86,10 +90,11 @@ u8 PO_ActionSetVM_Select(PO_ActionSetVM *vm, u8 *ram, u16 ram_size, u8 selected)
 
 	WriteRam(ram, ram_size, PO_ACTIONSET_RAM_36, 0x80);
 
-	vm->last_result = PO_PatternStreamPtr(vm->body_bank, ptr) != 0 ?
+	u8 res = PO_PatternStreamPtr(vm->body_bank, ptr) != 0 ?
 		PO_ACTIONSET_RESULT_SELECTED : PO_ACTIONSET_RESULT_BAD_PTR;
 	vm->last_stream_addr = ptr;
 #if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
+	vm->last_result = res;
 	vm->current_selected = masked;
 	vm->current_base = base;
 	vm->current_stream_addr = ptr;
@@ -101,7 +106,7 @@ u8 PO_ActionSetVM_Select(PO_ActionSetVM *vm, u8 *ram, u16 ram_size, u8 selected)
 	vm->last_0582 = ReadRam(ram, ram_size, (u16)(PO_ACTIONSET_RAM_0580 + 2));
 	vm->last_0583 = ReadRam(ram, ram_size, (u16)(PO_ACTIONSET_RAM_0580 + 3));
 #endif
-	return vm->last_result;
+	return res;
 }
 
 u8 PO_ActionSetVM_TrySelect(PO_ActionSetVM *vm, u8 *ram, u16 ram_size)
@@ -110,21 +115,27 @@ u8 PO_ActionSetVM_TrySelect(PO_ActionSetVM *vm, u8 *ram, u16 ram_size)
 
 	if(vm->enabled == 0)
 	{
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 		vm->last_result = PO_ACTIONSET_RESULT_IDLE;
-		return vm->last_result;
+#endif
+		return PO_ACTIONSET_RESULT_IDLE;
 	}
 
 	if((ReadRam(ram, ram_size, PO_ACTIONSET_RAM_90) & 0x7F) != 0x01)
 	{
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 		vm->last_result = PO_ACTIONSET_RESULT_BLOCKED;
-		return vm->last_result;
+#endif
+		return PO_ACTIONSET_RESULT_BLOCKED;
 	}
 
 	a = ReadRam(ram, ram_size, PO_ACTIONSET_RAM_36);
 	if((a & 0x80) != 0)
 	{
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 		vm->last_result = PO_ACTIONSET_RESULT_LOCKED;
-		return vm->last_result;
+#endif
+		return PO_ACTIONSET_RESULT_LOCKED;
 	}
 
 	if(a == 0)
@@ -132,8 +143,10 @@ u8 PO_ActionSetVM_TrySelect(PO_ActionSetVM *vm, u8 *ram, u16 ram_size)
 		a = ReadRam(ram, ram_size, PO_ACTIONSET_RAM_37);
 		if((a & 0x80) == 0)
 		{
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 			vm->last_result = PO_ACTIONSET_RESULT_IDLE;
-			return vm->last_result;
+#endif
+			return PO_ACTIONSET_RESULT_IDLE;
 		}
 		selected = a;
 	}
@@ -143,8 +156,10 @@ u8 PO_ActionSetVM_TrySelect(PO_ActionSetVM *vm, u8 *ram, u16 ram_size)
 	else if((a & 0x08) != 0) selected = 0x02;
 	else
 	{
+#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS
 		vm->last_result = PO_ACTIONSET_RESULT_IDLE;
-		return vm->last_result;
+#endif
+		return PO_ACTIONSET_RESULT_IDLE;
 	}
 
 	return PO_ActionSetVM_Select(vm, ram, ram_size, selected);

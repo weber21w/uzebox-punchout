@@ -13,8 +13,36 @@ The `triplet-60fps-v8` release builds on the locked-60 FPS 128K Triplet runtime
 and NES combat & 1:1 TAS accuracy (`triplet-60fps-v7`), resolving the two
 previously documented visual approximations and adding full hardware polish
 at 240×192 60 FPS inside the 128 KiB SPI RAM and 61,440-byte flash budgets
-(`61,326 / 61,440 B` flash, `114 B` free, `17,478,656 B` cartridge, SHA-256
-`a0b636d0a4a7d40a92767399d9c4c9743e0934f22b64c8686757518722b0f24f`):
+(`61,412 / 61,440 B` flash, `28 B` free, `17,478,656 B` cartridge, SHA-256
+`7760eeae1d67e65c6bdb7683c7f3f1f3bb335a817ebd4e7ce918cfb8eda427b1`):
+
+### Live In-Fight Crowd Animations & Camera Flashes (`triplet-60fps-v8`)
+
+- **Whole-Spectator Cheering & NES Starburst Camera Flashes (`src/TripletCrowd60.inc`, `src/TripletPrepare60.inc`)**:
+  - Animates 16 whole-spectator column slots across all 4 audience tiers on both
+    left (`cols 5..22`) and right (`cols 54..71`) flanks via reversible 5-row
+    vertical cyclic shifts (`0` extra tile art, `0` SPI RAM, `0` asset rebuilds,
+    `0` pixel drift) plus crisp 2-phase NES starburst camera flashes
+    (`..WW.. / WWWWWW / ..WW..` → `..WW..` → exact restore) using the verified
+    universal `{black, skin, white}` triplet codes (`69`, `147`, `171`) shared
+    identically across all 14 fighters and all circuit palette profiles.
+  - Dynamically ramps up activity when the crowd roars (`po_audio_crowd == 1`
+    during knockdowns, star hits, and victories: spectator hops speed up 4×
+    from every 8 frames to every 2 frames; camera flashes ramp 4× from every 64
+    frames to every 16 frames).
+  - Runs in idle VBlank slack right before `WaitVsync(1)` only on non-cold
+    non-dual-miss frames (`!cw_cold && (opp_hit || mac_hit)`), checks each row's
+    live opponent bounding box (`cw_bounds`) before writing `CW_FRONT`/`CW_BACK`
+    so overlapping/sliding opponents are never overwritten, automatically
+    restores any mid-flash pixels on Round 2/3 `crowd_init()`, and never mutates
+    `core.rng` or `core.ram` (preserves 1:1 TAS parity and `0` active-combat
+    raster gaps across all 14 fighters on `SLOW` SD).
+  - Reclaimed AVR flash cleanly via `#if !defined(PO_DIAGNOSTICS) || PO_DIAGNOSTICS`
+    guards on write-only diagnostic fields in `src/PunchOut*60.c` overrides
+    (`FightContactVM60`, `FramePathVM60`, `FrameCommandVM60`, `Opponents60`,
+    `PatternVM60`, `ActionSetVM60`, `RefereeVM60`, `Core60`), keeping
+    `61,412 / 61,440 B` flash (`28 B` free), `0` EEPROM symbols, and
+    bit-identical standalone builds without `assets/punchout.nes`.
 
 ### Hardware Polish, Attract Mode, Konami TAS & Fast SD (`triplet-60fps-v8`)
 
